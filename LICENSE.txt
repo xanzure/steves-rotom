@@ -1,0 +1,10 @@
+Copyright (c) 2026 xanzure
+Multi-loader Gradle project structure copyright (c) 2024 gatekeep06
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+The Gradle build setup derives from PokeNav by gatekeep06
+(https://github.com/gatekeep06/Cobblenav), also MPL-2.0, by way of Cobblebuddy
+(https://github.com/xanzure/cobblebuddy).

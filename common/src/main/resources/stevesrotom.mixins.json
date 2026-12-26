@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.xanzure.stevesrotom.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "BattleMessageHandlerMixin",
+    "BattleMoveSelectionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

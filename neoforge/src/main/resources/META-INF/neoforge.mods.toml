@@ -1,0 +1,37 @@
+modLoader="kotlinforforge"
+loaderVersion="[5.5,)"
+license = "MPL-2.0"
+
+[[mods]]
+modId = "stevesrotom"
+version = "${version}"
+displayName = "Steve's Rotom"
+authors = "xanzure"
+description = '''
+Client-side battle assistant for Cobblemon: damage ranges, opponent scouting and move advice.
+'''
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.stevesrotom]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.stevesrotom]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.stevesrotom]]
+modId = "cobblemon"
+type = "required"
+versionRange = "[1.8.4,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[mixins]]
+config = "stevesrotom.mixins.json"
