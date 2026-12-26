@@ -1,12 +1,10 @@
-package com.xanzure.stevesrotom.battle
+package com.xanzure.stevesrotom.brain
 
-import com.cobblemon.mod.common.api.types.ElementalType
-import com.cobblemon.mod.common.pokemon.Species
 
 /**
  * The type effectiveness chart, Gen 6 onwards.
  *
- * Cobblemon does not expose this to clients: [ElementalType] carries only a name,
+ * Cobblemon does not expose this to clients: an elemental type there carries only a name,
  * colour and texture, and the real chart lives in the Showdown engine which runs
  * server-side. So it is reproduced here. It is fixed data that has not changed
  * since Gen 6, so a hardcoded copy is safe.
@@ -82,36 +80,21 @@ object TypeChart {
         )
     )
 
-    private fun key(type: ElementalType): String = type.showdownId.lowercase()
-
-    /** Multiplier for [attacking] against a single [defending] type. */
-    fun single(attacking: ElementalType, defending: ElementalType): Double =
-        CHART[key(attacking)]?.get(key(defending)) ?: 1.0
-
-    /** Multiplier for [attacking] against every type the defender has, multiplied together. */
-    fun against(attacking: ElementalType, defending: Iterable<ElementalType>): Double =
-        defending.fold(1.0) { acc, t -> acc * single(attacking, t) }
-
-    fun against(attacking: ElementalType, defending: Species): Double =
-        against(attacking, defending.types)
-
-    /**
-     * Short label for a multiplier, or null when the matchup is neutral and
-     * therefore not worth drawing.
-     */
     /** Every attacking type we know about, as Showdown ids. */
     fun types(): Set<String> = CHART.keys
 
     /**
      * Effectiveness of an attacking type id against a set of defending type ids.
-     * String-keyed so callers can search for the worst matchup without needing an
-     * [ElementalType] instance for every candidate.
      */
-    fun againstTypes(attacking: String, defending: Iterable<String>): Double {
+    fun against(attacking: String, defending: Iterable<String>): Double {
         val row = CHART[attacking.lowercase()] ?: return 1.0
         return defending.fold(1.0) { acc, d -> acc * (row[d.lowercase()] ?: 1.0) }
     }
 
+    /**
+     * Short label for a multiplier, or null when the matchup is neutral and
+     * therefore not worth drawing.
+     */
     fun label(multiplier: Double): String? = when {
         multiplier == 0.0 -> "0x"
         multiplier >= 3.9 -> "4x"

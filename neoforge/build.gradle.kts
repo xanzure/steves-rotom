@@ -25,6 +25,11 @@ repositories {
 dependencies {
     neoForge(libs.neoforge)
 
+    // The brain is plain Kotlin, so it is bundled as it is.
+    implementation(projects.brain)
+    shadowBundle(projects.brain) {
+        isTransitive = false
+    }
     shadowBundle(projects.common) {
         targetConfiguration = "transformProductionNeoForge"
     }

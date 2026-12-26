@@ -1,12 +1,5 @@
-package com.xanzure.stevesrotom.battle
+package com.xanzure.stevesrotom.brain
 
-import com.cobblemon.mod.common.api.moves.MoveTemplate
-import com.cobblemon.mod.common.api.pokemon.stats.Stat
-import com.cobblemon.mod.common.api.pokemon.stats.Stats
-import com.cobblemon.mod.common.client.CobblemonClient
-import com.cobblemon.mod.common.client.battle.ClientBattlePokemon
-import com.cobblemon.mod.common.pokemon.Pokemon
-import java.util.UUID
 import kotlin.math.floor
 
 /**
@@ -27,88 +20,65 @@ import kotlin.math.floor
  * never learn that they hold a Life Orb, but we learn that they hit 30% harder
  * than their base stats say, which is the part that actually matters.
  *
- * Like [BattleScout], everything here is scoped to one battle and dropped when it
+ * Everything here is scoped to one battle and dropped when it
  * ends. Servers customise Pokémon heavily, so a figure measured from one Weavile
  * says nothing about the next one.
  */
-object BattleInference {
+class BattleInference {
 
-    /** Showdown's damage roll spread, which is the residual uncertainty. */
-    private const val MIN_ROLL = 0.85
-    private const val MAX_ROLL = 1.0
+    private companion object {
+        /** Showdown's damage roll spread, which is the residual uncertainty. */
+        const val MIN_ROLL = 0.85
+        const val MAX_ROLL = 1.0
 
-    /**
-     * Reject an inference that implies a stat this far outside the neutral
-     * estimate. Beyond these bounds it is far likelier that we mis-attributed the
-     * damage than that the opponent really is that extreme.
-     */
-    private const val SANITY_LOW = 0.4
-    private const val SANITY_HIGH = 3.0
+        /**
+         * Reject an inference that implies a stat this far outside the neutral
+         * estimate. Beyond these bounds it is far likelier that we mis-attributed
+         * the damage than that the opponent really is that extreme.
+         */
+        const val SANITY_LOW = 0.4
+        const val SANITY_HIGH = 3.0
+    }
 
     /** A measured stat, bracketed by the unknown damage roll. */
     data class Measured(val low: Int, val high: Int, val samples: Int) {
         val mid: Int get() = (low + high) / 2
     }
 
-    private var battleId: UUID? = null
+    /** Opponent id -> measured physical / special attacking stat. */
+    private val physical = mutableMapOf<String, Measured>()
+    private val special = mutableMapOf<String, Measured>()
 
-    /** Opponent uuid -> measured physical / special attacking stat. */
-    private val physical = mutableMapOf<UUID, Measured>()
-    private val special = mutableMapOf<UUID, Measured>()
-
-    /** Opponent uuid -> what we have learned about their Speed relative to ours. */
-    private val fasterThan = mutableMapOf<UUID, Double>()
-    private val slowerThan = mutableMapOf<UUID, Double>()
+    /** Opponent id -> what we have learned about their Speed relative to ours. */
+    private val fasterThan = mutableMapOf<String, Double>()
+    private val slowerThan = mutableMapOf<String, Double>()
 
     /** State carried between decision points so damage can be attributed. */
-    private var pendingMove: MoveTemplate? = null
-    private var pendingAttacker: UUID? = null
-    private var lastOurHp: Float? = null
-    private var lastOurUuid: UUID? = null
+    private var pendingMove: MoveInfo? = null
+    private var pendingAttacker: String? = null
+    private var lastOurHp: Double? = null
+    private var lastOurUuid: String? = null
     private var movesThisTurn = 0
 
-    fun sync() {
-        val current = CobblemonClient.battle?.battleId
-        if (current != battleId) {
-            battleId = current
-            clear()
-            battleId = current
-        }
-    }
-
-    fun clear() {
-        battleId = null
-        physical.clear()
-        special.clear()
-        fasterThan.clear()
-        slowerThan.clear()
-        pendingMove = null
-        pendingAttacker = null
-        lastOurHp = null
-        lastOurUuid = null
-        movesThisTurn = 0
-    }
-
     /**
-     * Called by [BattleScout] whenever it attributes a move to a Pokémon.
+     * Called by [BattleMemory] whenever a move is attributed to a Pokémon.
      *
      * Records the opponent's move so the next HP change can be attributed to it,
      * and notes move order for the Speed comparison. Only a single opponent move
      * between decision points is usable — with two, we cannot tell which did what.
      */
-    fun observeMove(template: MoveTemplate, attacker: ClientBattlePokemon, isOurs: Boolean) {
-        sync()
+    fun observeMove(move: MoveInfo, userId: String, isOurs: Boolean, ourSpeed: Double?) {
         movesThisTurn++
         if (isOurs) {
             // They moved before us this turn, with no priority involved.
             if (pendingMove != null && pendingAttacker != null) {
-                recordOrder(pendingAttacker!!, theyWentFirst = true, priority = pendingMove!!.priority)
+                recordOrder(pendingAttacker!!, theyWentFirst = true, priority = pendingMove!!.priority, ourSpeed)
             }
             return
         }
         if (pendingMove == null) {
-            pendingMove = template
-            pendingAttacker = attacker.uuid
+            pendingMove = move
+            pendingAttacker = userId
         } else {
             // A second opponent move before we acted; damage is no longer attributable.
             pendingMove = null
@@ -116,38 +86,18 @@ object BattleInference {
         }
     }
 
-    /** Notes that our move landed first, which bounds their Speed from above. */
-    fun observeOurMoveFirst(ourPriority: Int, opponent: ClientBattlePokemon?, ourSpeed: Double) {
-        if (opponent == null || ourPriority != 0) return
-        slowerThan[opponent.uuid] = ourSpeed
-    }
-
-    private fun recordOrder(attackerId: UUID, theyWentFirst: Boolean, priority: Int) {
+    private fun recordOrder(attackerId: String, theyWentFirst: Boolean, priority: Int, ourSpeed: Double?) {
         // Priority moves say nothing about raw Speed.
         if (priority != 0) return
-        val ourSpeed = currentOurSpeed() ?: return
+        if (ourSpeed == null) return
         if (theyWentFirst) fasterThan[attackerId] = ourSpeed else slowerThan[attackerId] = ourSpeed
-    }
-
-    private fun currentOurSpeed(): Double? {
-        val battle = CobblemonClient.battle ?: return null
-        val playerId = net.minecraft.client.Minecraft.getInstance().player?.uuid ?: return null
-        val actor = battle.sides.flatMap { it.actors }.firstOrNull { it.uuid == playerId } ?: return null
-        val active = actor.activePokemon.firstOrNull()?.battlePokemon ?: return null
-        val real = actor.pokemon.firstOrNull { it.uuid == active.uuid } ?: return null
-        return BattleMath.effectiveSpeed(
-            real.getStat(Stats.SPEED).toDouble(),
-            BattleMath.statusOf(real),
-            active.statChanges[Stats.SPEED] ?: 0
-        )
     }
 
     /**
      * Called at each decision point. Diffs our HP against the previous decision
      * and, if exactly one opponent move is responsible, measures their attack.
      */
-    fun onDecision(ourActive: ClientBattlePokemon, ourPokemon: Pokemon, ourStatus: String?) {
-        sync()
+    fun onDecision(ours: OwnMon, foe: FoeMon) {
 
         val previousHp = lastOurHp
         val previousUuid = lastOurUuid
@@ -155,24 +105,25 @@ object BattleInference {
         val attackerId = pendingAttacker
 
         // Snapshot for next time before any early return.
-        lastOurHp = ourActive.hpValue
-        lastOurUuid = ourActive.uuid
+        lastOurHp = ours.hp
+        lastOurUuid = ours.id
         pendingMove = null
         pendingAttacker = null
         movesThisTurn = 0
 
-        if (previousHp == null || previousUuid != ourActive.uuid) return
+        if (previousHp == null || previousUuid != ours.id) return
         if (move == null || attackerId == null) return
         if (move.power <= 0.0) return
 
-        val attacker = findOpponent(attackerId) ?: return
+        // It may have switched out since; only the one on the field can be measured.
+        if (foe.id != attackerId) return
 
         // Damage taken, less the chip we did to ourselves.
-        val residual = BattleMath.residualPercent(ourStatus) / 100.0 * ourPokemon.maxHealth
-        val lost = (previousHp - ourActive.hpValue) - residual
+        val residual = BattleMath.residualPercent(ours.status) / 100.0 * ours.maxHp
+        val lost = (previousHp - ours.hp) - residual
         if (lost <= 0.0) return
 
-        measure(move, attacker, ourPokemon, ourActive, lost.toDouble())
+        measure(move, foe, ours, lost)
     }
 
     /**
@@ -185,28 +136,25 @@ object BattleInference {
      * attacker and a low roll a stronger one, which is why the bounds invert.
      */
     private fun measure(
-        move: MoveTemplate,
-        attacker: ClientBattlePokemon,
-        defender: Pokemon,
-        defenderActive: ClientBattlePokemon,
+        move: MoveInfo,
+        attacker: FoeMon,
+        defender: OwnMon,
         observedDamage: Double
     ) {
-        val physicalMove = move.damageCategory.name.equals("physical", true)
-        val defStat = if (physicalMove) Stats.DEFENCE else Stats.SPECIAL_DEFENCE
-        val atkStat = if (physicalMove) Stats.ATTACK else Stats.SPECIAL_ATTACK
+        val physicalMove = move.physical
+        val defStat = if (physicalMove) StatId.DEF else StatId.SPD
+        val atkStat = if (physicalMove) StatId.ATK else StatId.SPA
 
-        val effectiveness = TypeChart.against(move.elementalType, defender.types)
+        val effectiveness = TypeChart.against(move.type, defender.types)
         if (effectiveness <= 0.0) return
 
-        val stab = if (attacker.species.types.any {
-                it.showdownId.equals(move.elementalType.showdownId, true)
-            }) 1.5 else 1.0
-        val burn = if (physicalMove && BattleMath.statusOf(attacker) == BattleMath.BURN) 0.5 else 1.0
+        val stab = if (move.type in attacker.types) 1.5 else 1.0
+        val burn = if (physicalMove && attacker.status == BattleMath.BURN) 0.5 else 1.0
         val modifier = stab * effectiveness * burn
         if (modifier <= 0.0) return
 
-        val defence = defender.getStat(defStat) *
-            BattleMath.boostMultiplier(defenderActive.statChanges[defStat] ?: 0)
+        val defence = defender.stat(defStat) *
+            BattleMath.boostMultiplier(defender.stage(defStat))
         val levelTerm = floor(2.0 * attacker.level / 5.0 + 2.0)
         if (levelTerm <= 0.0 || move.power <= 0.0) return
 
@@ -241,8 +189,8 @@ object BattleInference {
         if (midpoint < neutral * SANITY_LOW || midpoint > neutral * SANITY_HIGH) return
 
         val target = if (physicalMove) physical else special
-        val existing = target[attacker.uuid]
-        target[attacker.uuid] = if (existing == null) {
+        val existing = target[attacker.id]
+        target[attacker.id] = if (existing == null) {
             Measured(low, high, 1)
         } else {
             // Intersect with what we already knew; repeated hits narrow the range.
@@ -257,41 +205,29 @@ object BattleInference {
      * The measured attacking stat for this Pokémon, if we have seen it attack.
      * [pessimistic] returns the top of the range, for survival decisions.
      */
-    fun attackStat(mon: ClientBattlePokemon, stat: Stat, pessimistic: Boolean): Int? {
-        sync()
+    fun attackStat(mon: FoeMon, stat: String, pessimistic: Boolean): Int? {
         val measured = when (stat) {
-            Stats.ATTACK -> physical[mon.uuid]
-            Stats.SPECIAL_ATTACK -> special[mon.uuid]
+            StatId.ATK -> physical[mon.id]
+            StatId.SPA -> special[mon.id]
             else -> null
         } ?: return null
         return if (pessimistic) measured.high else measured.mid
     }
 
-    fun measuredFor(mon: ClientBattlePokemon): Pair<Measured?, Measured?> {
-        sync()
-        return physical[mon.uuid] to special[mon.uuid]
+    fun measuredFor(mon: FoeMon): Pair<Measured?, Measured?> {
+        return physical[mon.id] to special[mon.id]
     }
 
     /**
      * A Speed bound learned from move order, or null if we have not seen enough.
      * Returns the value our Speed was when the comparison was made.
      */
-    fun speedBound(mon: ClientBattlePokemon): SpeedBound? {
-        sync()
-        val faster = fasterThan[mon.uuid]
-        val slower = slowerThan[mon.uuid]
+    fun speedBound(mon: FoeMon): SpeedBound? {
+        val faster = fasterThan[mon.id]
+        val slower = slowerThan[mon.id]
         if (faster == null && slower == null) return null
         return SpeedBound(atLeast = faster, atMost = slower)
     }
 
     data class SpeedBound(val atLeast: Double?, val atMost: Double?)
-
-    private fun findOpponent(id: UUID): ClientBattlePokemon? {
-        val battle = CobblemonClient.battle ?: return null
-        return battle.sides
-            .flatMap { it.actors }
-            .flatMap { it.activePokemon }
-            .mapNotNull { it.battlePokemon }
-            .firstOrNull { it.uuid == id }
-    }
 }

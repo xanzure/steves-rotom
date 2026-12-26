@@ -1,11 +1,10 @@
-package com.xanzure.stevesrotom.battle
+package com.xanzure.stevesrotom.brain
 
-import com.cobblemon.mod.common.client.battle.ClientBattlePokemon
 
 /**
  * What moves actually *do*, beyond their damage.
  *
- * Cobblemon sends clients no effect data at all: [com.cobblemon.mod.common.api.moves.MoveTemplate]
+ * Cobblemon sends clients no effect data at all: its MoveTemplate
  * carries type, category, power, accuracy, priority and crit ratio, and nothing
  * that says "this paralyses" or "this switches you out". The real behaviour lives
  * in the Showdown scripts, which run server-side. So this table is curated by
@@ -178,10 +177,10 @@ object MoveEffects {
      * type cannot be poisoned, a Fire type cannot be burned, and so on. Does not
      * account for abilities, which we cannot see.
      */
-    fun statusCanApply(tag: Tag, target: ClientBattlePokemon): Boolean {
+    fun statusCanApply(tag: Tag, target: FoeMon): Boolean {
         // Anything already carrying a non-volatile status cannot take another.
         if (target.status != null && tag in NON_VOLATILE) return false
-        val types = target.species.types.map { it.showdownId.lowercase() }
+        val types = target.types
         return when (tag) {
             Tag.TOXIC, Tag.POISON -> "steel" !in types && "poison" !in types
             Tag.BURN -> "fire" !in types

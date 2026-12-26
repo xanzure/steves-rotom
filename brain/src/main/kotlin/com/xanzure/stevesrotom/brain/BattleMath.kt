@@ -1,17 +1,11 @@
-package com.xanzure.stevesrotom.battle
+package com.xanzure.stevesrotom.brain
 
-import com.cobblemon.mod.common.api.moves.MoveTemplate
-import com.cobblemon.mod.common.api.pokemon.stats.Stat
-import com.cobblemon.mod.common.api.pokemon.stats.Stats
-import com.cobblemon.mod.common.api.types.ElementalType
-import com.cobblemon.mod.common.client.battle.ClientBattlePokemon
-import com.cobblemon.mod.common.pokemon.Pokemon
 import kotlin.math.floor
 
 /**
  * Stat and damage maths.
  *
- * Our own side is exact — [Pokemon.getStat] resolves real IVs, EVs and nature
+ * Our own side is exact — the host resolves real IVs, EVs and nature
  * through Cobblemon's own stat provider. The opponent is an estimate: only their
  * species, level, status and stat stages are sent to clients, so their IVs, EVs,
  * nature, ability and held item are genuinely unknowable.
@@ -77,13 +71,13 @@ object BattleMath {
     }
 
     fun estimateStat(
-        target: ClientBattlePokemon,
-        stat: Stat,
+        target: FoeMon,
+        stat: String,
         natureMod: Double = 1.0,
         ev: Int = EV_UNTRAINED
     ): Int {
-        val base = target.species.baseStats[stat] ?: return 1
-        return statFrom(base, target.level, ASSUMED_IV, ev, natureMod, stat == Stats.HP)
+        val base = target.baseStats[stat] ?: return 1
+        return statFrom(base, target.level, ASSUMED_IV, ev, natureMod, stat == StatId.HP)
             .coerceAtLeast(1)
     }
 
@@ -92,9 +86,6 @@ object BattleMath {
         val s = stage.coerceIn(-6, 6)
         return if (s >= 0) (2.0 + s) / 2.0 else 2.0 / (2.0 - s)
     }
-
-    private fun stageOf(mon: ClientBattlePokemon?, stat: Stat): Int =
-        mon?.statChanges?.get(stat) ?: 0
 
     /**
      * A damage estimate as a percentage of the defender's **maximum** HP.
@@ -134,32 +125,31 @@ object BattleMath {
      * high bound assumes neither. Returns null for status moves.
      */
     fun damageDealt(
-        move: MoveTemplate,
-        attacker: Pokemon,
-        attackerActive: ClientBattlePokemon?,
-        defender: ClientBattlePokemon
+        move: MoveInfo,
+        attacker: OwnMon,
+        defender: FoeMon
     ): Estimate? {
         if (move.power <= 0.0) return null
 
-        val effectiveness = TypeChart.against(move.elementalType, defender.species)
-        val physical = move.damageCategory.name.equals("physical", true)
+        val effectiveness = TypeChart.against(move.type, defender.types)
+        val physical = move.physical
         if (effectiveness == 0.0) return Estimate(0.0, 0.0, 0.0, 0.0, physical)
 
-        val atkStat = if (physical) Stats.ATTACK else Stats.SPECIAL_ATTACK
-        val defStat = if (physical) Stats.DEFENCE else Stats.SPECIAL_DEFENCE
+        val atkStat = if (physical) StatId.ATK else StatId.SPA
+        val defStat = if (physical) StatId.DEF else StatId.SPD
 
-        val attack = attacker.getStat(atkStat) * boostMultiplier(stageOf(attackerActive, atkStat))
-        val stab = if (attacker.types.any { sameType(it, move.elementalType) }) 1.5 else 1.0
-        val burn = if (physical && isBurned(attacker)) 0.5 else 1.0
+        val attack = attacker.stat(atkStat) * boostMultiplier(attacker.stage(atkStat))
+        val stab = if (move.type in attacker.types) 1.5 else 1.0
+        val burn = if (physical && attacker.status == BURN) 0.5 else 1.0
         val multiplier = stab * effectiveness * burn
 
         // Conservative bound: they invested in the relevant defence and in HP.
         val defHigh = estimateStat(defender, defStat, 1.1, EV_TRAINED) *
-            boostMultiplier(stageOf(defender, defStat))
-        val hpHigh = estimateStat(defender, Stats.HP, ev = EV_TRAINED)
+            boostMultiplier(defender.stage(defStat))
+        val hpHigh = estimateStat(defender, StatId.HP, ev = EV_TRAINED)
         // Optimistic bound: untrained.
-        val defLow = estimateStat(defender, defStat) * boostMultiplier(stageOf(defender, defStat))
-        val hpLow = estimateStat(defender, Stats.HP)
+        val defLow = estimateStat(defender, defStat) * boostMultiplier(defender.stage(defStat))
+        val hpLow = estimateStat(defender, StatId.HP)
 
         val low = rawDamage(attacker.level, move.power, attack, defHigh, multiplier, MIN_ROLL)
         val mid = rawDamage(attacker.level, move.power, attack, defLow, multiplier, (MIN_ROLL + MAX_ROLL) / 2)
@@ -183,21 +173,21 @@ object BattleMath {
      * decisions are gated on.
      */
     fun damageTaken(
-        move: MoveTemplate,
-        attacker: ClientBattlePokemon,
-        defender: Pokemon,
-        defenderActive: ClientBattlePokemon?,
+        move: MoveInfo,
+        attacker: FoeMon,
+        defender: OwnMon,
+        inference: BattleInference,
         stance: Stance = Stance.WORST,
         crit: Boolean = false
     ): Estimate? {
         if (move.power <= 0.0) return null
 
-        val effectiveness = TypeChart.against(move.elementalType, defender.types)
-        val physical = move.damageCategory.name.equals("physical", true)
+        val effectiveness = TypeChart.against(move.type, defender.types)
+        val physical = move.physical
         if (effectiveness == 0.0) return Estimate(0.0, 0.0, 0.0, 0.0, physical)
 
-        val atkStat = if (physical) Stats.ATTACK else Stats.SPECIAL_ATTACK
-        val defStat = if (physical) Stats.DEFENCE else Stats.SPECIAL_DEFENCE
+        val atkStat = if (physical) StatId.ATK else StatId.SPA
+        val defStat = if (physical) StatId.DEF else StatId.SPD
 
         val worst = stance == Stance.WORST
         val natureMod = if (worst) 1.1 else 1.0
@@ -206,17 +196,17 @@ object BattleMath {
         // If we have watched this Pokémon attack, use what we measured instead of
         // what we assumed. A measured figure already contains their item, ability
         // and training, so the guesswork multipliers below are skipped for it.
-        val measured = BattleInference.attackStat(attacker, atkStat, pessimistic = worst)
+        val measured = inference.attackStat(attacker, atkStat, pessimistic = worst)
         val baseAttack = measured?.toDouble() ?: estimateStat(attacker, atkStat, natureMod, ev).toDouble()
-        val attack = baseAttack * boostMultiplier(stageOf(attacker, atkStat))
+        val attack = baseAttack * boostMultiplier(attacker.stage(atkStat))
 
         // A critical hit ignores the defender's positive defensive stages.
-        val defStage = stageOf(defenderActive, defStat)
+        val defStage = defender.stage(defStat)
         val effectiveDefStage = if (crit && defStage > 0) 0 else defStage
-        val defence = defender.getStat(defStat) * boostMultiplier(effectiveDefStage)
+        val defence = defender.stat(defStat) * boostMultiplier(effectiveDefStage)
 
-        val stab = if (attacker.species.types.any { sameType(it, move.elementalType) }) 1.5 else 1.0
-        val burn = if (physical && statusOf(attacker) == BURN) 0.5 else 1.0
+        val stab = if (move.type in attacker.types) 1.5 else 1.0
+        val burn = if (physical && attacker.status == BURN) 0.5 else 1.0
         // Item/ability headroom is part of the worst case; a crit is asked for
         // separately, so the survival gate is not permanently pinned to a 1-in-24
         // event while still being able to warn about one. Once the stat has been
@@ -226,7 +216,7 @@ object BattleMath {
         val critMod = if (crit) CRIT_MULTIPLIER else 1.0
         val multiplier = stab * effectiveness * burn * unseen * critMod
 
-        val hp = defender.maxHealth.coerceAtLeast(1)
+        val hp = defender.maxHp.coerceAtLeast(1)
         fun pct(roll: Double) =
             rawDamage(attacker.level, move.power, attack, defence, multiplier, roll) / hp * 100.0
 
@@ -251,9 +241,6 @@ object BattleMath {
         return base * multiplier * roll
     }
 
-    private fun sameType(a: ElementalType, b: ElementalType) =
-        a.showdownId.equals(b.showdownId, ignoreCase = true)
-
     // ---- Status ------------------------------------------------------------
     // Showdown ids, confirmed against Cobblemon's status definitions.
     const val BURN = "brn"
@@ -262,14 +249,6 @@ object BattleMath {
     const val TOXIC = "tox"
     const val SLEEP = "slp"
     const val FROZEN = "frz"
-
-    fun statusOf(pokemon: Pokemon): String? =
-        runCatching { pokemon.status?.status?.showdownName }.getOrNull()
-
-    fun statusOf(mon: ClientBattlePokemon?): String? =
-        runCatching { mon?.status?.showdownName }.getOrNull()
-
-    private fun isBurned(pokemon: Pokemon): Boolean = statusOf(pokemon) == BURN
 
     fun isIncapacitated(status: String?): Boolean = status == SLEEP || status == FROZEN
 
@@ -287,18 +266,4 @@ object BattleMath {
         BURN, POISON, TOXIC -> 100.0 / 16.0
         else -> 0.0
     }
-
-    /** Current HP as a percentage of maximum. Works for either side. */
-    fun hpPercent(mon: ClientBattlePokemon): Double =
-        when {
-            // Opponents are sent as a 0-1 fraction; only our own side carries real HP.
-            !mon.isHpFlat -> mon.hpValue * 100.0
-            mon.maxHp <= 0f -> 0.0
-            else -> mon.hpValue / mon.maxHp * 100.0
-        }
-
-    /** Current HP as a percentage, for one of our own party members. */
-    fun hpPercent(pokemon: Pokemon): Double =
-        if (pokemon.maxHealth <= 0) 0.0
-        else pokemon.currentHealth.toDouble() / pokemon.maxHealth * 100.0
 }

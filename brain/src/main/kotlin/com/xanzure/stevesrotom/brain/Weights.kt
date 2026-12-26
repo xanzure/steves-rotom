@@ -1,4 +1,4 @@
-package com.xanzure.stevesrotom.battle
+package com.xanzure.stevesrotom.brain
 
 /**
  * Evaluation weights, taken from `evaluate.rs` in poke-engine (MIT), Foul Play's engine.

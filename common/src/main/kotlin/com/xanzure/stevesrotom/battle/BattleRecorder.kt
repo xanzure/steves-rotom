@@ -3,6 +3,7 @@ package com.xanzure.stevesrotom.battle
 import com.cobblemon.mod.common.client.CobblemonClient
 import com.google.gson.GsonBuilder
 import com.xanzure.stevesrotom.StevesRotom
+import com.xanzure.stevesrotom.brain.BattleAdvisor
 import java.io.File
 import java.util.UUID
 
@@ -10,7 +11,7 @@ import java.util.UUID
  * Writes every decision the advisor makes to disk, so a battle that went badly can
  * be read back afterwards instead of reconstructed from memory.
  *
- * This is a debugging record, not battle knowledge. [BattleScout] deliberately
+ * This is a debugging record, not battle knowledge. The brain's memory deliberately
  * forgets everything between battles; this file deliberately keeps everything, and
  * the two never talk to each other. Nothing written here is ever read back into
  * the advisor.
@@ -82,18 +83,18 @@ object BattleRecorder {
             ),
             "options" to advice.assessments.map { a ->
                 linkedMapOf<String, Any?>(
-                    "move" to a.template.name,
+                    "move" to a.move.id,
                     "kind" to a.kind.name,
                     "score" to a.score.round(),
                     "effectiveness" to a.effectiveness,
-                    "priority" to a.template.priority,
+                    "priority" to a.move.priority,
                     "movesFirst" to a.movesFirst,
                     "damage" to a.estimate?.let {
                         "${it.minPercent.round()}-${it.maxPercent.round()}%"
                     },
                     "kills" to a.killsNow,
                     "note" to a.note,
-                    "usable" to (!a.move.disabled && a.move.pp != 0)
+                    "usable" to a.slot.usable
                 )
             },
             "switches" to advice.switchOptions.map { s ->
@@ -139,7 +140,7 @@ object BattleRecorder {
         append(advice.ourName).append(advice.ourHpPercent.toInt())
         append(advice.opponentName).append(advice.opponentHpPercent.toInt())
         append(advice.bestMoveId)
-        append(advice.assessments.joinToString { "${it.template.name}${it.score.toInt()}" })
+        append(advice.assessments.joinToString { "${it.move.id}${it.score.toInt()}" })
     }
 
     private fun Double.round() = Math.round(this * 10.0) / 10.0

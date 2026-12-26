@@ -1,13 +1,5 @@
-package com.xanzure.stevesrotom.battle
+package com.xanzure.stevesrotom.brain
 
-import com.cobblemon.mod.common.api.moves.MoveTemplate
-import com.cobblemon.mod.common.api.moves.Moves
-import com.cobblemon.mod.common.api.pokemon.stats.Stats
-import com.cobblemon.mod.common.battles.InBattleMove
-import com.cobblemon.mod.common.client.CobblemonClient
-import com.cobblemon.mod.common.client.battle.ClientBattlePokemon
-import com.cobblemon.mod.common.client.battle.SingleActionRequest
-import com.cobblemon.mod.common.pokemon.Pokemon
 
 /**
  * Ranks the actions available this turn — the four moves, and switching.
@@ -23,41 +15,42 @@ import com.cobblemon.mod.common.pokemon.Pokemon
  *  - **Switching is a real option**, scored alongside the moves rather than
  *    mentioned only when everything else is bad.
  *
- * Everything it knows about the opponent comes from [BattleScout] and resets each
+ * Everything it knows about the opponent comes from [BattleMemory] and resets each
  * battle, so early turns are deliberately more hedged than later ones.
  */
-object BattleAdvisor {
+class BattleAdvisor(private val dex: MoveDex, private val memory: BattleMemory) {
 
-    private const val SCORE_KO_FIRST = 1000.0
-    private const val SCORE_KO = 900.0
-    private const val SCORE_MAYBE_KO = 500.0
-    private const val SCORE_POINTLESS = 2.0
+    private companion object {
+        const val SCORE_KO_FIRST = 1000.0
+        const val SCORE_KO = 900.0
+        const val SCORE_MAYBE_KO = 500.0
+        const val SCORE_POINTLESS = 2.0
 
-    /**
-     * Utility is now valued from [Weights], which converts Foul Play's tuned state
-     * constants onto our percent-of-HP scale, rather than from numbers picked by
-     * hand. The old bands sat at 230/150/45, which put almost any utility move
-     * above almost any attack — a status move outranking a 60% hit is not a
-     * defensible trade, and the reference constants say so plainly.
-     *
-     * Contextual multipliers below still apply on top, so status climbs when it
-     * genuinely earns it: paralysis that flips move order, burn onto a physical
-     * attacker, Toxic into something that will take a while to remove.
-     */
-    private const val CONTEXT_STRONG = 2.2
-    private const val CONTEXT_GOOD = 1.4
+        /**
+         * Utility is now valued from [Weights], which converts Foul Play's tuned state
+         * constants onto our percent-of-HP scale, rather than from numbers picked by
+         * hand. The old bands sat at 230/150/45, which put almost any utility move
+         * above almost any attack — a status move outranking a 60% hit is not a
+         * defensible trade, and the reference constants say so plainly.
+         *
+         * Contextual multipliers below still apply on top, so status climbs when it
+         * genuinely earns it: paralysis that flips move order, burn onto a physical
+         * attacker, Toxic into something that will take a while to remove.
+         */
+        const val CONTEXT_STRONG = 2.2
+        const val CONTEXT_GOOD = 1.4
 
-    /** How much better a switch must look before it is worth losing a turn. */
-    private const val SWITCH_MARGIN = 60.0
+        /** How much better a switch must look before it is worth losing a turn. */
+        const val SWITCH_MARGIN = 60.0
 
-    /** Below this, an opponent is close enough to dead that setting up is a waste. */
-    private const val NEARLY_DEAD_PERCENT = 35.0
+        /** Below this, an opponent is close enough to dead that setting up is a waste. */
+        const val NEARLY_DEAD_PERCENT = 35.0
+    }
 
     enum class Kind { DAMAGE, SETUP, RECOVERY, PIVOT, STATUS, HAZARD, PHAZE, PROTECT, UTILITY }
 
     data class Assessment(
-        val move: InBattleMove,
-        val template: MoveTemplate,
+        val slot: MoveSlot,
         val kind: Kind,
         val effectiveness: Double,
         val estimate: BattleMath.Estimate?,
@@ -66,10 +59,12 @@ object BattleAdvisor {
         val movesFirst: Boolean = false,
         /** Whether this finishes the opponent from where they actually are. */
         val killsNow: Boolean = false
-    )
+    ) {
+        val move: MoveInfo get() = slot.move
+    }
 
     data class SwitchOption(
-        val pokemon: Pokemon,
+        val pokemon: OwnMon,
         val name: String,
         val incomingPercent: Double,
         val outgoingPercent: Double,
@@ -108,112 +103,64 @@ object BattleAdvisor {
         val residualPercent: Double
     )
 
-    private val proxyCache = mutableMapOf<String, MoveTemplate?>()
-    private var cacheKey: String? = null
-    private var cached: Advice? = null
+    private val proxyCache = mutableMapOf<String, MoveInfo?>()
 
-    fun analyse(request: SingleActionRequest): Advice? {
-        val key = cacheKeyFor(request)
-        if (key != null && key == cacheKey) return cached
-        val result = compute(request)
-        cacheKey = key
-        cached = result
-        if (result != null) BattleRecorder.record(result)
-        return result
-    }
-
-    private fun cacheKeyFor(request: SingleActionRequest): String? {
-        val ours = request.activePokemon.battlePokemon ?: return null
-        val battle = CobblemonClient.battle ?: return null
-        val opponent = findOpponent(request)
-        return buildString {
-            append(battle.battleId)
-            append('|').append(ours.uuid).append(':').append(ours.hpValue)
-            append(':').append(BattleMath.statusOf(ours)).append(':').append(stageKey(ours))
-            append('|').append(opponent?.uuid).append(':').append(opponent?.hpValue)
-            append(':').append(BattleMath.statusOf(opponent))
-            append(':').append(opponent?.let { stageKey(it) })
-            append('|').append(opponent?.let { BattleScout.revealedMoveCount(it) })
-            append('|').append(request.moveSet?.moves?.joinToString(",") { "${it.id}${it.pp}${it.disabled}" })
-        }
-    }
-
-    private fun stageKey(mon: ClientBattlePokemon) =
-        mon.statChanges.entries.sortedBy { it.key.showdownId }
-            .joinToString(",") { "${it.key.showdownId}${it.value}" }
-
-    private fun boostMap(mon: ClientBattlePokemon): Map<String, Int> =
-        mon.statChanges.filterValues { it != 0 }.mapKeys { it.key.showdownId }
-
-    private fun compute(request: SingleActionRequest): Advice? {
-        BattleScout.sync()
-
-        val moveSet = request.moveSet ?: return null
-        val ourActive = request.activePokemon.battlePokemon ?: return null
-        val ourPokemon = request.activePokemon.actor.pokemon
-            .firstOrNull { it.uuid == ourActive.uuid } ?: return null
-        val opponent = findOpponent(request) ?: return null
-
-        val ourStatus = BattleMath.statusOf(ourPokemon) ?: BattleMath.statusOf(ourActive)
-        val theirStatus = BattleMath.statusOf(opponent)
+    fun analyse(view: BattleView): Advice {
+        val ours = view.active
+        val opponent = view.foe
+        val ourHp = ours.hpPercent
+        val opponentHp = opponent.hpPercent
 
         // Measure the opponent from the damage they just dealt, before anything
         // downstream asks for their stats.
-        runCatching { BattleInference.onDecision(ourActive, ourPokemon, ourStatus) }
-
-        val opponentHp = BattleMath.hpPercent(opponent)
-        val ourHp = BattleMath.hpPercent(ourActive)
+        memory.inference.onDecision(ours, opponent)
 
         // Two incoming numbers: what to expect, and what to plan around.
-        val likelyIncoming = incoming(opponent, ourPokemon, ourActive, BattleMath.Stance.LIKELY)
-        val worstIncoming = incoming(opponent, ourPokemon, ourActive, BattleMath.Stance.WORST)
-        val critIncoming = incoming(opponent, ourPokemon, ourActive, BattleMath.Stance.WORST, crit = true)
-        val residual = BattleMath.residualPercent(ourStatus)
+        val likelyIncoming = incoming(opponent, ours, BattleMath.Stance.LIKELY)
+        val worstIncoming = incoming(opponent, ours, BattleMath.Stance.WORST)
+        val critIncoming = incoming(opponent, ours, BattleMath.Stance.WORST, crit = true)
+        val residual = BattleMath.residualPercent(ours.status)
         val survives = worstIncoming?.let { ourHp > it + residual }
         // Survives the normal case but not a critical hit: worth saying out loud
         // before committing to a setup turn.
         val critKills = critIncoming?.let { survives == true && ourHp <= it + residual } ?: false
 
         val ourSpeed = BattleMath.effectiveSpeed(
-            ourPokemon.getStat(Stats.SPEED).toDouble(), ourStatus, ourActive.statChanges[Stats.SPEED] ?: 0
+            ours.stat(StatId.SPE).toDouble(), ours.status, ours.stage(StatId.SPE)
         )
         val theirSpeed = BattleMath.effectiveSpeed(
-            BattleMath.estimateStat(opponent, Stats.SPEED).toDouble(), theirStatus,
-            opponent.statChanges[Stats.SPEED] ?: 0
+            BattleMath.estimateStat(opponent, StatId.SPE).toDouble(), opponent.status,
+            opponent.stage(StatId.SPE)
         ).let { estimated ->
             // Move order we have actually observed beats any estimate. If they
             // went first at equal priority, they are faster than we were, whatever
             // the base stats imply.
-            val bound = BattleInference.speedBound(opponent)
+            val bound = memory.inference.speedBound(opponent)
             when {
                 bound?.atLeast != null -> maxOf(estimated, bound.atLeast + 1.0)
                 bound?.atMost != null -> minOf(estimated, bound.atMost - 1.0)
                 else -> estimated
             }
         }
-        val theirPriority = BattleScout.revealedMoves(opponent).maxOfOrNull { it.priority } ?: 0
+        val revealed = memory.revealedMoves(opponent)
+        val theirPriority = revealed.maxOfOrNull { it.priority } ?: 0
 
         // Can we simply finish this right now? Everything else is judged against that.
-        val canKoNow = moveSet.moves.any { m ->
-            if (m.disabled || m.pp == 0) return@any false
-            BattleMath.damageDealt(Moves.getByNameOrDummy(m.id), ourPokemon, ourActive, opponent)
-                ?.koAgainst(opponentHp)?.possible == true
+        val canKoNow = view.moves.any { m ->
+            m.usable && BattleMath.damageDealt(m.move, ours, opponent)?.koAgainst(opponentHp)?.possible == true
         }
 
         val ctx = Context(
-            ourPokemon, ourActive, opponent, ourStatus, theirStatus, survives,
-            ourHp, opponentHp, residual, ourSpeed, theirSpeed, theirPriority, canKoNow
+            ours, opponent, view.foeTeamSize, survives, ourHp, opponentHp, residual, ourSpeed, theirSpeed, theirPriority, canKoNow
         )
 
-        val bestDamage = moveSet.moves.mapNotNull { m ->
-            BattleMath.damageDealt(Moves.getByNameOrDummy(m.id), ourPokemon, ourActive, opponent)
-        }.maxOfOrNull { it.expectedPercent } ?: 0.0
+        val bestDamage = view.moves.mapNotNull { BattleMath.damageDealt(it.move, ours, opponent) }.maxOfOrNull { it.expectedPercent } ?: 0.0
 
-        val assessments = moveSet.moves.map { assess(it, ctx, bestDamage) }
-        val usable = assessments.filter { !it.move.disabled && it.move.pp != 0 }
+        val assessments = view.moves.map { assess(it, ctx, bestDamage) }
+        val usable = assessments.filter { it.slot.usable }
         val best = usable.maxByOrNull { it.score }
 
-        val switches = evaluateSwitches(request, ctx)
+        val switches = rankSwitches(view.bench, opponent)
         val bestSwitch = switches.maxByOrNull { it.score }
         // Only advise switching when it is clearly better and we are not winning.
         val recommendSwitch = bestSwitch
@@ -234,40 +181,38 @@ object BattleAdvisor {
             critKills = critKills,
             survives = survives,
             weFaster = ourSpeed > theirSpeed,
-            ourName = ourActive.displayName.string,
+            ourName = ours.name,
             ourHpPercent = ourHp,
             ourSpeed = ourSpeed,
-            ourBoosts = boostMap(ourActive),
-            opponentName = opponent.displayName.string,
+            ourBoosts = ours.boosts.filterValues { it != 0 },
+            opponentName = opponent.name,
             opponentHpPercent = opponentHp,
             theirSpeed = theirSpeed,
-            theirBoosts = boostMap(opponent),
-            revealedMoveCount = BattleScout.revealedMoveCount(opponent),
-            revealedMoveNames = BattleScout.revealedMoves(opponent).map { it.name },
-            measuredPhysical = BattleInference.measuredFor(opponent).first
+            theirBoosts = opponent.boosts.filterValues { it != 0 },
+            revealedMoveCount = revealed.size,
+            revealedMoveNames = revealed.map { it.id },
+            measuredPhysical = memory.inference.measuredFor(opponent).first
                 ?.let { "${it.low}-${it.high} (${it.samples})" },
-            measuredSpecial = BattleInference.measuredFor(opponent).second
+            measuredSpecial = memory.inference.measuredFor(opponent).second
                 ?.let { "${it.low}-${it.high} (${it.samples})" },
-            speedBound = BattleInference.speedBound(opponent)?.let { b ->
+            speedBound = memory.inference.speedBound(opponent)?.let { b ->
                 when {
                     b.atLeast != null -> "faster than ${b.atLeast.toInt()}"
                     b.atMost != null -> "slower than ${b.atMost.toInt()}"
                     else -> null
                 }
             },
-            opponentTypes = opponent.species.types.map { it.showdownId },
-            ourStatus = ourStatus,
-            theirStatus = theirStatus,
+            opponentTypes = opponent.types,
+            ourStatus = ours.status,
+            theirStatus = opponent.status,
             residualPercent = residual
         )
     }
 
     private class Context(
-        val ourPokemon: Pokemon,
-        val ourActive: ClientBattlePokemon,
-        val opponent: ClientBattlePokemon,
-        val ourStatus: String?,
-        val theirStatus: String?,
+        val ours: OwnMon,
+        val opponent: FoeMon,
+        val theirTeamSize: Int?,
         val survives: Boolean?,
         val ourHp: Double,
         val opponentHp: Double,
@@ -282,25 +227,25 @@ object BattleAdvisor {
 
         val theyArePhysical: Boolean
             get() {
-                val atk = opponent.species.baseStats[Stats.ATTACK] ?: 0
-                val spa = opponent.species.baseStats[Stats.SPECIAL_ATTACK] ?: 0
+                val atk = opponent.baseStats[StatId.ATK] ?: 0
+                val spa = opponent.baseStats[StatId.SPA] ?: 0
                 return atk >= spa
             }
 
-        val theirPositiveStages: Int get() = opponent.statChanges.values.filter { it > 0 }.sum()
-        val ourPositiveStages: Int get() = ourActive.statChanges.values.filter { it > 0 }.sum()
+        val theirPositiveStages: Int get() = opponent.boosts.values.filter { it > 0 }.sum()
+        val ourPositiveStages: Int get() = ours.boosts.values.filter { it > 0 }.sum()
     }
 
-    private fun assess(move: InBattleMove, ctx: Context, bestDamage: Double): Assessment {
-        val template = Moves.getByNameOrDummy(move.id)
-        val estimate = BattleMath.damageDealt(template, ctx.ourPokemon, ctx.ourActive, ctx.opponent)
+    private fun assess(slot: MoveSlot, ctx: Context, bestDamage: Double): Assessment {
+        val move = slot.move
+        val estimate = BattleMath.damageDealt(move, ctx.ours, ctx.opponent)
         val ko = estimate?.koAgainst(ctx.opponentHp)
-        val effectiveness = TypeChart.against(template.elementalType, ctx.opponent.species)
+        val effectiveness = TypeChart.against(move.type, ctx.opponent.types)
         val effect = MoveEffects.of(move.id)
         val tags = effect.tags
-        val first = ctx.movesFirst(template.priority)
+        val first = ctx.movesFirst(move.priority)
 
-        val kind = classify(template, effect)
+        val kind = classify(move, effect)
         val damageBase = damageScore(estimate, ko, first)
 
         var note: String? = null
@@ -309,7 +254,7 @@ object BattleAdvisor {
             Kind.SETUP -> setupScore(move, effect.setupStages, ctx).also { note = setupNote(ctx) }
             Kind.RECOVERY -> recoveryScore(ctx).also { note = "heal" }
             Kind.PIVOT -> pivotScore(damageBase, bestDamage, ctx).also { note = "pivot" }
-            Kind.STATUS -> statusScore(template, tags, ctx, bestDamage).also { note = statusNote(tags, ctx) }
+            Kind.STATUS -> statusScore(move, tags, ctx, bestDamage).also { note = statusNote(tags, ctx) }
             Kind.HAZARD -> hazardScore(move.id, ctx).also { note = "hazard" }
             Kind.PHAZE -> phazeScore(damageBase, ctx).also { note = phazeNote(ctx) }
             Kind.PROTECT -> protectScore(ctx).also { note = "stall" }
@@ -324,16 +269,16 @@ object BattleAdvisor {
             score = if (ko?.guaranteed == true && ctx.ourHp < 35.0) Weights.fp(Weights.POKEMON_FULL) * 0.6 else 0.0
         }
 
-        if (template.accuracy in 1.0..99.9) score *= (template.accuracy / 100.0)
-        if (move.disabled || move.pp == 0) score = -1.0
+        if (move.accuracy in 1.0..99.9) score *= (move.accuracy / 100.0)
+        if (!slot.usable) score = -1.0
 
         return Assessment(
-            move, template, kind, effectiveness, estimate, score, note, first,
+            slot, kind, effectiveness, estimate, score, note, first,
             killsNow = ko?.possible == true
         )
     }
 
-    private fun classify(template: MoveTemplate, effect: MoveEffects.Effect): Kind {
+    private fun classify(move: MoveInfo, effect: MoveEffects.Effect): Kind {
         val tags = effect.tags
         return when {
             MoveEffects.Tag.PIVOT in tags -> Kind.PIVOT
@@ -343,7 +288,7 @@ object BattleAdvisor {
             MoveEffects.Tag.RECOVERY in tags -> Kind.RECOVERY
             tags.any { it in MoveEffects.STATUS_TAGS } -> Kind.STATUS
             effect.setupStages > 0 -> Kind.SETUP
-            template.power > 0.0 -> Kind.DAMAGE
+            move.power > 0.0 -> Kind.DAMAGE
             else -> Kind.UTILITY
         }
     }
@@ -377,7 +322,7 @@ object BattleAdvisor {
      * Attack, Special Attack and Speed at twice the defences, and treating Swords
      * Dance and Iron Defense as the same move was plainly wrong.
      */
-    private fun setupScore(move: InBattleMove, stages: Int, ctx: Context): Double {
+    private fun setupScore(move: MoveInfo, stages: Int, ctx: Context): Double {
         if (ctx.survives != true) return 0.0
         // Killing it is strictly better than getting stronger first.
         if (ctx.canKoNow) return SCORE_POINTLESS
@@ -412,14 +357,14 @@ object BattleAdvisor {
     }
 
     private fun statusScore(
-        template: MoveTemplate,
+        move: MoveInfo,
         tags: Set<MoveEffects.Tag>,
         ctx: Context,
         bestDamage: Double
     ): Double {
         val tag = tags.firstOrNull { it in MoveEffects.STATUS_TAGS } ?: return SCORE_POINTLESS
         if (!MoveEffects.statusCanApply(tag, ctx.opponent)) return 0.0
-        if (TypeChart.against(template.elementalType, ctx.opponent.species) == 0.0) return 0.0
+        if (TypeChart.against(move.type, ctx.opponent.types) == 0.0) return 0.0
         // No point crippling something that is about to faint.
         if (ctx.canKoNow || ctx.opponentHp <= NEARLY_DEAD_PERCENT) return SCORE_POINTLESS
 
@@ -459,10 +404,9 @@ object BattleAdvisor {
     }
 
     private fun hazardScore(moveId: String, ctx: Context): Double {
-        if (BattleScout.weHaveUsed(moveId)) return SCORE_POINTLESS
+        if (memory.weHaveUsed(moveId)) return SCORE_POINTLESS
         if (ctx.canKoNow) return SCORE_POINTLESS
-        val theirTeamSize = runCatching { ctx.opponent.actor.pokemon.size }.getOrDefault(0)
-        if (theirTeamSize == 1) return SCORE_POINTLESS
+        if (ctx.theirTeamSize == 1) return SCORE_POINTLESS
         return hazardValue(moveId)
     }
 
@@ -492,7 +436,7 @@ object BattleAdvisor {
 
     private fun protectScore(ctx: Context): Double {
         if (ctx.canKoNow) return SCORE_POINTLESS
-        val theirResidual = BattleMath.residualPercent(ctx.theirStatus)
+        val theirResidual = BattleMath.residualPercent(ctx.opponent.status)
         return if (theirResidual > 0.0) theirResidual * 2.0 else Weights.fp(Weights.TAILWIND)
     }
 
@@ -510,7 +454,7 @@ object BattleAdvisor {
         if (MoveEffects.Tag.SCREEN in tags) bonus += Weights.fp(Weights.LIGHT_SCREEN)
         if (MoveEffects.Tag.SUBSTITUTE in tags) bonus += if (ctx.ourHp > 55.0) Weights.fp(Weights.SUBSTITUTE) else 3.0
         if (MoveEffects.Tag.LEECH in tags) {
-            val grass = ctx.opponent.species.types.any { it.showdownId.equals("grass", true) }
+            val grass = "grass" in ctx.opponent.types
             bonus += if (grass) 0.0 else Weights.fp(Weights.LEECH_SEED)
         }
         if (MoveEffects.Tag.TRAP in tags) bonus += Weights.fp(Weights.TAILWIND)
@@ -539,32 +483,20 @@ object BattleAdvisor {
      * hit is discarded outright — bringing something in to die is worse than
      * staying.
      */
-    private fun evaluateSwitches(request: SingleActionRequest, ctx: Context): List<SwitchOption> {
-        val bench = runCatching {
-            request.activePokemon.actor.pokemon.filter {
-                it.uuid != ctx.ourActive.uuid && it.currentHealth > 0
-            }
-        }.getOrDefault(emptyList())
-
-        return bench.mapNotNull { candidate ->
-            val incoming = incoming(ctx.opponent, candidate, null, BattleMath.Stance.WORST) ?: 0.0
-            val hp = BattleMath.hpPercent(candidate)
-            val survives = hp > incoming
-
-            val outgoing = runCatching {
-                candidate.moveSet.getMoves().mapNotNull { move ->
-                    val template = runCatching { move.template }.getOrNull()
-                        ?: Moves.getByName(move.name) ?: return@mapNotNull null
-                    BattleMath.damageDealt(template, candidate, null, ctx.opponent)?.expectedPercent
-                }.maxOrNull()
-            }.getOrNull() ?: 0.0
+    fun rankSwitches(bench: List<OwnMon>, opponent: FoeMon): List<SwitchOption> {
+        return bench.map { candidate ->
+            val incoming = incoming(opponent, candidate, BattleMath.Stance.WORST) ?: 0.0
+            val survives = candidate.hpPercent > incoming
+            val outgoing = candidate.moves
+                .mapNotNull { BattleMath.damageDealt(it, candidate, opponent)?.expectedPercent }
+                .maxOrNull() ?: 0.0
 
             // Threat we bring, discounted by the hit we take getting in.
             val score = if (!survives) 0.0 else outgoing - (incoming * 0.8)
 
             SwitchOption(
                 pokemon = candidate,
-                name = candidate.species.name,
+                name = candidate.name,
                 incomingPercent = incoming,
                 outgoingPercent = outgoing,
                 survives = survives,
@@ -585,17 +517,16 @@ object BattleAdvisor {
      * coverage move, because coverage is usually what actually kills you.
      */
     private fun incoming(
-        opponent: ClientBattlePokemon,
-        defender: Pokemon,
-        defenderActive: ClientBattlePokemon?,
+        opponent: FoeMon,
+        defender: OwnMon,
         stance: BattleMath.Stance,
         crit: Boolean = false
     ): Double? {
-        fun read(template: MoveTemplate): Double? =
-            BattleMath.damageTaken(template, opponent, defender, defenderActive, stance, crit)
+        fun read(move: MoveInfo): Double? =
+            BattleMath.damageTaken(move, opponent, defender, memory.inference, stance, crit)
                 ?.let { e -> if (stance == BattleMath.Stance.WORST) e.maxPercent else e.expectedPercent }
 
-        val revealed = BattleScout.revealedMoves(opponent)
+        val revealed = memory.revealedMoves(opponent)
         val fromRevealed = revealed.mapNotNull { read(it) }
 
         // Once all four are known there is nothing left to guess at.
@@ -603,8 +534,8 @@ object BattleAdvisor {
 
         val proxies = mutableListOf<Double>()
         // Same-type attacks, at a realistic high base power rather than a mid one.
-        opponent.species.types.forEach { type ->
-            proxy(type.showdownId)?.let { t -> read(t)?.let { proxies += it } }
+        opponent.types.forEach { type ->
+            proxy(type)?.let { t -> read(t)?.let { proxies += it } }
         }
         // A coverage move of whatever type hurts us most. They very often have one,
         // and it is usually what actually does the killing.
@@ -614,18 +545,16 @@ object BattleAdvisor {
     }
 
     /** The type that hits [defender] hardest, as a representative strong move. */
-    private fun bestCoverageAgainst(defender: Pokemon): MoveTemplate? {
+    private fun bestCoverageAgainst(defender: OwnMon): MoveInfo? {
         val worst = TypeChart.types().maxByOrNull { typeId ->
-            TypeChart.againstTypes(typeId, defender.types.map { it.showdownId })
+            TypeChart.against(typeId, defender.types)
         } ?: return null
         return proxy(worst)
     }
 
     /** A representative strong attacking move of the given type. */
-    private fun proxy(typeId: String): MoveTemplate? = proxyCache.getOrPut(typeId) {
-        val ofType = Moves.all().filter {
-            it.elementalType.showdownId.equals(typeId, true) && it.power > 0.0
-        }
+    private fun proxy(typeId: String): MoveInfo? = proxyCache.getOrPut(typeId) {
+        val ofType = dex.all.filter { it.type == typeId && it.power > 0.0 }
         ofType.firstOrNull { it.power in 95.0..110.0 && it.accuracy >= 90.0 }
             ?: ofType.filter { it.accuracy >= 85.0 }.maxByOrNull { it.power }
             ?: ofType.maxByOrNull { it.power }
@@ -633,7 +562,7 @@ object BattleAdvisor {
 
     private fun reasonFor(best: Assessment, ctx: Context): String {
         val speed = if (best.movesFirst) {
-            if (best.template.priority > 0) "priority, you go first" else "you outspeed"
+            if (best.move.priority > 0) "priority, you go first" else "you outspeed"
         } else "you move second"
 
         return when (best.kind) {
@@ -646,7 +575,7 @@ object BattleAdvisor {
                 if (ctx.theirPositiveStages > 0) "force them out and wipe their +${ctx.theirPositiveStages}"
                 else "force a switch"
             Kind.PROTECT ->
-                if (BattleMath.residualPercent(ctx.theirStatus) > 0) "stall — their status is ticking"
+                if (BattleMath.residualPercent(ctx.opponent.status) > 0) "stall — their status is ticking"
                 else "scout their move"
             Kind.STATUS -> "status them — this is going long"
             Kind.UTILITY -> best.note ?: "best available"
@@ -663,14 +592,5 @@ object BattleAdvisor {
                 }
             }
         }
-    }
-
-    private fun findOpponent(request: SingleActionRequest): ClientBattlePokemon? {
-        val battle = CobblemonClient.battle ?: return null
-        val ourActor = request.activePokemon.actor
-        val ourSide = battle.sides.firstOrNull { side -> side.actors.any { it.uuid == ourActor.uuid } }
-            ?: return null
-        val theirSide = battle.sides.firstOrNull { it !== ourSide } ?: return null
-        return theirSide.activeClientBattlePokemon.mapNotNull { it.battlePokemon }.firstOrNull()
     }
 }

@@ -13,6 +13,8 @@ pluginManagement {
 
 rootProject.name = "stevesrotom"
 
+include("brain")
+include("arena")
 include("common")
 include("fabric")
 include("neoforge")

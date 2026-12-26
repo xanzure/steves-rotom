@@ -1,6 +1,9 @@
 package com.xanzure.stevesrotom.battle
 
 import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleMoveSelection
+import com.xanzure.stevesrotom.brain.BattleAdvisor
+import com.xanzure.stevesrotom.brain.BattleMath
+import com.xanzure.stevesrotom.brain.TypeChart
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 
@@ -31,7 +34,7 @@ object BattleAssistRenderer {
 
     fun render(context: GuiGraphics, selection: BattleMoveSelection, mouseX: Int, mouseY: Int) {
         if (!enabled) return
-        val advice = runCatching { BattleAdvisor.analyse(selection.request) }.getOrNull() ?: return
+        val advice = runCatching { BattleSession.analyse(selection.request) }.getOrNull() ?: return
         val font = Minecraft.getInstance().font
 
         drawTileMarkers(context, selection, advice)
@@ -108,18 +111,19 @@ object BattleAssistRenderer {
 
         // Per-move line: damage or role, effectiveness, and why it scored.
         advice.assessments.forEach { a ->
-            val name = a.template.displayName.string.take(13)
+            val name = a.move.name.take(13)
+            val estimate = a.estimate
             val right = when {
-                a.kind != BattleAdvisor.Kind.DAMAGE && a.estimate == null -> a.note ?: a.kind.name.lowercase()
-                a.estimate == null -> "-"
-                a.estimate.effectiveness == 0.0 -> "no effect"
-                else -> "${a.estimate.minPercent.toInt()}-${a.estimate.maxPercent.toInt()}%"
+                a.kind != BattleAdvisor.Kind.DAMAGE && estimate == null -> a.note ?: a.kind.name.lowercase()
+                estimate == null -> "-"
+                estimate.effectiveness == 0.0 -> "no effect"
+                else -> "${estimate.minPercent.toInt()}-${estimate.maxPercent.toInt()}%"
             }
             val eff = TypeChart.label(a.effectiveness)?.let { " $it" } ?: ""
             // Flag priority moves; they beat the speed comparison shown above.
-            val prio = if (a.template.priority > 0) " +" else ""
+            val prio = if (a.move.priority > 0) " +" else ""
             val colour = when {
-                a.move.disabled || a.move.pp == 0 -> COL_DIM
+                !a.slot.usable -> COL_DIM
                 a.killsNow -> COL_GOOD
                 a.effectiveness == 0.0 -> COL_BAD
                 a.score <= 2.0 -> COL_DIM
@@ -139,7 +143,7 @@ object BattleAssistRenderer {
         out += Line("", COL_DIM)
         advice.bestMoveId?.let {
             val label = advice.assessments.firstOrNull { a -> a.move.id == it }
-                ?.template?.displayName?.string ?: it
+                ?.move?.name ?: it
             out += Line("> $label", COL_PICK)
             wrap(advice.reason, 30).forEach { r -> out += Line("  $r", COL_DIM) }
         }

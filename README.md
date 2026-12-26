@@ -22,6 +22,34 @@ Both are unbound by default. Set them under Options → Controls → Steve's Rot
 | Toggle Battle Assist | Turns the overlay on or off |
 | Export Party & PC to file | Open your PC once first so every box is synced |
 
+## How it is built
+
+| Module | What it is |
+| --- | --- |
+| `brain` | The decision making, in plain Kotlin with no Minecraft code |
+| `common`, `fabric`, `neoforge` | The mod: feeds the brain from the live game and draws the overlay |
+| `arena` | Plays bots against each other to measure how good the brain is |
+
+## Measuring it
+
+The arena plays full 6v6 singles battles on the Showdown engine that ships inside Cobblemon, with Cobblemon's own singles rules and random teams. Bots see only what a player could see. Each pair of teams is played twice with the sides swapped, so neither bot benefits from better teams. Seeds make every battle repeatable. It needs [Node.js](https://nodejs.org/).
+
+```bash
+./gradlew :arena:run --args="--games 2000 --seed 1000"
+```
+
+Pass `--a` and `--b` to pick the bots: `random`, `maxdamage`, `advisor`, or `advisor-stay` (the advisor without its switching advice).
+
+Baseline for the current one-turn advisor, 2,000 games per match, with 95% confidence intervals:
+
+| Match | Win rate |
+| --- | --- |
+| Max damage vs random | 99.2% (98.7 to 99.6) |
+| Advisor vs random | 98.6% (98.0 to 99.1) |
+| Advisor vs max damage | 47.9% (46.0 to 49.9) |
+
+So the advisor does not yet beat simply picking the strongest attack. That is the number to improve.
+
 ## Building
 
 Requires Java 21.

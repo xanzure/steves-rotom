@@ -12,4 +12,5 @@ dependencies {
     // Do NOT use other classes from Fabric Loader.
     modImplementation(libs.fabric.loader)
     modImplementation(libs.cobblemon.common)
+    api(projects.brain)
 }
