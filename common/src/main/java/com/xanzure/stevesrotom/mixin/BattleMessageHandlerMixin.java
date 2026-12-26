@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Feeds battle log lines to {@link BattleScout} so it can record which moves the
- * opponent has actually used.
+ * Feeds battle log lines to {@link BattleScout}, which works out from them what has
+ * been used, revealed and set up.
  * <p>
  * Hooked here rather than on the message queue because the packet still carries
  * {@link Component}s at this point. By the time the queue sees them they have been
@@ -28,7 +28,7 @@ public abstract class BattleMessageHandlerMixin {
         for (Component message : packet.getMessages()) {
             try {
                 String text = message.getString();
-                BattleScout.INSTANCE.observe(text);
+                BattleScout.INSTANCE.observe(message);
                 // Also logged, so what actually happened sits next to what was predicted.
                 BattleRecorder.INSTANCE.recordEvent(text);
             } catch (Exception ignored) {

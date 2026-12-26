@@ -10,8 +10,8 @@
  *
  * A view holds only what a player in that seat could know. Our own side comes
  * from the request Showdown sends that player; the opponent is limited to what is
- * on screen. Hidden details (item, ability, stats, unseen moves, team) never
- * leave this file.
+ * on screen. Its item and ability are passed on once a message has named them.
+ * Hidden details (stats, unseen moves, team) never leave this file.
  */
 const path = require('path');
 const readline = require('readline');
@@ -45,24 +45,58 @@ function makeTeam(seed, prefix) {
 	return team;
 }
 
-function ownView(mon) {
+const toID = text => ('' + text).toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/** Conditions everyone in the battle is told about. Choice locks, for one, are not. */
+const VISIBLE = new Set([
+	'aquaring', 'attract', 'charge', 'confusion', 'curse', 'embargo', 'encore', 'flashfire', 'focusenergy', 'foresight', 'gastroacid',
+	'glaiverush', 'healblock', 'ingrain', 'laserfocus', 'leechseed', 'magnetrise', 'minimize', 'miracleeye', 'nightmare', 'perishsong',
+	'protosynthesis', 'quarkdrive', 'saltcure', 'slowstart', 'smackdown', 'stockpile', 'substitute', 'syrupbomb', 'tarshot', 'taunt',
+	'telekinesis', 'throatchop', 'torment', 'yawn', 'electrify', 'unburden', 'disable',
+]);
+
+function shared(mon, species) {
+	const volatiles = Object.keys(mon.volatiles).filter(v => VISIBLE.has(v));
+	// Protean changes its user's type only once each time it comes in.
+	if (['protean', 'libero'].includes(mon.ability) && mon.getTypes().join() !== species.types.join()) volatiles.push('typechanged');
 	return {
-		id: mon.uuid, name: mon.species.name, types: types(mon.species.types), level: mon.level,
-		hp: mon.hp, maxHp: mon.maxhp, stats: {...mon.baseStoredStats, hp: mon.maxhp},
-		status: mon.status || null, boosts: mon.isActive ? {...mon.boosts} : {},
-		moves: mon.baseMoveSlots.map(slot => slot.id),
+		species: species.id, volatiles, weightKg: mon.weighthg / 10, gender: mon.gender,
+		tera: mon.terastallized ? toID(mon.terastallized) : null, originalTypes: types(mon.illusion ? species.types : mon.getTypes(false, true)),
+		toxicTurns: mon.status === 'tox' && mon.isActive ? mon.statusState.stage : 0, firstTurnOut: !mon.activeMoveActions,
 	};
 }
 
-function foeView(mon) {
-	const shown = mon.illusion || mon;
+function ownView(mon) {
 	return {
-		id: shown.uuid, name: shown.species.name, types: types(shown.species.types), level: shown.level,
+		id: mon.uuid, name: mon.species.name, types: types(mon.getTypes()), level: mon.level,
+		hp: mon.hp, maxHp: mon.maxhp, stats: {...(mon.isActive ? mon.storedStats : mon.baseStoredStats), hp: mon.maxhp},
+		status: mon.status || null, boosts: mon.isActive ? {...mon.boosts} : {},
+		moves: mon.baseMoveSlots.map(slot => slot.id),
+		ability: mon.ability, item: mon.item, friendship: mon.happiness, ...shared(mon, mon.species),
+	};
+}
+
+function foeView(mon, known) {
+	const shown = mon.illusion || mon;
+	const possible = known.ability ? [known.ability] : [...new Set(Object.values(shown.species.abilities).map(toID))];
+	return {
+		id: shown.uuid, name: shown.species.name, types: types(mon.illusion ? shown.species.types : mon.getTypes()), level: shown.level,
 		baseStats: {...shown.species.baseStats},
 		hpPercent: Math.ceil(mon.hp / mon.maxhp * 100), // players only see whole percents
 		status: mon.status || null, boosts: {...mon.boosts},
+		abilities: possible, item: known.item === undefined ? null : known.item, ...shared(mon, shown.species),
 	};
 }
+
+const layers = side => Object.fromEntries(Object.entries(side.sideConditions).map(([id, state]) => [id, state.layers || 1]));
+
+/** Messages after which the last decision's view of the battle no longer holds. */
+const CHANGES = new Set([
+	'switch', 'drag', 'replace', 'detailschange', '-formechange', '-transform', '-terastallize', '-boost', '-unboost', '-setboost', '-swapboost',
+	'-invertboost', '-clearboost', '-clearallboost', '-clearpositiveboost', '-clearnegativeboost', '-copyboost', '-status', '-curestatus',
+	'-weather', '-fieldstart', '-fieldend', '-sidestart', '-sideend', '-swapsideconditions', '-item', '-enditem', '-ability', '-endability',
+	'-start', '-end', '-activate', '-singlemove',
+]);
 
 class Game {
 	constructor({seed, swap}) {
@@ -76,18 +110,77 @@ class Game {
 		this.logRead = {p1: 0, p2: 0};
 		this.rejected = 0;
 		this.asked = null;
+		/** What messages have said about each Pokemon: {ability, item}. */
+		this.known = {};
+		this.knownRead = 0;
+		this.misread = 0;
 	}
 
-	/** Moves used since this player last decided, in order. */
+	/** What this player has been shown since it last decided, in order. */
 	events(side) {
 		const lines = this.battle.log.slice(this.logRead[side.id]);
 		this.logRead[side.id] = this.battle.log.length;
 		const events = [];
-		for (const line of lines) {
-			const used = /^\|move\|(p[12])[a-z]: ([^|]+)\|([^|]+)/.exec(line);
-			if (used) events.push({ours: used[1] === side.id, user: used[2], move: Dex.moves.get(used[3]).id});
+		for (let i = 0; i < lines.length; i++) {
+			let line = lines[i];
+			if (line.startsWith('|split|')) {
+				// The exact version for its owner comes first, then the one for everyone else.
+				line = lines[i + (line === '|split|' + side.id ? 1 : 2)];
+				i += 2;
+			}
+			const [, kind, who = '', what = ''] = line.split('|');
+			const mon = /^(p[12])[a-z]: (.+)/.exec(who);
+			const ours = mon && mon[1] === side.id;
+			const cause = /\[from\] ?([^|]+)/.exec(line);
+			if (kind === 'move') {
+				// A move called by another move or an ability is not one the Pokemon chose.
+				if (cause && toID(cause[1]) !== 'lockedmove') events.push({kind: 'changed'});
+				else events.push({kind: 'used', ours, user: mon[2], move: Dex.moves.get(what).id});
+			} else if (['-damage', '-heal', '-sethp'].includes(kind)) {
+				if (!mon) continue; // Revival Blessing heals someone on the bench
+				const [hp, max] = what.split(' ')[0].split('/').map(Number);
+				events.push({kind: 'hp', ours, user: mon[2], left: ours ? hp : max ? hp / max * 100 : 0, byMove: kind === '-damage' && !cause});
+			} else if (kind === '-crit') {
+				events.push({kind: 'crit'});
+			} else if (CHANGES.has(kind) && !line.includes('[upkeep]')) {
+				events.push({kind: 'changed'});
+			}
 		}
 		return events;
+	}
+
+	/** Reads abilities and items out of messages, the way an attentive player would. */
+	reveals() {
+		for (const line of this.battle.log.slice(this.knownRead)) {
+			const [, kind, who = '', what = ''] = line.split('|');
+			const subject = /^p[12][a-z]: (.+)/.exec(who);
+			const other = /\[of\] p[12][a-z]: ([^|]+)/.exec(line);
+			const learn = (id, field, value) => { (this.known[id] = this.known[id] || {})[field] = value; };
+			const cause = /\[from\] ?(ability|item): ([^|]+)/.exec(line);
+			if (cause && kind !== '-ability' && kind !== '-item' && kind !== '-enditem') {
+				// "[of]" names whoever owns the cause, except that a healed Pokemon was healed by its own.
+				const owner = other && kind !== '-heal' ? other[1] : subject && subject[1];
+				// A berry is announced as eaten before the message about what it did.
+				const gone = cause[1] === 'item' && owner && (this.known[owner] || {}).item === '';
+				if (owner && !gone) learn(owner, cause[1], toID(cause[2]));
+			}
+			if (!subject) continue;
+			// As One announces itself as three abilities, but Calyrex only ever has the one.
+			if (kind === '-ability' && /As One|Unnerve|(Chilling|Grim) Neigh/.test(line)) continue;
+			if (kind === '-ability') learn(subject[1], 'ability', toID(what));
+			if (['-endability', '-transform', 'detailschange', '-formechange'].includes(kind)) learn(subject[1], 'ability', undefined);
+			if (kind === '-item') learn(subject[1], 'item', toID(what));
+			if (kind === '-enditem') learn(subject[1], 'item', '');
+			if (kind === '-activate' && what.startsWith('ability: ') && what !== 'ability: Tera Shift') learn(subject[1], 'ability', toID(what.slice(9)));
+		}
+		this.knownRead = this.battle.log.length;
+		// Compared with the truth only to test this function; the players never see the count.
+		for (const p of this.battle.sides.map(s => s.active[0])) {
+			const known = p && !p.fainted && !p.illusion && !p.transformed && this.known[p.uuid];
+			if (!known) continue;
+			if (known.ability && known.ability !== p.ability || known.item !== undefined && known.item !== p.item) this.misread++;
+		}
+		return this.known;
 	}
 
 	view(side) {
@@ -102,9 +195,12 @@ class Game {
 			events: this.events(side),
 			forced,
 			active: ownView(active),
+			field: {weather: this.battle.field.weather, terrain: this.battle.field.terrain, rooms: Object.keys(this.battle.field.pseudoWeather)},
+			ourSide: layers(side), theirSide: layers(side.foe),
+			ourFainted: side.totalFainted, theirFainted: side.foe.totalFainted,
 			moves: slots.map(m => ({id: m.id, pp: m.pp === undefined ? 1 : m.pp, disabled: !!m.disabled})),
 			bench: side.pokemon.filter(p => !p.isActive && !p.fainted).map(ownView),
-			foe: foe && !foe.fainted ? foeView(foe) : null,
+			foe: foe && !foe.fainted ? foeView(foe, this.reveals()[(foe.illusion || foe).uuid] || {}) : null,
 			foeTeamSize: side.foe.pokemon.length,
 			switches: canSwitch ?
 				side.pokemon.map((p, i) => ({id: p.uuid, slot: i + 1, ok: !p.isActive && (reviving ? p.fainted : !p.fainted)}))
@@ -117,7 +213,7 @@ class Game {
 		const battle = this.battle;
 		for (;;) {
 			if (battle.ended || battle.turn > MAX_TURNS) {
-				send({end: battle.ended ? battle.winner || '' : '', turns: battle.turn, rejected: this.rejected});
+				send({end: battle.ended ? battle.winner || '' : '', turns: battle.turn, rejected: this.rejected, misread: this.misread});
 				return false;
 			}
 			if (battle.allChoicesDone()) {
@@ -147,7 +243,7 @@ class Game {
 const BASE = {type: 'Normal', category: 'Status', basePower: 0, accuracy: true, priority: 0};
 send({
 	moves: Dex.moves.all().filter(m => m.exists && !m.isZ && !m.isMax).map(m => ({...BASE, ...m})).map(m => ({
-		id: m.id, name: m.name, type: m.type.toLowerCase(), physical: m.category === 'Physical',
+		id: m.id, name: m.name, type: m.type.toLowerCase(), physical: m.category === 'Physical', status: m.category === 'Status',
 		power: m.basePower, accuracy: m.accuracy === true ? -1 : m.accuracy, priority: m.priority,
 	})),
 	typeChart: Dex.types.all().filter(t => t.id !== 'stellar').map(t => ({id: t.id, damageTaken: t.damageTaken})),

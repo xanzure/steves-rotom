@@ -40,6 +40,8 @@ fun playMatch(a: String, b: String, pairs: Int, firstSeed: Int, workers: Int): L
 }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "check") return mechanicsCheck(args.drop(1).toTypedArray())
+    if (args.firstOrNull() == "audit") return audit(args.drop(1))
     val options = args.toList().chunked(2).associate { (key, value) -> key.removePrefix("--") to value }
     val games = options["games"]?.toInt() ?: 1000
     val seed = options["seed"]?.toInt() ?: 1

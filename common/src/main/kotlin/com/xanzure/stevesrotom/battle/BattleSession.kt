@@ -1,5 +1,6 @@
 package com.xanzure.stevesrotom.battle
 
+import com.cobblemon.mod.common.api.battles.model.actor.ActorType
 import com.cobblemon.mod.common.api.moves.MoveTemplate
 import com.cobblemon.mod.common.api.moves.Moves
 import com.cobblemon.mod.common.api.pokemon.stats.Stat
@@ -8,18 +9,21 @@ import com.cobblemon.mod.common.api.types.ElementalType
 import com.cobblemon.mod.common.client.CobblemonClient
 import com.cobblemon.mod.common.client.battle.ClientBattlePokemon
 import com.cobblemon.mod.common.client.battle.SingleActionRequest
+import com.cobblemon.mod.common.pokemon.Gender
 import com.cobblemon.mod.common.pokemon.Pokemon
 import com.xanzure.stevesrotom.brain.BattleAdvisor
 import com.xanzure.stevesrotom.brain.BattleMath
 import com.xanzure.stevesrotom.brain.BattleMemory
+import com.xanzure.stevesrotom.brain.BattleTracker
 import com.xanzure.stevesrotom.brain.BattleView
 import com.xanzure.stevesrotom.brain.FoeMon
+import com.xanzure.stevesrotom.brain.Mechanics
 import com.xanzure.stevesrotom.brain.MoveDex
 import com.xanzure.stevesrotom.brain.MoveInfo
 import com.xanzure.stevesrotom.brain.MoveSlot
 import com.xanzure.stevesrotom.brain.OwnMon
 import com.xanzure.stevesrotom.brain.StatId
-import net.minecraft.client.Minecraft
+import net.minecraft.core.registries.BuiltInRegistries
 import java.util.UUID
 
 /**
@@ -31,6 +35,10 @@ object BattleSession {
     private var battleId: UUID? = null
     private var memory = BattleMemory()
     private var advisor: BattleAdvisor? = null
+    private var dex = MoveDex(emptyList())
+    /** Field, items and abilities, as far as this battle's messages have told. */
+    var tracker = BattleTracker()
+        private set
     private var lastView: BattleView? = null
     private var lastRevealed = -1
     private var lastAdvice: BattleAdvisor.Advice? = null
@@ -41,12 +49,16 @@ object BattleSession {
         if (current != battleId || advisor == null) {
             battleId = current
             memory = BattleMemory()
-            advisor = BattleAdvisor(MoveDex(Moves.all().map(::moveInfo)), memory)
+            tracker = BattleTracker()
+            dex = MoveDex(Moves.all().map(::moveInfo))
+            advisor = BattleAdvisor(dex, memory)
             lastView = null
             lastAdvice = null
         }
         return memory
     }
+
+    fun moveNamed(id: String): MoveInfo? = dex[id]
 
     /**
      * Called every frame from the render path. The brain runs only when something
@@ -77,23 +89,18 @@ object BattleSession {
         val foe = theirSide.activeClientBattlePokemon.mapNotNull { it.battlePokemon }.firstOrNull() ?: return null
 
         return BattleView(
-            active = ownMon(pokemon, active),
-            moves = moveSet.moves.map { MoveSlot(moveInfo(Moves.getByNameOrDummy(it.id)), it.pp, it.disabled) },
-            bench = actor.pokemon.filter { it.uuid != active.uuid && it.currentHealth > 0 }.map { ownMon(it, null) },
+            active = ownMon(pokemon, active, request),
+            moves = moveSet.moves.map { MoveSlot(ownMove(moveInfo(Moves.getByNameOrDummy(it.id)), pokemon), it.pp, it.disabled) },
+            bench = actor.pokemon.filter { it.uuid != active.uuid && it.currentHealth > 0 }.map { ownMon(it, null, request) },
             foe = foeMon(foe),
-            foeTeamSize = runCatching { foe.actor.pokemon.size }.getOrNull()
+            // Only our own team is sent to us, so an empty list means unknown.
+            foeTeamSize = foe.actor.pokemon.size.takeIf { it > 0 },
+            field = tracker.field,
+            ourSide = tracker.ours.conditions.toMap(),
+            theirSide = tracker.theirs.conditions.toMap(),
+            ourFainted = actor.pokemon.count { it.currentHealth <= 0 },
+            theirFainted = tracker.theirs.fainted
         )
-    }
-
-    /** Our active Pokémon's effective Speed right now, for comparing move order. */
-    fun ourSpeed(): Double? {
-        val battle = CobblemonClient.battle ?: return null
-        val playerId = Minecraft.getInstance().player?.uuid ?: return null
-        val actor = battle.sides.flatMap { it.actors }.firstOrNull { it.uuid == playerId } ?: return null
-        val active = actor.activePokemon.firstOrNull()?.battlePokemon ?: return null
-        val pokemon = actor.pokemon.firstOrNull { it.uuid == active.uuid } ?: return null
-        val mon = ownMon(pokemon, active)
-        return BattleMath.effectiveSpeed(mon.stat(StatId.SPE).toDouble(), mon.status, mon.stage(StatId.SPE))
     }
 
     fun moveInfo(template: MoveTemplate) = MoveInfo(
@@ -103,42 +110,102 @@ object BattleSession {
         physical = template.damageCategory.name.equals("physical", true),
         power = template.power,
         accuracy = template.accuracy,
-        priority = template.priority
+        priority = template.priority,
+        status = template.damageCategory.name.equals("status", true)
     )
+
+    /** Hidden Power's type is ours alone, so the move list cannot know it. */
+    private fun ownMove(move: MoveInfo, pokemon: Pokemon): MoveInfo =
+        if (move.id != "hiddenpower") move
+        else move.copy(type = BattleMath.hiddenPowerType(STATS.mapValues { (_, stat) -> pokemon.ivs[stat] ?: 31 }))
 
     /** @param active the same Pokémon's on-field state, or null when it is on the bench */
-    private fun ownMon(pokemon: Pokemon, active: ClientBattlePokemon?) = OwnMon(
-        id = pokemon.uuid.toString(),
-        name = active?.displayName?.string ?: pokemon.species.name,
-        types = pokemon.types.map(::typeId),
-        level = pokemon.level,
-        hp = when {
-            active == null -> pokemon.currentHealth.toDouble()
-            active.isHpFlat -> active.hpValue.toDouble()
-            else -> active.hpValue.toDouble() * pokemon.maxHealth
-        },
-        maxHp = pokemon.maxHealth,
-        stats = STATS.entries.associate { (id, stat) -> id to pokemon.getStat(stat) },
-        status = runCatching { pokemon.status?.status?.showdownName }.getOrNull() ?: statusOf(active),
-        boosts = boostsOf(active),
-        moves = pokemon.moveSet.getMoves().map { moveInfo(it.template) }
-    )
+    private fun ownMon(pokemon: Pokemon, active: ClientBattlePokemon?, request: SingleActionRequest): OwnMon {
+        val id = pokemon.uuid.toString()
+        // The request carries what the engine has right now, after Skill Swap, Soak and so on.
+        val live = request.side?.pokemon?.firstOrNull { runCatching { it.uuid }.getOrNull() == pokemon.uuid }
+        val tera = tracker.tera(id)
+        val natural = pokemon.types.map(::typeId)
+        val types = live?.types?.map { it.lowercase() }?.takeIf { it.isNotEmpty() } ?: natural
+        return OwnMon(
+            id = id,
+            name = active?.displayName?.string ?: pokemon.species.name,
+            types = tera?.let(::listOf) ?: types,
+            level = pokemon.level,
+            hp = when {
+                active == null -> pokemon.currentHealth.toDouble()
+                active.isHpFlat -> active.hpValue.toDouble()
+                else -> active.hpValue.toDouble() * pokemon.maxHealth
+            },
+            maxHp = pokemon.maxHealth,
+            stats = STATS.entries.associate { (id, stat) -> id to pokemon.getStat(stat) },
+            status = runCatching { pokemon.status?.status?.showdownName }.getOrNull() ?: statusOf(active),
+            boosts = boostsOf(active),
+            moves = pokemon.moveSet.getMoves().map { ownMove(moveInfo(it.template), pokemon) },
+            species = pokemon.showdownId(),
+            ability = live?.ability?.takeIf { it.isNotEmpty() } ?: pokemon.ability.name,
+            item = tracker.item(id) ?: heldItem(pokemon),
+            volatiles = if (active == null) emptySet() else tracker.ours.volatiles.toSet(),
+            weightKg = pokemon.form.weight / 10.0,
+            gender = genderOf(pokemon.gender),
+            friendship = pokemon.friendship,
+            tera = tera,
+            originalTypes = if (tera != null) natural else types,
+            toxicTurns = if (active == null) 0 else tracker.ours.toxicTurns,
+            firstTurnOut = active == null || !tracker.ours.hasActed
+        )
+    }
 
-    private fun foeMon(mon: ClientBattlePokemon) = FoeMon(
-        id = mon.uuid.toString(),
-        name = mon.displayName.string,
-        types = mon.species.types.map(::typeId),
-        level = mon.level,
-        baseStats = STATS.entries.associate { (id, stat) -> id to (mon.species.baseStats[stat] ?: 0) },
-        // Opponents are sent as a 0-1 fraction; only our own side carries real HP.
-        hpPercent = when {
-            !mon.isHpFlat -> mon.hpValue * 100.0
-            mon.maxHp <= 0f -> 0.0
-            else -> mon.hpValue / mon.maxHp * 100.0
-        },
-        status = statusOf(mon),
-        boosts = boostsOf(mon)
-    )
+    /** Held items use the engine's own names, minus the underscores. */
+    private fun heldItem(pokemon: Pokemon): String {
+        val stack = pokemon.heldItem()
+        if (stack.isEmpty) return ""
+        val id = BuiltInRegistries.ITEM.getKey(stack.item).path.replace("_", "")
+        return Mechanics.item(id).id
+    }
+
+    private fun genderOf(gender: Gender) = when (gender) {
+        Gender.MALE -> "M"
+        Gender.FEMALE -> "F"
+        else -> "N"
+    }
+
+    private fun foeMon(mon: ClientBattlePokemon): FoeMon {
+        val id = mon.uuid.toString()
+        // Regional and other forms differ in type, stats, weight and abilities.
+        val form = mon.species.getForm(mon.state.currentAspects)
+        val natural = form.types.map(::typeId)
+        val tera = tracker.tera(id)
+        val types = tracker.theirs.types ?: natural
+        val possible = form.abilities.map { it.template.name }.distinct()
+        return FoeMon(
+            id = id,
+            name = mon.displayName.string,
+            types = tera?.let(::listOf) ?: types,
+            level = mon.level,
+            baseStats = STATS.entries.associate { (id, stat) -> id to (form.baseStats[stat] ?: 0) },
+            // Opponents are sent as a 0-1 fraction; only our own side carries real HP.
+            hpPercent = when {
+                !mon.isHpFlat -> mon.hpValue * 100.0
+                mon.maxHp <= 0f -> 0.0
+                else -> mon.hpValue / mon.maxHp * 100.0
+            },
+            status = statusOf(mon),
+            boosts = boostsOf(mon),
+            species = if (form === mon.species.standardForm) mon.species.showdownId() else form.showdownId(),
+            // Calyrex announces parts of As One as separate abilities, but only ever has the one.
+            abilities = tracker.ability(id)?.takeIf { possible.size > 1 || !mon.species.showdownId().startsWith("calyrex") }?.let(::listOf) ?: possible,
+            item = tracker.item(id),
+            volatiles = tracker.theirs.volatiles.toSet(),
+            weightKg = form.weight / 10.0,
+            gender = genderOf(mon.gender),
+            tera = tera,
+            originalTypes = if (tera != null) natural else types,
+            toxicTurns = tracker.theirs.toxicTurns,
+            firstTurnOut = !tracker.theirs.hasActed,
+            trained = mon.actor.type != ActorType.WILD
+        )
+    }
 
     private fun statusOf(mon: ClientBattlePokemon?): String? =
         runCatching { mon?.status?.showdownName }.getOrNull()

@@ -1,7 +1,9 @@
 package com.xanzure.stevesrotom.arena
 
 import com.google.gson.JsonObject
+import com.xanzure.stevesrotom.brain.BattleEvent
 import com.xanzure.stevesrotom.brain.BattleView
+import com.xanzure.stevesrotom.brain.Field
 import com.xanzure.stevesrotom.brain.FoeMon
 import com.xanzure.stevesrotom.brain.MoveDex
 import com.xanzure.stevesrotom.brain.MoveInfo
@@ -10,8 +12,8 @@ import com.xanzure.stevesrotom.brain.OwnMon
 
 /** One decision, as seen by the player making it. */
 class Turn(
-    /** Moves used since this player's last decision, in order. */
-    val events: List<Event>,
+    /** What this player has been shown since its last decision, in order. */
+    val events: List<BattleEvent>,
     /** True when a Pokémon must be sent in and no move can be chosen. */
     val forced: Boolean,
     val active: OwnMon,
@@ -21,11 +23,10 @@ class Turn(
     val foe: FoeMon?,
     val foeTeamSize: Int,
     /** Pokémon id -> the slot number Showdown wants, for every legal switch. */
-    val switches: Map<String, Int>
+    val switches: Map<String, Int>,
+    private val around: BattleView?
 ) {
-    data class Event(val ours: Boolean, val user: String, val move: MoveInfo)
-
-    val view: BattleView? get() = foe?.let { BattleView(active, moves, bench, it, foeTeamSize) }
+    val view: BattleView? get() = around
 
     /** Every legal choice, in Showdown's notation. */
     val legal: List<String>
@@ -39,25 +40,48 @@ class Turn(
             fun own(o: JsonObject) = OwnMon(
                 o["id"].asString, o["name"].asString, o.strings("types"), o["level"].asInt,
                 o["hp"].asDouble, o["maxHp"].asInt, o.ints("stats"), o.text("status"), o.ints("boosts"),
-                o.strings("moves").map(::move)
+                o.strings("moves").map(::move), o["species"].asString, o["ability"].asString, o["item"].asString,
+                o.strings("volatiles").toSet(), o["weightKg"].asDouble, o["gender"].asString, o["friendship"].asInt,
+                o.text("tera"), o.strings("originalTypes"), o["toxicTurns"].asInt, o["firstTurnOut"].asBoolean
             )
+            val active = own(json.getAsJsonObject("active"))
+            val moves = json.getAsJsonArray("moves").map { it.asJsonObject }
+                .map { MoveSlot(move(it["id"].asString), it["pp"].asInt, it["disabled"].asBoolean) }
+            val bench = json.getAsJsonArray("bench").map { own(it.asJsonObject) }
+            val foe = json["foe"].takeIf { it.isJsonObject }?.asJsonObject?.let { o ->
+                FoeMon(
+                    o["id"].asString, o["name"].asString, o.strings("types"), o["level"].asInt,
+                    o.ints("baseStats"), o["hpPercent"].asDouble, o.text("status"), o.ints("boosts"),
+                    o["species"].asString, o.strings("abilities"), o.text("item"), o.strings("volatiles").toSet(),
+                    o["weightKg"].asDouble, o["gender"].asString, o.text("tera"), o.strings("originalTypes"),
+                    o["toxicTurns"].asInt, o["firstTurnOut"].asBoolean
+                )
+            }
+            val field = json.getAsJsonObject("field").let { Field(it["weather"].asString, it["terrain"].asString, it.strings("rooms").toSet()) }
             return Turn(
                 events = json.getAsJsonArray("events").map { it.asJsonObject }
-                    .map { Event(it["ours"].asBoolean, it["user"].asString, move(it["move"].asString)) },
+                    .map {
+                        when (it["kind"].asString) {
+                            "used" -> BattleEvent.Used(it["user"].asString, it["ours"].asBoolean, move(it["move"].asString))
+                            "hp" -> BattleEvent.Hp(it["user"].asString, it["ours"].asBoolean, it["left"].asDouble, it["byMove"].asBoolean)
+                            "crit" -> BattleEvent.Crit
+                            else -> BattleEvent.Changed
+                        }
+                    },
                 forced = json["forced"].asBoolean,
-                active = own(json.getAsJsonObject("active")),
-                moves = json.getAsJsonArray("moves").map { it.asJsonObject }
-                    .map { MoveSlot(move(it["id"].asString), it["pp"].asInt, it["disabled"].asBoolean) },
-                bench = json.getAsJsonArray("bench").map { own(it.asJsonObject) },
-                foe = json["foe"].takeIf { it.isJsonObject }?.asJsonObject?.let { o ->
-                    FoeMon(
-                        o["id"].asString, o["name"].asString, o.strings("types"), o["level"].asInt,
-                        o.ints("baseStats"), o["hpPercent"].asDouble, o.text("status"), o.ints("boosts")
-                    )
-                },
+                active = active,
+                moves = moves,
+                bench = bench,
+                foe = foe,
                 foeTeamSize = json["foeTeamSize"].asInt,
                 switches = json.getAsJsonArray("switches").map { it.asJsonObject }
-                    .associate { it["id"].asString to it["slot"].asInt }
+                    .associate { it["id"].asString to it["slot"].asInt },
+                around = foe?.let {
+                    BattleView(
+                        active, moves, bench, it, json["foeTeamSize"].asInt, field, json.ints("ourSide"), json.ints("theirSide"),
+                        json["ourFainted"].asInt, json["theirFainted"].asInt
+                    )
+                }
             )
         }
 

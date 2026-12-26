@@ -37,25 +37,99 @@ class BrainTest {
 
     @Test
     fun `damage taken reveals the attack stat that caused it`() {
-        val realAttack = 194.0
+        val realAttack = 194
         val memory = BattleMemory()
-        val advisor = advisor(memory)
-        advisor.analyse(view())
-        memory.observeMove(fall, "foe", ours = false, ourSpeed = null)
-        // Neutral, same-type, average roll.
-        val inner = kotlin.math.floor(22.0 * 80 * realAttack / 115)
-        val damage = (kotlin.math.floor(inner / 50) + 2) * 1.5 * 0.92
-        advisor.analyse(view(us = garchomp.copy(hp = 175 - damage)))
-        val measured = assertNotNull(memory.inference.measuredFor(gyarados).first)
-        assertTrue(realAttack.toInt() in measured.low..measured.high, "$measured")
+        val view = view()
+        advisor(memory).analyse(view)
+        val attacker = Estimates.opponent(gyarados, view, Estimates.Build.TYPICAL, "", "", mapOf("atk" to realAttack))
+        val hit = Damage.of(fall, attacker, Estimates(view, memory.inference).us)
+        memory.observe(BattleEvent.Used("foe", false, fall))
+        memory.observe(BattleEvent.Hp("us", true, 175.0 - hit.rolls[8], byMove = true))
+        val measured = assertNotNull(memory.inference.measured(gyarados, "atk"))
+        assertTrue(realAttack in measured.low..measured.high, "$measured")
+        assertTrue(measured.high - measured.low < 60, "$measured")
     }
 
-    /** Moves with a target were once read as "Ice Punch on Garchomp" and thrown away. */
     @Test
-    fun `reads the move from the battle log with and without a target`() {
-        val parser = UsedMoveParser(listOf("%1\$s used %2\$s!", "%1\$s used %2\$s on %3\$s!"))
-        assertEquals(UsedMoveParser.UsedMove("Weavile", "Ice Punch"), parser.parse("Weavile used Ice Punch on Steve's Garchomp!"))
-        assertEquals(UsedMoveParser.UsedMove("Weavile", "Swords Dance"), parser.parse("Weavile used Swords Dance!"))
-        assertEquals(null, parser.parse("It's super effective!"))
+    fun `nothing is measured once the situation has changed`() {
+        val memory = BattleMemory()
+        advisor(memory).analyse(view())
+        memory.observe(BattleEvent.Changed)
+        memory.observe(BattleEvent.Used("foe", false, fall))
+        memory.observe(BattleEvent.Hp("us", true, 120.0, byMove = true))
+        assertEquals(null, memory.inference.measured(gyarados, "atk"))
+    }
+
+    @Test
+    fun `move order limits their speed from both directions`() {
+        val memory = BattleMemory()
+        advisor(memory).analyse(view())
+        memory.observe(BattleEvent.Used("foe", false, fall))
+        memory.observe(BattleEvent.Used("us", true, claw))
+        assertEquals(122, memory.inference.speedBound(gyarados)?.atLeast)
+        memory.inference.onDecision(view())
+        memory.observe(BattleEvent.Used("us", true, claw))
+        memory.observe(BattleEvent.Used("foe", false, fall))
+        assertEquals(122, memory.inference.speedBound(gyarados)?.atMost)
+    }
+
+    /** Switch-ins that would faint once scored 0, above survivors with a negative score. */
+    @Test
+    fun `a switch that would faint never ranks above one that lives`() {
+        val frail = garchomp.copy(id = "frail", hp = 1.0)
+        val sturdy = garchomp.copy(id = "sturdy", moves = listOf(dance), stats = stats + ("def" to 300) + ("spd" to 300))
+        val ranked = advisor().rankSwitches(view().copy(bench = listOf(frail, sturdy)))
+        assertEquals(listOf("sturdy", "frail"), ranked.map { it.pokemon.id })
+    }
+
+    @Test
+    fun `hazards count when switching in`() {
+        val flyer = garchomp.copy(id = "flyer", types = listOf("fire", "flying"), hp = 80.0)
+        val view = view().copy(bench = listOf(flyer), ourSide = mapOf("stealthrock" to 1))
+        assertTrue(!advisor().rankSwitches(view).single().survives)
+    }
+
+    @Test
+    fun `a possible immunity is part of the estimate`() {
+        val quake = MoveInfo("earthquake", "Earthquake", "ground", true, 100.0, 100.0, 0)
+        val foe = gyarados.copy(types = listOf("electric"), abilities = listOf("levitate", "static"))
+        val estimate = assertNotNull(Estimates(view(foe = foe), BattleInference()).dealt(quake))
+        assertEquals(0.0, estimate.minPercent)
+        assertTrue(estimate.maxPercent > 50)
+    }
+
+    // ---- Following a live battle --------------------------------------------
+
+    private fun BattleTracker.say(key: String, vararg args: BattleTracker.Arg) = read(key, args.toList()) { id -> fall.takeIf { it.id == id } }
+    private val us = BattleTracker.Arg("garchomp", "us", true)
+    private val them = BattleTracker.Arg("gyarados", "foe", false)
+
+    @Test
+    fun `follows weather, hazards and items through the messages`() {
+        val t = BattleTracker()
+        t.say("battle.weather.raindance.start")
+        t.say("battle.sidestart.opponent.spikes"); t.say("battle.sidestart.opponent.spikes")
+        t.say("battle.sidestart.ally.reflect"); t.say("battle.sideend.ally.reflect")
+        t.say("battle.heal.leftovers", them, BattleTracker.Arg("leftovers"))
+        t.say("battle.ability.generic", them, BattleTracker.Arg("intimidate"))
+        assertEquals("raindance", t.field.weather)
+        assertEquals(mapOf("spikes" to 2), t.theirs.conditions.toMap())
+        assertTrue(t.ours.conditions.isEmpty())
+        assertEquals("leftovers", t.item("foe"))
+        assertEquals("intimidate", t.ability("foe"))
+        t.say("battle.enditem.knockoff", them, BattleTracker.Arg("leftovers"), us)
+        assertEquals("", t.item("foe"))
+    }
+
+    @Test
+    fun `tells a hit from the damage that follows it`() {
+        val t = BattleTracker()
+        assertEquals(listOf<BattleEvent>(BattleEvent.Used("foe", false, fall)), t.say("battle.used_move_on", them, BattleTracker.Arg("waterfall"), us))
+        assertEquals(BattleEvent.Hp("us", true, 100.0, byMove = true), t.hp("us", true, 100.0))
+        t.say("status.poisonbadly.hurt", us)
+        assertEquals(BattleEvent.Hp("us", true, 90.0, byMove = false), t.hp("us", true, 90.0))
+        assertEquals(1, t.ours.toxicTurns)
+        t.say("battle.switch.self", BattleTracker.Arg("snorlax"))
+        assertEquals(0, t.ours.toxicTurns)
     }
 }

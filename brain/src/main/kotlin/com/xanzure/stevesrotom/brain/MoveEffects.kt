@@ -1,196 +1,137 @@
 package com.xanzure.stevesrotom.brain
 
-
 /**
- * What moves actually *do*, beyond their damage.
- *
- * Cobblemon sends clients no effect data at all: its MoveTemplate
- * carries type, category, power, accuracy, priority and crit ratio, and nothing
- * that says "this paralyses" or "this switches you out". The real behaviour lives
- * in the Showdown scripts, which run server-side. So this table is curated by
- * hand — there is no way to derive it on the client.
- *
- * It is deliberately not exhaustive. It covers the moves that change how a turn
- * should be played; anything absent simply falls back to being scored on damage,
- * which is the correct behaviour for the long tail of ordinary attacks.
- *
- * Keys are Showdown ids: lowercase, no spaces or punctuation.
+ * Sorts moves by what they are for, using the engine's own data. Only the handful of
+ * moves whose effect is code in the engine, rather than data, are listed by hand.
  */
 object MoveEffects {
 
     enum class Tag {
-        /** Deals damage then switches out, or switches out outright. */
+        /** Switches the user out. */
         PIVOT,
         PARALYZE, BURN, POISON, TOXIC, SLEEP, CONFUSE,
         /** Entry hazards set on the opponent's side. */
         HAZARD,
         HAZARD_REMOVAL,
-        /** Forces the opponent out, discarding their stat boosts. */
+        /** Forces the opponent out, discarding its boosts. */
         PHAZE,
-        PROTECT,
-        SUBSTITUTE,
-        TAUNT,
-        SCREEN,
-        WEATHER,
-        TERRAIN,
-        /** Prevents the opponent switching. */
+        PROTECT, SUBSTITUTE, TAUNT, SCREEN, WEATHER, TERRAIN,
+        /** Stops the opponent switching. */
         TRAP,
         LEECH,
-        /** Faints the user, or otherwise sacrifices it. */
+        /** Faints the user. */
         SELF_KO,
-        /** Forces a recharge turn unless it knocks out. */
+        /** Costs the next turn. */
         RECHARGE,
-        /** Heals a proportion of damage dealt. */
-        DRAIN,
         RECOVERY,
         LOWER_ATK, LOWER_SPA, LOWER_DEF, LOWER_SPD, LOWER_SPE, LOWER_ACC
     }
 
     /**
-     * @param tags what the move does
-     * @param setupStages net useful stat stages the move grants its user; 0 for
-     *   moves that are not setup. Used to size how much a boost is worth.
+     * @param setupStages net stat stages the move gives its user, or 0 when it is not a setup move
+     * @param defensiveSetup true when it raises nothing but defences
      */
-    data class Effect(val tags: Set<Tag> = emptySet(), val setupStages: Int = 0)
+    data class Effect(val tags: Set<Tag> = emptySet(), val setupStages: Int = 0, val defensiveSetup: Boolean = false)
 
-    private fun e(vararg tags: Tag) = Effect(tags.toSet())
-    private fun setup(stages: Int) = Effect(emptySet(), stages)
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Effect>()
 
-    private val TABLE: Map<String, Effect> = buildMap {
+    fun of(moveId: String): Effect = cache.getOrPut(moveId) { read(Mechanics.move(moveId)) }
 
-        // ---- Pivoting -------------------------------------------------------
-        listOf("uturn", "voltswitch", "flipturn").forEach { put(it, e(Tag.PIVOT)) }
-        put("partingshot", e(Tag.PIVOT, Tag.LOWER_ATK, Tag.LOWER_SPA))
-        put("teleport", e(Tag.PIVOT))
-        put("batonpass", e(Tag.PIVOT))
-        put("shedtail", e(Tag.PIVOT, Tag.SUBSTITUTE))
-        put("chillyreception", e(Tag.PIVOT, Tag.WEATHER))
-
-        // ---- Primary status -------------------------------------------------
-        // Only moves whose whole purpose is the status. Damaging moves with a
-        // secondary chance are left out: effectChances gives us a probability but
-        // never says which status it applies, so we cannot score them honestly.
-        listOf("thunderwave", "stunspore", "glare", "nuzzle").forEach { put(it, e(Tag.PARALYZE)) }
-        put("willowisp", e(Tag.BURN))
-        listOf("poisonpowder", "poisongas").forEach { put(it, e(Tag.POISON)) }
-        put("toxic", e(Tag.TOXIC))
-        put("toxicthread", e(Tag.POISON, Tag.LOWER_SPE))
-        listOf("spore", "sleeppowder", "hypnosis", "lovelykiss", "sing", "grasswhistle", "darkvoid", "yawn")
-            .forEach { put(it, e(Tag.SLEEP)) }
-        listOf("confuseray", "supersonic", "teeterdance", "swagger", "flatter")
-            .forEach { put(it, e(Tag.CONFUSE)) }
-
-        // ---- Hazards --------------------------------------------------------
-        listOf("stealthrock", "spikes", "toxicspikes", "stickyweb").forEach { put(it, e(Tag.HAZARD)) }
-        listOf("rapidspin", "defog", "mortalspin", "tidyup").forEach { put(it, e(Tag.HAZARD_REMOVAL)) }
-
-        // ---- Forcing switches ----------------------------------------------
-        listOf("whirlwind", "roar", "dragontail", "circlethrow").forEach { put(it, e(Tag.PHAZE)) }
-
-        // ---- Turn denial ----------------------------------------------------
-        listOf(
-            "protect", "detect", "kingsshield", "spikyshield", "banefulbunker",
-            "obstruct", "silktrap", "burningbulwark", "maxguard"
-        ).forEach { put(it, e(Tag.PROTECT)) }
-        put("substitute", e(Tag.SUBSTITUTE))
-        put("taunt", e(Tag.TAUNT))
-        put("leechseed", e(Tag.LEECH))
-        listOf("meanlook", "block", "spiderweb", "fairylock").forEach { put(it, e(Tag.TRAP)) }
-
-        // ---- Field ----------------------------------------------------------
-        listOf("reflect", "lightscreen", "auroraveil").forEach { put(it, e(Tag.SCREEN)) }
-        listOf("raindance", "sunnyday", "sandstorm", "hail", "snowscape").forEach { put(it, e(Tag.WEATHER)) }
-        listOf("electricterrain", "grassyterrain", "mistyterrain", "psychicterrain")
-            .forEach { put(it, e(Tag.TERRAIN)) }
-
-        // ---- Sacrifice / recharge ------------------------------------------
-        listOf("explosion", "selfdestruct", "mistyexplosion", "memento", "healingwish", "lunardance", "finalgambit")
-            .forEach { put(it, e(Tag.SELF_KO)) }
-        listOf(
-            "hyperbeam", "gigaimpact", "blastburn", "hydrocannon", "frenzyplant",
-            "rockwrecker", "roaroftime", "prismaticlaser", "meteorassault", "eternabeam"
-        ).forEach { put(it, e(Tag.RECHARGE)) }
-
-        // ---- Drain ----------------------------------------------------------
-        listOf(
-            "absorb", "megadrain", "gigadrain", "drainpunch", "drainingkiss", "leechlife",
-            "hornleech", "paraboliccharge", "oblivionwing", "bitterblade", "matchagotcha"
-        ).forEach { put(it, e(Tag.DRAIN)) }
-
-        // ---- Recovery -------------------------------------------------------
-        listOf(
-            "recover", "roost", "rest", "softboiled", "synthesis", "moonlight", "morningsun",
-            "slackoff", "milkdrink", "lifedew", "shoreup", "healorder", "junglehealing", "wish", "purify"
-        ).forEach { put(it, e(Tag.RECOVERY)) }
-        put("strengthsap", e(Tag.RECOVERY, Tag.LOWER_ATK))
-
-        // ---- Lowering the opponent -----------------------------------------
-        listOf("growl", "charm", "featherdance", "tickle", "babydolleyes").forEach { put(it, e(Tag.LOWER_ATK)) }
-        listOf("eerieimpulse", "confide", "captivate", "tearfullook").forEach { put(it, e(Tag.LOWER_SPA)) }
-        put("nobleroar", e(Tag.LOWER_ATK, Tag.LOWER_SPA))
-        listOf("leer", "tailwhip", "screech", "metalsound").forEach { put(it, e(Tag.LOWER_DEF)) }
-        listOf("stringshot", "scaryface", "cottonspore", "electroweb").forEach { put(it, e(Tag.LOWER_SPE)) }
-        listOf("sandattack", "smokescreen", "flash", "kinesis").forEach { put(it, e(Tag.LOWER_ACC)) }
-
-        // ---- Setup ----------------------------------------------------------
-        // Value is the net number of useful stages granted.
-        put("bellydrum", setup(6))
-        put("tailglow", setup(3))
-        put("shellsmash", setup(4))
-        put("quiverdance", setup(3))
-        put("clangoroussoul", setup(4))
-        put("noretreat", setup(4))
-        put("victorydance", setup(3))
-        put("coil", setup(3))
-        listOf("swordsdance", "nastyplot", "irondefense", "agility", "rockpolish", "amnesia",
-            "acidarmor", "barrier", "autotomize").forEach { put(it, setup(2)) }
-        listOf("dragondance", "calmmind", "bulkup", "workup", "growth", "cosmicpower",
-            "defendorder", "honeclaws", "dragoncheer").forEach { put(it, setup(2)) }
-        listOf("howl", "meditate", "sharpen").forEach { put(it, setup(1)) }
-        put("curse", setup(2)) // +atk +def, -spe: still net positive for a slow attacker
+    private fun read(m: Mechanics.Entry): Effect {
+        val status = m["cat"] == "status"
+        val onSelf = m["target"] in SELF
+        val tags = buildSet {
+            if (m.has("pivot")) add(Tag.PIVOT)
+            if (m.has("phaze")) add(Tag.PHAZE)
+            if (m.has("selfKo") || m.id in SACRIFICES) add(Tag.SELF_KO)
+            if (m.has("recharges")) add(Tag.RECHARGE)
+            if (m.id in HAZARD_REMOVERS) add(Tag.HAZARD_REMOVAL)
+            // Nuzzle hits, but nobody uses it for the damage.
+            if (m.id == "nuzzle") add(Tag.PARALYZE)
+            if (!status) return@buildSet
+            m["status"]?.let { STATUS[it] }?.let(::add)
+            when (m["volatile"]) {
+                "confusion" -> add(Tag.CONFUSE)
+                "yawn" -> add(Tag.SLEEP)
+                "substitute" -> add(Tag.SUBSTITUTE)
+                "taunt" -> add(Tag.TAUNT)
+                "leechseed" -> add(Tag.LEECH)
+            }
+            if (m.id in TRAPS) add(Tag.TRAP)
+            when (m["side"]) {
+                "stealthrock", "spikes", "toxicspikes", "stickyweb" -> add(Tag.HAZARD)
+                "reflect", "lightscreen", "auroraveil" -> add(Tag.SCREEN)
+            }
+            if (m.has("weather")) add(Tag.WEATHER)
+            if (m.has("terrain")) add(Tag.TERRAIN)
+            if (m.has("stalls") && m.id != "endure") add(Tag.PROTECT)
+            if ("heal" in m.set("flags") && m["target"] in SELF || m.id == "strengthsap") {
+                if (m.id !in SACRIFICES && m.id != "swallow" && m.id != "revivalblessing") add(Tag.RECOVERY)
+            }
+            if (!onSelf) {
+                for ((stat, stages) in m.stages("boosts")) if (stages < 0) LOWERS[stat]?.let(::add)
+                if (m.id == "strengthsap") add(Tag.LOWER_ATK)
+                if (m.id == "partingshot") { add(Tag.LOWER_ATK); add(Tag.LOWER_SPA) }
+                if (m.id == "toxicthread") add(Tag.LOWER_SPE)
+            }
+        }
+        val raises = if (status && onSelf) m.stages("boosts") + m.stages("selfBoosts") else emptyMap()
+        val stages = SETUP_IN_CODE[m.id] ?: raises.values.sum()
+        val up = raises.filterValues { it > 0 }.keys
+        return Effect(tags, stages.coerceAtLeast(0), up.isNotEmpty() && up.all { it in DEFENCES })
     }
 
-    fun of(moveId: String): Effect = TABLE[moveId.lowercase()] ?: Effect()
-
-    fun tags(moveId: String): Set<Tag> = of(moveId).tags
-
-    fun setupStages(moveId: String): Int = of(moveId).setupStages
-
-    fun isSetup(moveId: String): Boolean = of(moveId).setupStages > 0
-
-    /**
-     * Setup moves that raise only defensive stats. Foul Play values Defence and
-     * Special Defence at half what Attack, Special Attack and Speed are worth, so
-     * these are scored on the lower scale.
-     */
-    private val DEFENSIVE_SETUP = setOf(
-        "irondefense", "acidarmor", "barrier", "amnesia", "cosmicpower",
-        "defendorder", "stockpile", "withdraw", "harden", "defensecurl"
-    )
-
-    fun isDefensiveSetup(moveId: String): Boolean = moveId.lowercase() in DEFENSIVE_SETUP
-
-    /**
-     * Whether a status-inflicting move could actually land on [target].
-     *
-     * Checks the type immunities that make a status move a wasted turn — a Steel
-     * type cannot be poisoned, a Fire type cannot be burned, and so on. Does not
-     * account for abilities, which we cannot see.
-     */
-    fun statusCanApply(tag: Tag, target: FoeMon): Boolean {
-        // Anything already carrying a non-volatile status cannot take another.
-        if (target.status != null && tag in NON_VOLATILE) return false
-        val types = target.types
+    /** Whether a status move could take hold of this opponent, as far as anyone can tell. */
+    fun statusCanApply(tag: Tag, move: MoveInfo, view: BattleView): Boolean {
+        val foe = view.foe
+        val estimates = Estimates(view, BattleInference())
+        val matchup = Matchup(estimates.us, estimates.them(), view.field, move.data.has("ignoreAbility") || view.active.ability == "myceliummight")
+        val ability = matchup.targetAbility
+        val major = tag in MAJOR
+        if (major && foe.status != null) return false
+        if (tag == Tag.CONFUSE && ("confusion" in foe.volatiles || ability == "owntempo")) return false
+        if ("substitute" in foe.volatiles || ("safeguard" in view.theirSide && matchup.userAbility != "infiltrator")) return false
+        val flags = move.data.set("flags")
+        if ("powder" in flags && ("grass" in foe.types || ability == "overcoat" || matchup.targetItem == "safetygoggles")) return false
+        // Thunder Wave is the one status move that type immunity stops.
+        if (move.id == "thunderwave" && TypeChart.against(move.type, foe.types) == 0.0) return false
+        if (ability == "goodasgold" || (ability == "soundproof" && "sound" in flags) || (ability == "sapsipper" && move.type == "grass")) return false
+        if (move.type == "electric" && ability in setOf("voltabsorb", "lightningrod", "motordrive")) return false
+        if (matchup.userAbility == "prankster" && "dark" in foe.types) return false
+        val grounded = matchup.targetGrounded
+        if (grounded && view.field.terrain == "mistyterrain") return false
+        if (grounded && tag == Tag.SLEEP && view.field.terrain == "electricterrain") return false
+        if (major && ability in setOf("comatose", "purifyingsalt")) return false
+        if (major && ability == "leafguard" && matchup.targetWeather in Matchup.SUN) return false
+        if (major && ability == "flowerveil" && "grass" in foe.types) return false
+        if ("reflectable" in flags && ability == "magicbounce") return false
+        if (move.id == "darkvoid" && !view.active.species.startsWith("darkrai")) return false
         return when (tag) {
-            Tag.TOXIC, Tag.POISON -> "steel" !in types && "poison" !in types
-            Tag.BURN -> "fire" !in types
-            Tag.PARALYZE -> "electric" !in types
-            Tag.SLEEP, Tag.CONFUSE -> true
+            Tag.TOXIC, Tag.POISON -> (matchup.userAbility == "corrosion" || foe.types.none { it == "steel" || it == "poison" }) &&
+                ability !in setOf("immunity", "pastelveil")
+            Tag.BURN -> "fire" !in foe.types && ability !in setOf("waterveil", "waterbubble", "thermalexchange", "flashfire", "wellbakedbody")
+            Tag.PARALYZE -> "electric" !in foe.types && ability != "limber"
+            Tag.SLEEP -> ability !in setOf("insomnia", "vitalspirit", "sweetveil")
             else -> true
         }
     }
 
-    private val NON_VOLATILE = setOf(Tag.PARALYZE, Tag.BURN, Tag.POISON, Tag.TOXIC, Tag.SLEEP)
+    private val SELF = setOf("self", "allies", "allySide", "adjacentAllyOrSelf", "allyTeam")
+    private val DEFENCES = setOf(StatId.DEF, StatId.SPD, "evasion")
+    private val STATUS = mapOf(
+        BattleMath.PARALYSIS to Tag.PARALYZE, BattleMath.BURN to Tag.BURN, BattleMath.POISON to Tag.POISON,
+        BattleMath.TOXIC to Tag.TOXIC, BattleMath.SLEEP to Tag.SLEEP
+    )
+    private val LOWERS = mapOf(
+        StatId.ATK to Tag.LOWER_ATK, StatId.SPA to Tag.LOWER_SPA, StatId.DEF to Tag.LOWER_DEF,
+        StatId.SPD to Tag.LOWER_SPD, StatId.SPE to Tag.LOWER_SPE, "accuracy" to Tag.LOWER_ACC
+    )
+    private val SACRIFICES = setOf("healingwish", "lunardance", "memento", "finalgambit")
+    private val HAZARD_REMOVERS = setOf("rapidspin", "defog", "mortalspin", "tidyup")
+    private val TRAPS = setOf("meanlook", "block", "spiderweb", "fairylock")
+    /** Their boosts are worked out by the engine's code rather than listed. Curse is for slow attackers. */
+    private val SETUP_IN_CODE = mapOf("bellydrum" to 6, "curse" to 2, "growth" to 2)
 
-    val STATUS_TAGS = setOf(Tag.PARALYZE, Tag.BURN, Tag.POISON, Tag.TOXIC, Tag.SLEEP, Tag.CONFUSE)
+    private val MAJOR = setOf(Tag.PARALYZE, Tag.BURN, Tag.POISON, Tag.TOXIC, Tag.SLEEP)
+    val STATUS_TAGS = MAJOR + Tag.CONFUSE
 }

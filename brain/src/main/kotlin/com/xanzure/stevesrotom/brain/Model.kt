@@ -26,8 +26,13 @@ data class MoveInfo(
     val power: Double,
     /** Percent. Moves that cannot miss are negative, as Cobblemon stores them. */
     val accuracy: Double,
-    val priority: Int
-)
+    val priority: Int,
+    /** A status move, which never deals damage directly. */
+    val status: Boolean = Mechanics.move(id)["cat"].let { if (it == null) power <= 0.0 else it == "status" }
+) {
+    /** Everything else the engine says about this move. Empty for moves it does not have. */
+    val data: Mechanics.Entry get() = Mechanics.move(id)
+}
 
 /** One of the four buttons on the move screen. */
 data class MoveSlot(val move: MoveInfo, val pp: Int, val disabled: Boolean) {
@@ -47,14 +52,28 @@ data class OwnMon(
     val status: String?,
     /** Stat stages. Empty for anything on the bench. */
     val boosts: Map<String, Int>,
-    val moves: List<MoveInfo>
+    val moves: List<MoveInfo>,
+    /** Showdown species id, form included. */
+    val species: String = "",
+    val ability: String = "",
+    val item: String = "",
+    /** Temporary conditions such as "leechseed", by Showdown id. */
+    val volatiles: Set<String> = emptySet(),
+    val weightKg: Double = 0.0,
+    val gender: String = "",
+    val friendship: Int = 255,
+    val tera: String? = null,
+    val originalTypes: List<String> = types,
+    val toxicTurns: Int = 0,
+    /** It has not had a turn since coming in, which Fake Out needs. */
+    val firstTurnOut: Boolean = true
 ) {
     val hpPercent: Double get() = if (maxHp <= 0) 0.0 else hp / maxHp * 100.0
     fun stat(id: String): Int = stats[id] ?: 1
     fun stage(id: String): Int = boosts[id] ?: 0
 }
 
-/** The opposing Pokémon. Only what is public; its real stats, item and ability are not. */
+/** The opposing Pokémon. Only what is public or has been revealed. */
 data class FoeMon(
     val id: String,
     val name: String,
@@ -63,9 +82,25 @@ data class FoeMon(
     val baseStats: Map<String, Int>,
     val hpPercent: Double,
     val status: String?,
-    val boosts: Map<String, Int>
+    val boosts: Map<String, Int>,
+    /** Showdown species id, form included. */
+    val species: String = "",
+    /** Every ability it could have. Just one when it has been revealed or there is no choice. */
+    val abilities: List<String> = emptyList(),
+    /** Its item: null while unknown, "" once it is known to hold nothing. */
+    val item: String? = null,
+    val volatiles: Set<String> = emptySet(),
+    val weightKg: Double = 0.0,
+    val gender: String = "",
+    val tera: String? = null,
+    val originalTypes: List<String> = types,
+    val toxicTurns: Int = 0,
+    val firstTurnOut: Boolean = true,
+    /** False for a wild Pokémon, which has no effort values. */
+    val trained: Boolean = true
 ) {
     fun stage(id: String): Int = boosts[id] ?: 0
+    val knownAbility: String? get() = abilities.singleOrNull()
 }
 
 /** Everything needed to make one decision. */
@@ -76,7 +111,13 @@ data class BattleView(
     val bench: List<OwnMon>,
     val foe: FoeMon,
     /** How many Pokémon the opponent brought, or null if that is not known. */
-    val foeTeamSize: Int?
+    val foeTeamSize: Int?,
+    val field: Field = Field(),
+    /** Screens, hazards and so on, with their layers. */
+    val ourSide: Map<String, Int> = emptyMap(),
+    val theirSide: Map<String, Int> = emptyMap(),
+    val ourFainted: Int = 0,
+    val theirFainted: Int = 0
 )
 
 /** Move lookup, supplied by whichever host is running the brain. */

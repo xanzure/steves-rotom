@@ -65,3 +65,12 @@ tasks.test {
     systemProperty("showdown", showdownDir.get().asFile)
     systemProperty("worker", file("src/main/js/worker.js"))
 }
+
+/** Refreshes the move, ability and item data the brain ships with. Run after updating Cobblemon. */
+val exportMechanics by tasks.registering(Exec::class) {
+    dependsOn(unpackShowdown)
+    commandLine(
+        "node", file("src/main/js/export-data.js"), showdownDir.get().asFile,
+        rootDir.resolve("brain/src/main/resources/stevesrotom/mechanics.tsv")
+    )
+}

@@ -1,233 +1,174 @@
 package com.xanzure.stevesrotom.brain
 
-import kotlin.math.floor
+/** Something that happened in the battle, in the order it was shown. */
+sealed interface BattleEvent {
+    data class Used(val user: String, val ours: Boolean, val move: MoveInfo) : BattleEvent
+    /**
+     * A Pokémon's HP changed: HP points for ours, percent for theirs.
+     * @param byMove true when an attack did it, rather than poison, recoil, weather or healing
+     */
+    data class Hp(val target: String, val ours: Boolean, val left: Double, val byMove: Boolean) : BattleEvent
+    /** The next hit is a critical one. */
+    data object Crit : BattleEvent
+    /** Stats, status, items, abilities or the field changed, so the last view is out of date. */
+    data object Changed : BattleEvent
+}
 
 /**
- * Works out the opponent's real numbers by watching what they actually do.
+ * Works out the opponent's real numbers from what it does.
  *
- * The advisor's worst failure was calling a one-shot survivable, because every
- * unknown about the opponent — EV training, held item, ability, nature — was
- * assumed away in the direction that flatters us. The previous fix was to assume
- * the worst instead, which is safe but permanently pessimistic.
+ * When it hits us we know our own side, the move and the exact HP lost, so the only
+ * unknown is its attacking stat. The exact calculator is searched for the stats that
+ * could have caused that damage. The answer is an *effective* stat: training, nature
+ * and anything unseen that boosts the hit are folded into it, which is what the next
+ * prediction needs.
  *
- * This is the better answer. When the opponent hits us we know our own defence
- * exactly, we know the move, and we can see precisely how much HP we lost. That
- * is one equation with one unknown, so the damage formula can be run backwards to
- * recover their effective attacking stat.
- *
- * The recovered figure is *effective*, and that is the point: whatever item,
- * ability or training is inflating their damage is folded into the number. We
- * never learn that they hold a Life Orb, but we learn that they hit 30% harder
- * than their base stats say, which is the part that actually matters.
- *
- * Everything here is scoped to one battle and dropped when it
- * ends. Servers customise Pokémon heavily, so a figure measured from one Weavile
- * says nothing about the next one.
+ * Which of us moves first bounds its Speed in the same way. All of it is about one
+ * Pokémon in one battle and is dropped afterwards.
  */
 class BattleInference {
 
-    private companion object {
-        /** Showdown's damage roll spread, which is the residual uncertainty. */
-        const val MIN_ROLL = 0.85
-        const val MAX_ROLL = 1.0
-
-        /**
-         * Reject an inference that implies a stat this far outside the neutral
-         * estimate. Beyond these bounds it is far likelier that we mis-attributed
-         * the damage than that the opponent really is that extreme.
-         */
-        const val SANITY_LOW = 0.4
-        const val SANITY_HIGH = 3.0
-    }
-
-    /** A measured stat, bracketed by the unknown damage roll. */
-    data class Measured(val low: Int, val high: Int, val samples: Int) {
+    /** The attacking stats that fit every hit so far. */
+    data class Measured(val low: Int, val high: Int, val samples: Int, private val basis: String) {
         val mid: Int get() = (low + high) / 2
+        /** False once a new ability or item is known, because it was folded into this number. */
+        internal fun fits(foe: FoeMon) = basis == basisOf(foe)
     }
 
-    /** Opponent id -> measured physical / special attacking stat. */
-    private val physical = mutableMapOf<String, Measured>()
-    private val special = mutableMapOf<String, Measured>()
+    /** Limits on a Speed stat before stages, from move order. */
+    data class SpeedBound(val atLeast: Int?, val atMost: Int?) {
+        fun clamp(guess: Int): Int = when {
+            atLeast != null && guess < atLeast -> atLeast
+            atMost != null && guess > atMost -> atMost
+            else -> guess
+        }
+    }
 
-    /** Opponent id -> what we have learned about their Speed relative to ours. */
-    private val fasterThan = mutableMapOf<String, Double>()
-    private val slowerThan = mutableMapOf<String, Double>()
+    private val attack = mutableMapOf<Pair<String, String>, Measured>()
+    private val speed = mutableMapOf<String, SpeedBound>()
 
-    /** State carried between decision points so damage can be attributed. */
-    private var pendingMove: MoveInfo? = null
-    private var pendingAttacker: String? = null
-    private var lastOurHp: Double? = null
-    private var lastOurUuid: String? = null
-    private var movesThisTurn = 0
+    /** The situation at the last decision, which this turn's events are read against. */
+    private var before: BattleView? = null
+    /** True once something has happened that [before] does not show. */
+    private var stale = false
+    private var ourHp = 0.0
+    private var first: BattleEvent.Used? = null
+    private var weMoved = false
+    /** The opponent's attack that the next loss of HP belongs to. */
+    private var attackOnUs: MoveInfo? = null
+    private var crit = false
 
-    /**
-     * Called by [BattleMemory] whenever a move is attributed to a Pokémon.
-     *
-     * Records the opponent's move so the next HP change can be attributed to it,
-     * and notes move order for the Speed comparison. Only a single opponent move
-     * between decision points is usable — with two, we cannot tell which did what.
-     */
-    fun observeMove(move: MoveInfo, userId: String, isOurs: Boolean, ourSpeed: Double?) {
-        movesThisTurn++
-        if (isOurs) {
-            // They moved before us this turn, with no priority involved.
-            if (pendingMove != null && pendingAttacker != null) {
-                recordOrder(pendingAttacker!!, theyWentFirst = true, priority = pendingMove!!.priority, ourSpeed)
+    fun onDecision(view: BattleView) {
+        before = view
+        stale = false
+        ourHp = view.active.hp
+        first = null
+        weMoved = false
+        attackOnUs = null
+        crit = false
+    }
+
+    fun observe(event: BattleEvent) {
+        val view = before ?: return
+        when (event) {
+            is BattleEvent.Changed -> stale = true
+            is BattleEvent.Crit -> crit = true
+            is BattleEvent.Used -> {
+                first?.let { if (it.ours != event.ours) compareSpeed(view, it, event) }
+                if (first == null) first = event
+                if (event.ours) weMoved = true
+                attackOnUs = event.move.takeIf { !event.ours && event.user == view.foe.id }
+                crit = false
             }
-            return
+            is BattleEvent.Hp -> if (event.ours && event.target == view.active.id) {
+                val move = attackOnUs
+                // Only the first hit of a move is measured; later ones may differ.
+                if (event.byMove && move != null) {
+                    if (!stale && event.left > 1) measure(view, move, (ourHp - event.left).toInt())
+                    attackOnUs = null
+                }
+                ourHp = event.left
+            }
         }
-        if (pendingMove == null) {
-            pendingMove = move
-            pendingAttacker = userId
+    }
+
+    private fun measure(view: BattleView, move: MoveInfo, lost: Int) {
+        val data = move.data
+        // These do not depend on the user's own attacking stat.
+        if (lost <= 0 || move.status || data.has("fixed") || data.has("ohko") || data.has("atkFrom") || data.has("atkStat")) return
+        val foe = view.foe
+        val target = Estimates(view, BattleInference()).us.copy(hp = ourHp.toInt())
+        val turn = TurnFacts(targetStillToMove = !weMoved, firstTurnOut = foe.firstTurnOut)
+        val key = if (move.physical) StatId.ATK else StatId.SPA
+        fun hit(stat: Int) = Damage.of(
+            move, Estimates.opponent(foe, view, Estimates.Build.TYPICAL, foe.knownAbility ?: "", foe.item ?: Estimates.UNSEEN, mapOf(key to stat)),
+            target, view.field, turn, crit
+        )
+        val guess = Estimates.stat(foe, key, Estimates.Build.TYPICAL)
+        if (hit(guess).let { it.blocked != null || it.physical != move.physical }) return
+
+        // Damage only rises with the stat, so both ends can be found by halving.
+        val limit = guess * 3
+        val low = firstWhere(1, limit) { hit(it).rolls.last() >= lost } ?: return
+        val high = (firstWhere(1, limit) { hit(it).rolls.first() > lost } ?: (limit + 1)) - 1
+        // Far outside what training allows means something else is going on, so ignore it.
+        if (low > high || low > limit * 0.9 || low < guess * 0.4) return
+
+        val found = Measured(low, high, 1, basisOf(foe))
+        val known = attack[foe.id to key]?.takeIf { it.fits(foe) }
+        attack[foe.id to key] = if (known != null && maxOf(known.low, low) <= minOf(known.high, high)) {
+            found.copy(low = maxOf(known.low, low), high = minOf(known.high, high), samples = known.samples + 1)
+        } else found // the newer reading wins a contradiction
+    }
+
+    private fun compareSpeed(view: BattleView, first: BattleEvent.Used, second: BattleEvent.Used) {
+        val ours = if (first.ours) first else second
+        val theirs = if (first.ours) second else first
+        this.first = null
+        if (stale || ours.user != view.active.id || theirs.user != view.foe.id || "trickroom" in view.field.rooms) return
+        val foe = view.foe
+        fun them(stat: Int) = Estimates.opponent(
+            foe, view, Estimates.Build.TYPICAL, foe.knownAbility ?: "", foe.item ?: Estimates.UNSEEN, mapOf(StatId.SPE to stat)
+        )
+        val us = Estimates(view, BattleInference()).us
+        val someone = them(100)
+        if (Damage.priority(ours.move, us, view.field) != Damage.priority(theirs.move, someone, view.field)) return
+        val limit = Speed.of(us, someone, view.field)
+        val old = speed[foe.id] ?: SpeedBound(null, null)
+        var next = if (first.ours) {
+            val above = firstWhere(1, 5000) { Speed.of(them(it), us, view.field) > limit } ?: return
+            old.copy(atMost = minOf(old.atMost ?: Int.MAX_VALUE, above - 1))
         } else {
-            // A second opponent move before we acted; damage is no longer attributable.
-            pendingMove = null
-            pendingAttacker = null
+            val reach = firstWhere(1, 5000) { Speed.of(them(it), us, view.field) >= limit } ?: return
+            old.copy(atLeast = maxOf(old.atLeast ?: 0, reach))
         }
-    }
-
-    private fun recordOrder(attackerId: String, theyWentFirst: Boolean, priority: Int, ourSpeed: Double?) {
-        // Priority moves say nothing about raw Speed.
-        if (priority != 0) return
-        if (ourSpeed == null) return
-        if (theyWentFirst) fasterThan[attackerId] = ourSpeed else slowerThan[attackerId] = ourSpeed
-    }
-
-    /**
-     * Called at each decision point. Diffs our HP against the previous decision
-     * and, if exactly one opponent move is responsible, measures their attack.
-     */
-    fun onDecision(ours: OwnMon, foe: FoeMon) {
-
-        val previousHp = lastOurHp
-        val previousUuid = lastOurUuid
-        val move = pendingMove
-        val attackerId = pendingAttacker
-
-        // Snapshot for next time before any early return.
-        lastOurHp = ours.hp
-        lastOurUuid = ours.id
-        pendingMove = null
-        pendingAttacker = null
-        movesThisTurn = 0
-
-        if (previousHp == null || previousUuid != ours.id) return
-        if (move == null || attackerId == null) return
-        if (move.power <= 0.0) return
-
-        // It may have switched out since; only the one on the field can be measured.
-        if (foe.id != attackerId) return
-
-        // Damage taken, less the chip we did to ourselves.
-        val residual = BattleMath.residualPercent(ours.status) / 100.0 * ours.maxHp
-        val lost = (previousHp - ours.hp) - residual
-        if (lost <= 0.0) return
-
-        measure(move, foe, ours, lost)
-    }
-
-    /**
-     * Runs the damage formula backwards to recover the attacking stat.
-     *
-     * `damage = (floor(floor(floor(2L/5+2) * power * A / D) / 50) + 2) * modifier * roll`
-     *
-     * Everything except `A` and `roll` is known, so solving for `A` at each end of
-     * the roll spread brackets the real value. A high roll implies a weaker
-     * attacker and a low roll a stronger one, which is why the bounds invert.
-     */
-    private fun measure(
-        move: MoveInfo,
-        attacker: FoeMon,
-        defender: OwnMon,
-        observedDamage: Double
-    ) {
-        val physicalMove = move.physical
-        val defStat = if (physicalMove) StatId.DEF else StatId.SPD
-        val atkStat = if (physicalMove) StatId.ATK else StatId.SPA
-
-        val effectiveness = TypeChart.against(move.type, defender.types)
-        if (effectiveness <= 0.0) return
-
-        val stab = if (move.type in attacker.types) 1.5 else 1.0
-        val burn = if (physicalMove && attacker.status == BattleMath.BURN) 0.5 else 1.0
-        val modifier = stab * effectiveness * burn
-        if (modifier <= 0.0) return
-
-        val defence = defender.stat(defStat) *
-            BattleMath.boostMultiplier(defender.stage(defStat))
-        val levelTerm = floor(2.0 * attacker.level / 5.0 + 2.0)
-        if (levelTerm <= 0.0 || move.power <= 0.0) return
-
-        // The forward formula floors three times, so one observed damage figure is
-        // consistent with a band of attack stats even at a fixed roll:
-        //
-        //     base  = floor(inner / 50) + 2
-        //     inner = floor(levelTerm * power * A / D)
-        //
-        // From an integer base we know only that
-        //     50*(base-2) <= inner < 50*(base-1)
-        // and that inner <= levelTerm*power*A/D < inner+1.
-        //
-        // Ignoring that upper slack under-reports the attacker by up to a whole
-        // base unit — 50 in inner terms — which a round-trip test caught failing
-        // on 7.6% of cases, always in the direction of flattering the opponent.
-        val scale = defence / (levelTerm * move.power)
-        val baseAtMaxRoll = observedDamage / (modifier * MAX_ROLL)
-        val baseAtMinRoll = observedDamage / (modifier * MIN_ROLL)
-
-        val innerMin = (baseAtMaxRoll - 2.0) * 50.0
-        val innerMax = (baseAtMinRoll - 1.0) * 50.0 + 1.0
-        if (innerMin <= 0.0 || innerMax <= 0.0) return
-
-        val low = (innerMin * scale).let { if (it.isFinite() && it > 0) it.toInt() else return }
-        val high = (innerMax * scale).let { if (it.isFinite() && it > 0) kotlin.math.ceil(it).toInt() else return }
-        if (low > high) return
-
-        // Sanity-check against the neutral estimate before trusting it.
-        val neutral = BattleMath.estimateStat(attacker, atkStat).toDouble()
-        val midpoint = (low + high) / 2.0
-        if (midpoint < neutral * SANITY_LOW || midpoint > neutral * SANITY_HIGH) return
-
-        val target = if (physicalMove) physical else special
-        val existing = target[attacker.id]
-        target[attacker.id] = if (existing == null) {
-            Measured(low, high, 1)
-        } else {
-            // Intersect with what we already knew; repeated hits narrow the range.
-            val newLow = maxOf(existing.low, low)
-            val newHigh = minOf(existing.high, high)
-            if (newLow <= newHigh) Measured(newLow, newHigh, existing.samples + 1)
-            else Measured(low, high, 1)   // contradiction: trust the newer reading
+        // Contradiction: keep only what we just saw.
+        if (next.atLeast != null && next.atMost != null && next.atLeast!! > next.atMost!!) {
+            next = if (first.ours) SpeedBound(null, next.atMost) else SpeedBound(next.atLeast, null)
         }
+        speed[foe.id] = next
     }
 
-    /**
-     * The measured attacking stat for this Pokémon, if we have seen it attack.
-     * [pessimistic] returns the top of the range, for survival decisions.
-     */
-    fun attackStat(mon: FoeMon, stat: String, pessimistic: Boolean): Int? {
-        val measured = when (stat) {
-            StatId.ATK -> physical[mon.id]
-            StatId.SPA -> special[mon.id]
-            else -> null
-        } ?: return null
-        return if (pessimistic) measured.high else measured.mid
+    /** The smallest value in the range for which [test] holds, given that it stays true from there on. */
+    private inline fun firstWhere(from: Int, to: Int, test: (Int) -> Boolean): Int? {
+        var low = from
+        var high = to + 1
+        while (low < high) {
+            val middle = (low + high) / 2
+            if (test(middle)) high = middle else low = middle + 1
+        }
+        return low.takeIf { it <= to }
     }
 
-    fun measuredFor(mon: FoeMon): Pair<Measured?, Measured?> {
-        return physical[mon.id] to special[mon.id]
-    }
+    /** The measured attacking stat, or null. [pessimistic] gives the top of the range. */
+    fun attackStat(foe: FoeMon, stat: String, pessimistic: Boolean): Int? =
+        measured(foe, stat)?.let { if (pessimistic) it.high else it.mid }
 
-    /**
-     * A Speed bound learned from move order, or null if we have not seen enough.
-     * Returns the value our Speed was when the comparison was made.
-     */
-    fun speedBound(mon: FoeMon): SpeedBound? {
-        val faster = fasterThan[mon.id]
-        val slower = slowerThan[mon.id]
-        if (faster == null && slower == null) return null
-        return SpeedBound(atLeast = faster, atMost = slower)
-    }
+    fun measured(foe: FoeMon, stat: String): Measured? = attack[foe.id to stat]?.takeIf { it.fits(foe) }
 
-    data class SpeedBound(val atLeast: Double?, val atMost: Double?)
+    fun speedBound(foe: FoeMon): SpeedBound? = speed[foe.id]
+
+    private companion object {
+        fun basisOf(foe: FoeMon) = "${foe.knownAbility}/${foe.item}"
+    }
 }

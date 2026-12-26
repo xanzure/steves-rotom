@@ -12,22 +12,14 @@ class BattleMemory {
     /** Foe id -> the moves we have watched it use. */
     private val revealed = mutableMapOf<String, LinkedHashSet<MoveInfo>>()
 
-    /**
-     * Moves our own side has used. Side conditions are not sent to clients, so
-     * this is the only way to know we already laid a hazard.
-     */
-    private val usedByUs = mutableSetOf<String>()
-
-    /**
-     * Records a move being used, in the order it happened.
-     * @param ourSpeed our active Pokémon's effective Speed at that moment
-     */
-    fun observeMove(move: MoveInfo, userId: String, ours: Boolean, ourSpeed: Double?) {
-        if (ours) usedByUs += move.id else revealed.getOrPut(userId) { LinkedHashSet() } += move
-        inference.observeMove(move, userId, ours, ourSpeed)
+    /** Tells the memory about something that happened, in order. */
+    fun observe(event: BattleEvent) {
+        // Struggle is what is left when a Pokémon has no moves, not one of its four.
+        if (event is BattleEvent.Used && !event.ours && event.move.id != "struggle") {
+            revealed.getOrPut(event.user) { LinkedHashSet() } += event.move
+        }
+        inference.observe(event)
     }
 
     fun revealedMoves(foe: FoeMon): List<MoveInfo> = revealed[foe.id].orEmpty().toList()
-
-    fun weHaveUsed(moveId: String): Boolean = moveId in usedByUs
 }

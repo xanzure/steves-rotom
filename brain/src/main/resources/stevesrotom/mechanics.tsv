@@ -1,0 +1,2191 @@
+move	absorb	type=grass	cat=special	bp=20	acc=100	pri=0	target=normal	flags=protect,mirror,heal,metronome	crit=0	drain=1/2
+move	accelerock	type=rock	cat=physical	bp=40	acc=100	pri=1	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	acid	type=poison	cat=special	bp=40	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:boost/spd/-1
+move	acidarmor	type=poison	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=def:2
+move	acidspray	type=poison	cat=special	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=100:boost/spd/-2
+move	acrobatics	type=flying	cat=physical	bp=55	acc=100	pri=0	target=any	flags=contact,protect,mirror,distance,metronome	crit=0
+move	acupressure	type=normal	cat=status	bp=0	acc=-1	pri=0	target=adjacentAllyOrSelf	flags=metronome	crit=0	ignoreImmunity=all
+move	aerialace	type=flying	cat=physical	bp=60	acc=-1	pri=0	target=any	flags=contact,protect,mirror,distance,metronome,slicing	crit=0
+move	aeroblast	type=flying	cat=special	bp=100	acc=95	pri=0	target=any	flags=protect,mirror,distance,metronome,wind	crit=1
+move	afteryou	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=bypasssub,allyanim	crit=0	ignoreImmunity=all
+move	agility	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=spe:2
+move	aircutter	type=flying	cat=special	bp=60	acc=95	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome,slicing,wind	crit=1
+move	airslash	type=flying	cat=special	bp=75	acc=95	pri=0	target=any	flags=protect,mirror,distance,metronome,slicing	crit=0	sheerForce=1	sec=30:flinch
+move	alluringvoice	type=fairy	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,sound,bypasssub,metronome	crit=0	sheerForce=1	sec=100:other
+move	allyswitch	type=psychic	cat=status	bp=0	acc=-1	pri=2	target=self	flags=metronome	crit=0	ignoreImmunity=all
+move	amnesia	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=spd:2
+move	anchorshot	type=steel	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:other
+move	ancientpower	type=rock	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:self/atk/1/def/1/spa/1/spd/1/spe/1
+move	appleacid	type=grass	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	sheerForce=1	sec=100:boost/spd/-1
+move	aquacutter	type=water	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,slicing	crit=1
+move	aquajet	type=water	cat=physical	bp=40	acc=100	pri=1	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	aquaring	type=water	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	volatile=aquaring
+move	aquastep	type=water	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,dance,metronome	crit=0	sheerForce=1	sec=100:self/spe/1
+move	aquatail	type=water	cat=physical	bp=90	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	armorcannon	type=fire	cat=special	bp=120	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	selfBoosts=def:-1,spd:-1
+move	armthrust	type=fighting	cat=physical	bp=15	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=2-5	crit=0
+move	aromatherapy	type=grass	cat=status	bp=0	acc=-1	pri=0	target=allyTeam	flags=snatch,distance,metronome	crit=0	ignoreImmunity=all
+move	aromaticmist	type=fairy	cat=status	bp=0	acc=-1	pri=0	target=adjacentAlly	flags=bypasssub,metronome	crit=0	ignoreImmunity=all	boosts=spd:1
+move	assist	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=failencore,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	assurance	type=dark	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	astonish	type=ghost	cat=physical	bp=30	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	astralbarrage	type=ghost	cat=special	bp=120	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror	crit=0
+move	attackorder	type=bug	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=1
+move	attract	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,bypasssub,metronome	crit=0	ignoreImmunity=all	volatile=attract
+move	aurasphere	type=fighting	cat=special	bp=80	acc=-1	pri=0	target=any	flags=protect,mirror,distance,metronome,bullet,pulse	crit=0
+move	aurawheel	type=electric	cat=physical	bp=110	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	sheerForce=1	sec=100:self/spe/1
+move	aurorabeam	type=ice	cat=special	bp=65	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:boost/atk/-1
+move	auroraveil	type=ice	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=snatch,metronome	crit=0	ignoreImmunity=all	side=auroraveil
+move	autotomize	type=steel	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=spe:2
+move	avalanche	type=ice	cat=physical	bp=60	acc=100	pri=-4	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	axekick	type=fighting	cat=physical	bp=120	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:confusion	crash=1
+move	babydolleyes	type=fairy	cat=status	bp=0	acc=100	pri=1	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all	boosts=atk:-1
+move	baddybad	type=dark	cat=special	bp=80	acc=95	pri=0	target=normal	flags=protect,mirror	crit=0
+move	banefulbunker	type=poison	cat=status	bp=0	acc=-1	pri=4	target=self	flags=noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=banefulbunker	stalls=1
+move	barbbarrage	type=poison	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=50:psn
+move	barrage	type=normal	cat=physical	bp=15	acc=85	pri=0	target=normal	flags=protect,mirror,metronome,bullet	hits=2-5	crit=0
+move	barrier	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=def:2
+move	batonpass	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=metronome	crit=0	ignoreImmunity=all	pivot=copyvolatile
+move	beakblast	type=flying	cat=physical	bp=100	acc=100	pri=-3	target=normal	flags=protect,failmefirst,nosleeptalk,noassist,failcopycat,failinstruct,bullet	crit=0
+move	beatup	type=dark	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,allyanim,metronome	crit=0
+move	behemothbash	type=steel	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=contact,protect,mirror,failcopycat,failmimic	crit=0
+move	behemothblade	type=steel	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=contact,protect,mirror,failcopycat,failmimic,slicing	crit=0
+move	belch	type=poison	cat=special	bp=120	acc=90	pri=0	target=normal	flags=protect,failmefirst,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0
+move	bellydrum	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all
+move	bestow	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=mirror,bypasssub,allyanim,noassist,failcopycat	crit=0	ignoreImmunity=all
+move	bide	type=normal	cat=physical	bp=0	acc=-1	pri=1	target=self	flags=contact,protect,metronome,nosleeptalk,failinstruct	crit=0	ignoreImmunity=all	volatile=bide
+move	bind	type=normal	cat=physical	bp=15	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	volatile=partiallytrapped
+move	bite	type=dark	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,bite	crit=0	sheerForce=1	sec=30:flinch
+move	bitterblade	type=fire	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=contact,protect,mirror,heal,metronome,slicing	crit=0	drain=1/2
+move	bittermalice	type=ghost	cat=special	bp=75	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/atk/-1
+move	blastburn	type=fire	cat=special	bp=150	acc=90	pri=0	target=normal	flags=recharge,protect,mirror,metronome	crit=0	recharges=1
+move	blazekick	type=fire	cat=physical	bp=85	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=1	sheerForce=1	sec=10:brn
+move	blazingtorque	type=fire	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=protect,failencore,failmefirst,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	sheerForce=1	sec=30:brn
+move	bleakwindstorm	type=flying	cat=special	bp=100	acc=80	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome,wind	crit=0	sheerForce=1	sec=30:boost/spe/-1
+move	blizzard	type=ice	cat=special	bp=110	acc=70	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome,wind	crit=0	sheerForce=1	sec=10:frz
+move	block	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=reflectable,mirror,metronome	crit=0	ignoreImmunity=all
+move	bloodmoon	type=normal	cat=special	bp=140	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,cantusetwice	crit=0
+move	blueflare	type=fire	cat=special	bp=130	acc=85	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=20:brn
+move	bodypress	type=fighting	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0	atkStat=def
+move	bodyslam	type=normal	cat=physical	bp=85	acc=100	pri=0	target=normal	flags=contact,protect,mirror,nonsky,metronome	crit=0	sheerForce=1	sec=30:par
+move	boltbeak	type=electric	cat=physical	bp=85	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	boltstrike	type=electric	cat=physical	bp=130	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=20:par
+move	boneclub	type=ground	cat=physical	bp=65	acc=85	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:flinch
+move	bonemerang	type=ground	cat=physical	bp=50	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	hits=2	crit=0
+move	bonerush	type=ground	cat=physical	bp=25	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	hits=2-5	crit=0
+move	boomburst	type=normal	cat=special	bp=140	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,sound,bypasssub,metronome	crit=0
+move	bounce	type=flying	cat=physical	bp=85	acc=85	pri=0	target=any	flags=contact,charge,protect,mirror,gravity,distance,metronome,nosleeptalk,noassist,failinstruct	crit=0	sheerForce=1	sec=30:par
+move	bouncybubble	type=water	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror,heal	crit=0	drain=1/2
+move	branchpoke	type=grass	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0
+move	bravebird	type=flying	cat=physical	bp=120	acc=100	pri=0	target=any	flags=contact,protect,mirror,distance,metronome	crit=0	recoil=33/100
+move	breakingswipe	type=dragon	cat=physical	bp=60	acc=100	pri=0	target=allAdjacentFoes	flags=contact,protect,mirror	crit=0	sheerForce=1	sec=100:boost/atk/-1
+move	brickbreak	type=fighting	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	brine	type=water	cat=special	bp=65	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	brutalswing	type=dark	cat=physical	bp=60	acc=100	pri=0	target=allAdjacent	flags=contact,protect,mirror,metronome	crit=0
+move	bubble	type=water	cat=special	bp=40	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:boost/spe/-1
+move	bubblebeam	type=water	cat=special	bp=65	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:boost/spe/-1
+move	bugbite	type=bug	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	bugbuzz	type=bug	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,sound,bypasssub,metronome	crit=0	sheerForce=1	sec=10:boost/spd/-1
+move	bulkup	type=fighting	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=atk:1,def:1
+move	bulldoze	type=ground	cat=physical	bp=60	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,nonsky,metronome	crit=0	sheerForce=1	sec=100:boost/spe/-1
+move	bulletpunch	type=steel	cat=physical	bp=40	acc=100	pri=1	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0
+move	bulletseed	type=grass	cat=physical	bp=25	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,bullet	hits=2-5	crit=0
+move	burningbulwark	type=fire	cat=status	bp=0	acc=-1	pri=4	target=self	flags=metronome,noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=burningbulwark	stalls=1
+move	burningjealousy	type=fire	cat=special	bp=70	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:other
+move	burnup	type=fire	cat=special	bp=130	acc=100	pri=0	target=normal	flags=protect,mirror,defrost,metronome	crit=0
+move	buzzybuzz	type=electric	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	sheerForce=1	sec=100:par
+move	calmmind	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=spa:1,spd:1
+move	camouflage	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all
+move	captivate	type=normal	cat=status	bp=0	acc=100	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=spa:-2
+move	ceaselessedge	type=dark	cat=physical	bp=65	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=0	sheerForce=1	sec=100:other
+move	celebrate	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	charge	type=electric	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	volatile=charge	boosts=spd:1
+move	chargebeam	type=electric	cat=special	bp=50	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=70:self/spa/1
+move	charm	type=fairy	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all	boosts=atk:-2
+move	chatter	type=flying	cat=special	bp=65	acc=100	pri=0	target=any	flags=protect,mirror,sound,distance,bypasssub,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	sheerForce=1	sec=100:confusion
+move	chillingwater	type=water	cat=special	bp=50	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	sheerForce=1	sec=100:boost/atk/-1
+move	chillyreception	type=ice	cat=status	bp=0	acc=-1	pri=0	target=all	crit=0	ignoreImmunity=all	weather=snow	pivot=1
+move	chipaway	type=normal	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	ignoreDef=1
+move	chloroblast	type=grass	cat=special	bp=150	acc=95	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	halfHpCost=1
+move	circlethrow	type=fighting	cat=physical	bp=60	acc=90	pri=-6	target=normal	flags=contact,protect,mirror,metronome,noassist,failcopycat	crit=0	phaze=1
+move	clamp	type=water	cat=physical	bp=35	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	volatile=partiallytrapped
+move	clangingscales	type=dragon	cat=special	bp=110	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,sound,bypasssub,metronome	crit=0	selfBoosts=def:-1
+move	clangoroussoul	type=dragon	cat=status	bp=0	acc=100	pri=0	target=self	flags=snatch,sound,dance	crit=0	ignoreImmunity=all	boosts=atk:1,def:1,spa:1,spd:1,spe:1
+move	clearsmog	type=poison	cat=special	bp=50	acc=-1	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	closecombat	type=fighting	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	selfBoosts=def:-1,spd:-1
+move	coaching	type=fighting	cat=status	bp=0	acc=-1	pri=0	target=adjacentAlly	flags=bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all	boosts=atk:1,def:1
+move	coil	type=poison	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=atk:1,def:1,accuracy:1
+move	collisioncourse	type=fighting	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0
+move	combattorque	type=fighting	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=protect,failencore,failmefirst,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	sheerForce=1	sec=30:par
+move	cometpunch	type=normal	cat=physical	bp=18	acc=85	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	hits=2-5	crit=0
+move	comeuppance	type=dark	cat=physical	bp=0	acc=100	pri=0	target=scripted	flags=contact,protect,mirror,failmefirst	crit=0
+move	confide	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=reflectable,mirror,sound,bypasssub,metronome	crit=0	ignoreImmunity=all	boosts=spa:-1
+move	confuseray	type=ghost	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	volatile=confusion
+move	confusion	type=psychic	cat=special	bp=50	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:confusion
+move	constrict	type=normal	cat=physical	bp=10	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=10:boost/spe/-1
+move	conversion	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all
+move	conversion2	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=bypasssub,metronome	crit=0	ignoreImmunity=all
+move	copycat	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=failencore,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	coreenforcer	type=dragon	cat=special	bp=100	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0
+move	corrosivegas	type=poison	cat=status	bp=0	acc=100	pri=0	target=allAdjacent	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all
+move	cosmicpower	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=def:1,spd:1
+move	cottonguard	type=grass	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=def:3
+move	cottonspore	type=grass	cat=status	bp=0	acc=100	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,metronome,powder	crit=0	ignoreImmunity=all	boosts=spe:-2
+move	counter	type=fighting	cat=physical	bp=0	acc=100	pri=-5	target=scripted	flags=contact,protect,failmefirst,noassist,failcopycat	crit=0
+move	courtchange	type=normal	cat=status	bp=0	acc=100	pri=0	target=all	flags=mirror,metronome	crit=0	ignoreImmunity=all
+move	covet	type=normal	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,failmefirst,noassist,failcopycat	crit=0
+move	crabhammer	type=water	cat=physical	bp=100	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=1
+move	craftyshield	type=fairy	cat=status	bp=0	acc=-1	pri=3	target=allySide	crit=0	ignoreImmunity=all	side=craftyshield
+move	crosschop	type=fighting	cat=physical	bp=100	acc=80	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=1
+move	crosspoison	type=poison	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=1	sheerForce=1	sec=10:psn
+move	crunch	type=dark	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,bite	crit=0	sheerForce=1	sec=20:boost/def/-1
+move	crushclaw	type=normal	cat=physical	bp=75	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=50:boost/def/-1
+move	crushgrip	type=normal	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	curse	type=ghost	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=bypasssub,metronome	crit=0	ignoreImmunity=all	volatile=curse
+move	cut	type=normal	cat=physical	bp=50	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=0
+move	darkestlariat	type=dark	cat=physical	bp=85	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	ignoreDef=1
+move	darkpulse	type=dark	cat=special	bp=80	acc=100	pri=0	target=any	flags=protect,mirror,distance,metronome,pulse	crit=0	sheerForce=1	sec=20:flinch
+move	darkvoid	type=dark	cat=status	bp=0	acc=50	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	status=slp
+move	dazzlinggleam	type=fairy	cat=special	bp=80	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0
+move	decorate	type=fairy	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=allyanim	crit=0	ignoreImmunity=all	boosts=atk:2,spa:2
+move	defendorder	type=bug	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=def:1,spd:1
+move	defensecurl	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	volatile=defensecurl	boosts=def:1
+move	defog	type=flying	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,mirror,bypasssub,metronome	crit=0	ignoreImmunity=all
+move	destinybond	type=ghost	cat=status	bp=0	acc=-1	pri=0	target=self	flags=bypasssub,noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=destinybond
+move	detect	type=fighting	cat=status	bp=0	acc=-1	pri=4	target=self	flags=noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=protect	stalls=1
+move	diamondstorm	type=rock	cat=physical	bp=100	acc=95	pri=0	target=allAdjacentFoes	flags=protect,mirror	crit=0	sheerForce=1	sec=100:other
+move	dig	type=ground	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,charge,protect,mirror,nonsky,metronome,nosleeptalk,noassist,failinstruct	crit=0
+move	direclaw	type=poison	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=50:other
+move	disable	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,bypasssub,metronome	crit=0	ignoreImmunity=all	volatile=disable
+move	disarmingvoice	type=fairy	cat=special	bp=40	acc=-1	pri=0	target=allAdjacentFoes	flags=protect,mirror,sound,bypasssub,metronome	crit=0
+move	discharge	type=electric	cat=special	bp=80	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:par
+move	dive	type=water	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,charge,protect,mirror,nonsky,allyanim,metronome,nosleeptalk,noassist,failinstruct	crit=0
+move	dizzypunch	type=normal	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0	sheerForce=1	sec=20:confusion
+move	doodle	type=normal	cat=status	bp=0	acc=100	pri=0	target=adjacentFoe	crit=0	ignoreImmunity=all
+move	doomdesire	type=steel	cat=special	bp=140	acc=100	pri=0	target=normal	flags=metronome,futuremove	crit=0
+move	doubleedge	type=normal	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	recoil=33/100
+move	doublehit	type=normal	cat=physical	bp=35	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=2	crit=0
+move	doubleironbash	type=steel	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch	hits=2	crit=0	sheerForce=1	sec=30:flinch
+move	doublekick	type=fighting	cat=physical	bp=30	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=2	crit=0
+move	doubleshock	type=electric	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0
+move	doubleslap	type=normal	cat=physical	bp=15	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=2-5	crit=0
+move	doubleteam	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=evasion:1
+move	dracometeor	type=dragon	cat=special	bp=130	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	selfBoosts=spa:-2
+move	dragonascent	type=flying	cat=physical	bp=120	acc=100	pri=0	target=any	flags=contact,protect,mirror,distance	crit=0	selfBoosts=def:-1,spd:-1
+move	dragonbreath	type=dragon	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:par
+move	dragoncheer	type=dragon	cat=status	bp=0	acc=-1	pri=0	target=adjacentAlly	flags=bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all	volatile=dragoncheer
+move	dragonclaw	type=dragon	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	dragondance	type=dragon	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,dance,metronome	crit=0	ignoreImmunity=all	boosts=atk:1,spe:1
+move	dragondarts	type=dragon	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,noparentalbond	hits=2	crit=0
+move	dragonenergy	type=dragon	cat=special	bp=150	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror	crit=0
+move	dragonhammer	type=dragon	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	dragonpulse	type=dragon	cat=special	bp=85	acc=100	pri=0	target=any	flags=protect,mirror,distance,metronome,pulse	crit=0
+move	dragonrage	type=dragon	cat=special	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	fixed=40
+move	dragonrush	type=dragon	cat=physical	bp=100	acc=75	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=20:flinch
+move	dragontail	type=dragon	cat=physical	bp=60	acc=90	pri=-6	target=normal	flags=contact,protect,mirror,metronome,noassist,failcopycat	crit=0	phaze=1
+move	drainingkiss	type=fairy	cat=special	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror,heal,metronome	crit=0	drain=3/4
+move	drainpunch	type=fighting	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch,heal,metronome	crit=0	drain=1/2
+move	dreameater	type=psychic	cat=special	bp=100	acc=100	pri=0	target=normal	flags=protect,mirror,heal,metronome	crit=0	drain=1/2
+move	drillpeck	type=flying	cat=physical	bp=80	acc=100	pri=0	target=any	flags=contact,protect,mirror,distance,metronome	crit=0
+move	drillrun	type=ground	cat=physical	bp=80	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=1
+move	drumbeating	type=grass	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	sheerForce=1	sec=100:boost/spe/-1
+move	dualchop	type=dragon	cat=physical	bp=40	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=2	crit=0
+move	dualwingbeat	type=flying	cat=physical	bp=40	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=2	crit=0
+move	dynamaxcannon	type=dragon	cat=special	bp=100	acc=100	pri=0	target=normal	flags=protect,failencore,nosleeptalk,failcopycat,failmimic,failinstruct,noparentalbond	crit=0
+move	dynamicpunch	type=fighting	cat=physical	bp=100	acc=50	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0	sheerForce=1	sec=100:confusion
+move	earthpower	type=ground	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,nonsky,metronome	crit=0	sheerForce=1	sec=10:boost/spd/-1
+move	earthquake	type=ground	cat=physical	bp=100	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,nonsky,metronome	crit=0
+move	echoedvoice	type=normal	cat=special	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror,sound,bypasssub,metronome	crit=0
+move	eerieimpulse	type=electric	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=spa:-2
+move	eeriespell	type=psychic	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,sound,bypasssub,metronome	crit=0	sheerForce=1	sec=100:other
+move	eggbomb	type=normal	cat=physical	bp=100	acc=75	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0
+move	electricterrain	type=electric	cat=status	bp=0	acc=-1	pri=0	target=all	flags=nonsky,metronome	crit=0	ignoreImmunity=all	terrain=electricterrain
+move	electrify	type=electric	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,mirror,allyanim,metronome	crit=0	ignoreImmunity=all	volatile=electrify
+move	electroball	type=electric	cat=special	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0
+move	electrodrift	type=electric	cat=special	bp=100	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0
+move	electroshot	type=electric	cat=special	bp=130	acc=100	pri=0	target=normal	flags=charge,protect,mirror,metronome	crit=0	sheerForce=1
+move	electroweb	type=electric	cat=special	bp=55	acc=95	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/spe/-1
+move	embargo	type=dark	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	volatile=embargo
+move	ember	type=fire	cat=special	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:brn
+move	encore	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,bypasssub,metronome,failencore	crit=0	ignoreImmunity=all	volatile=encore
+move	endeavor	type=normal	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,noparentalbond	crit=0
+move	endure	type=normal	cat=status	bp=0	acc=-1	pri=4	target=self	flags=noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=endure	stalls=1
+move	energyball	type=grass	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=10:boost/spd/-1
+move	entrainment	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all
+move	eruption	type=fire	cat=special	bp=150	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0
+move	esperwing	type=psychic	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=1	sheerForce=1	sec=100:self/spe/1
+move	eternabeam	type=dragon	cat=special	bp=160	acc=90	pri=0	target=normal	flags=recharge,protect,mirror	crit=0	recharges=1
+move	expandingforce	type=psychic	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	explosion	type=normal	cat=physical	bp=250	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,metronome,noparentalbond	crit=0	selfKo=always
+move	extrasensory	type=psychic	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:flinch
+move	extremespeed	type=normal	cat=physical	bp=80	acc=100	pri=2	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	facade	type=normal	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	fairylock	type=fairy	cat=status	bp=0	acc=-1	pri=0	target=all	flags=mirror,bypasssub,metronome	crit=0	ignoreImmunity=all	pseudo=fairylock
+move	fairywind	type=fairy	cat=special	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,wind	crit=0
+move	fakeout	type=normal	cat=physical	bp=40	acc=100	pri=3	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:flinch
+move	faketears	type=dark	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all	boosts=spd:-2
+move	falsesurrender	type=dark	cat=physical	bp=80	acc=-1	pri=0	target=normal	flags=contact,protect,mirror	crit=0
+move	falseswipe	type=normal	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	featherdance	type=flying	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,dance,allyanim,metronome	crit=0	ignoreImmunity=all	boosts=atk:-2
+move	feint	type=normal	cat=physical	bp=30	acc=100	pri=2	target=normal	flags=mirror,noassist,failcopycat	crit=0
+move	feintattack	type=dark	cat=physical	bp=60	acc=-1	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	fellstinger	type=bug	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	ficklebeam	type=dragon	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	fierydance	type=fire	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,dance,metronome	crit=0	sheerForce=1	sec=50:self/spa/1
+move	fierywrath	type=dark	cat=special	bp=90	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror	crit=0	sheerForce=1	sec=20:flinch
+move	filletaway	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch	crit=0	ignoreImmunity=all	boosts=atk:2,spa:2,spe:2
+move	finalgambit	type=fighting	cat=special	bp=0	acc=100	pri=0	target=normal	flags=protect,metronome,noparentalbond	crit=0	selfKo=ifHit
+move	fireblast	type=fire	cat=special	bp=110	acc=85	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:brn
+move	firefang	type=fire	cat=physical	bp=65	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome,bite	crit=0	sheerForce=1	sec=10:brn,10:flinch
+move	firelash	type=fire	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/def/-1
+move	firepledge	type=fire	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,nonsky,metronome,pledgecombo	crit=0
+move	firepunch	type=fire	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0	sheerForce=1	sec=10:brn
+move	firespin	type=fire	cat=special	bp=35	acc=85	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	volatile=partiallytrapped
+move	firstimpression	type=bug	cat=physical	bp=90	acc=100	pri=2	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	fishiousrend	type=water	cat=physical	bp=85	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,bite	crit=0
+move	fissure	type=ground	cat=physical	bp=0	acc=30	pri=0	target=normal	flags=protect,mirror,nonsky,metronome	crit=0	ohko=any
+move	flail	type=normal	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	flameburst	type=fire	cat=special	bp=70	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	flamecharge	type=fire	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:self/spe/1
+move	flamethrower	type=fire	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:brn
+move	flamewheel	type=fire	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,defrost,metronome	crit=0	sheerForce=1	sec=10:brn
+move	flareblitz	type=fire	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,defrost,metronome	crit=0	sheerForce=1	sec=10:brn	recoil=33/100
+move	flash	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=accuracy:-1
+move	flashcannon	type=steel	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:boost/spd/-1
+move	flatter	type=dark	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all	volatile=confusion	boosts=spa:1
+move	fleurcannon	type=fairy	cat=special	bp=130	acc=90	pri=0	target=normal	flags=protect,mirror	crit=0	selfBoosts=spa:-2
+move	fling	type=dark	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,allyanim,metronome,noparentalbond	crit=0
+move	flipturn	type=water	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	pivot=1
+move	floatyfall	type=flying	cat=physical	bp=90	acc=95	pri=0	target=normal	flags=contact,protect,mirror,gravity	crit=0	sheerForce=1	sec=30:flinch
+move	floralhealing	type=fairy	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,heal,allyanim,metronome	crit=0	ignoreImmunity=all
+move	flowershield	type=fairy	cat=status	bp=0	acc=-1	pri=0	target=all	flags=distance,metronome	crit=0	ignoreImmunity=all
+move	flowertrick	type=grass	cat=physical	bp=70	acc=-1	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	alwaysCrit=1
+move	fly	type=flying	cat=physical	bp=90	acc=95	pri=0	target=any	flags=contact,charge,protect,mirror,gravity,distance,metronome,nosleeptalk,noassist,failinstruct	crit=0
+move	flyingpress	type=fighting	cat=physical	bp=100	acc=95	pri=0	target=any	flags=contact,protect,mirror,gravity,distance,nonsky,metronome	crit=0
+move	focusblast	type=fighting	cat=special	bp=120	acc=70	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=10:boost/spd/-1
+move	focusenergy	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	volatile=focusenergy
+move	focuspunch	type=fighting	cat=physical	bp=150	acc=100	pri=-3	target=normal	flags=contact,protect,punch,failmefirst,nosleeptalk,noassist,failcopycat,failinstruct	crit=0
+move	followme	type=normal	cat=status	bp=0	acc=-1	pri=2	target=self	flags=noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=followme
+move	forcepalm	type=fighting	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:par
+move	foresight	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,mirror,bypasssub,metronome	crit=0	ignoreImmunity=all	volatile=foresight
+move	forestscurse	type=grass	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all
+move	foulplay	type=dark	cat=physical	bp=95	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	atkFrom=target
+move	freezedry	type=ice	cat=special	bp=70	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:frz
+move	freezeshock	type=ice	cat=physical	bp=140	acc=90	pri=0	target=normal	flags=charge,protect,mirror,nosleeptalk,failinstruct	crit=0	sheerForce=1	sec=30:par
+move	freezingglare	type=psychic	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	sheerForce=1	sec=10:frz
+move	freezyfrost	type=ice	cat=special	bp=100	acc=90	pri=0	target=normal	flags=protect,mirror	crit=0
+move	frenzyplant	type=grass	cat=special	bp=150	acc=90	pri=0	target=normal	flags=recharge,protect,mirror,nonsky,metronome	crit=0	recharges=1
+move	frostbreath	type=ice	cat=special	bp=60	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	alwaysCrit=1
+move	frustration	type=normal	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	furyattack	type=normal	cat=physical	bp=15	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=2-5	crit=0
+move	furycutter	type=bug	cat=physical	bp=40	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=0
+move	furyswipes	type=normal	cat=physical	bp=18	acc=80	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=2-5	crit=0
+move	fusionbolt	type=electric	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	fusionflare	type=fire	cat=special	bp=100	acc=100	pri=0	target=normal	flags=protect,mirror,defrost,metronome	crit=0
+move	futuresight	type=psychic	cat=special	bp=120	acc=100	pri=0	target=normal	flags=allyanim,metronome,futuremove	crit=0	ignoreImmunity=all
+move	gastroacid	type=poison	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all	volatile=gastroacid
+move	geargrind	type=steel	cat=physical	bp=50	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=2	crit=0
+move	gearup	type=steel	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=snatch,bypasssub,metronome	crit=0	ignoreImmunity=all
+move	geomancy	type=fairy	cat=status	bp=0	acc=-1	pri=0	target=self	flags=charge,nonsky,metronome,nosleeptalk,failinstruct	crit=0	ignoreImmunity=all	boosts=spa:2,spd:2,spe:2
+move	gigadrain	type=grass	cat=special	bp=75	acc=100	pri=0	target=normal	flags=protect,mirror,heal,metronome	crit=0	drain=1/2
+move	gigaimpact	type=normal	cat=physical	bp=150	acc=90	pri=0	target=normal	flags=contact,recharge,protect,mirror,metronome	crit=0	recharges=1
+move	gigatonhammer	type=steel	cat=physical	bp=160	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,cantusetwice	crit=0
+move	glaciallance	type=ice	cat=physical	bp=120	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror	crit=0
+move	glaciate	type=ice	cat=special	bp=65	acc=95	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/spe/-1
+move	glaiverush	type=dragon	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	glare	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	status=par
+move	glitzyglow	type=psychic	cat=special	bp=80	acc=95	pri=0	target=normal	flags=protect,mirror	crit=0
+move	grassknot	type=grass	cat=special	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,nonsky,metronome	crit=0
+move	grasspledge	type=grass	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,nonsky,metronome,pledgecombo	crit=0
+move	grasswhistle	type=grass	cat=status	bp=0	acc=55	pri=0	target=normal	flags=protect,reflectable,mirror,sound,bypasssub,metronome	crit=0	ignoreImmunity=all	status=slp
+move	grassyglide	type=grass	cat=physical	bp=55	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	grassyterrain	type=grass	cat=status	bp=0	acc=-1	pri=0	target=all	flags=nonsky,metronome	crit=0	ignoreImmunity=all	terrain=grassyterrain
+move	gravapple	type=grass	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	sheerForce=1	sec=100:boost/def/-1
+move	gravity	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=all	flags=nonsky,metronome	crit=0	ignoreImmunity=all	pseudo=gravity
+move	growl	type=normal	cat=status	bp=0	acc=100	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,sound,bypasssub,metronome	crit=0	ignoreImmunity=all	boosts=atk:-1
+move	growth	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=atk:1,spa:1
+move	grudge	type=ghost	cat=status	bp=0	acc=-1	pri=0	target=self	flags=bypasssub,metronome	crit=0	ignoreImmunity=all	volatile=grudge
+move	guardsplit	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,allyanim,metronome	crit=0	ignoreImmunity=all
+move	guardswap	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,mirror,bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all
+move	guillotine	type=normal	cat=physical	bp=0	acc=30	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	ohko=any
+move	gunkshot	type=poison	cat=physical	bp=120	acc=80	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:psn
+move	gust	type=flying	cat=special	bp=40	acc=100	pri=0	target=any	flags=protect,mirror,distance,metronome,wind	crit=0
+move	gyroball	type=steel	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,bullet	crit=0
+move	hail	type=ice	cat=status	bp=0	acc=-1	pri=0	target=all	flags=metronome	crit=0	ignoreImmunity=all	weather=hail
+move	hammerarm	type=fighting	cat=physical	bp=100	acc=90	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0	selfBoosts=spe:-1
+move	happyhour	type=normal	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=metronome	crit=0	ignoreImmunity=all
+move	harden	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=def:1
+move	hardpress	type=steel	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	haze	type=ice	cat=status	bp=0	acc=-1	pri=0	target=all	flags=bypasssub,metronome	crit=0	ignoreImmunity=all
+move	headbutt	type=normal	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	headcharge	type=normal	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	recoil=1/4
+move	headlongrush	type=ground	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0	selfBoosts=def:-1,spd:-1
+move	headsmash	type=rock	cat=physical	bp=150	acc=80	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	recoil=1/2
+move	healbell	type=normal	cat=status	bp=0	acc=-1	pri=0	target=allyTeam	flags=snatch,sound,distance,bypasssub,metronome	crit=0	ignoreImmunity=all
+move	healblock	type=psychic	cat=status	bp=0	acc=100	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	volatile=healblock
+move	healingwish	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all	selfKo=ifHit
+move	healorder	type=bug	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all	heal=1/2
+move	healpulse	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=any	flags=protect,reflectable,distance,heal,allyanim,metronome,pulse	crit=0	ignoreImmunity=all
+move	heartstamp	type=psychic	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	heartswap	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,mirror,bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all
+move	heatcrash	type=fire	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,nonsky,metronome	crit=0
+move	heatwave	type=fire	cat=special	bp=95	acc=90	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome,wind	crit=0	sheerForce=1	sec=10:brn
+move	heavyslam	type=steel	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,nonsky,metronome	crit=0
+move	helpinghand	type=normal	cat=status	bp=0	acc=-1	pri=5	target=adjacentAlly	flags=bypasssub,noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=helpinghand
+move	hex	type=ghost	cat=special	bp=65	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	hiddenpower	type=normal	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	hiddenpower	type=bug	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=dark	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=dragon	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=electric	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=fighting	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=fire	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=flying	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=ghost	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=grass	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=ground	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=ice	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=poison	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=psychic	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=rock	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=steel	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	hiddenpower	type=water	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	highhorsepower	type=ground	cat=physical	bp=95	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	highjumpkick	type=fighting	cat=physical	bp=130	acc=90	pri=0	target=normal	flags=contact,protect,mirror,gravity,metronome	crit=0	crash=1
+move	holdback	type=normal	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	holdhands	type=normal	cat=status	bp=0	acc=-1	pri=0	target=adjacentAlly	flags=bypasssub,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	honeclaws	type=dark	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=atk:1,accuracy:1
+move	hornattack	type=normal	cat=physical	bp=65	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	horndrill	type=normal	cat=physical	bp=0	acc=30	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	ohko=any
+move	hornleech	type=grass	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror,heal,metronome	crit=0	drain=1/2
+move	howl	type=normal	cat=status	bp=0	acc=-1	pri=0	target=allies	flags=snatch,sound,metronome	crit=0	ignoreImmunity=all	boosts=atk:1
+move	hurricane	type=flying	cat=special	bp=110	acc=70	pri=0	target=any	flags=protect,mirror,distance,metronome,wind	crit=0	sheerForce=1	sec=30:confusion
+move	hydrocannon	type=water	cat=special	bp=150	acc=90	pri=0	target=normal	flags=recharge,protect,mirror,metronome	crit=0	recharges=1
+move	hydropump	type=water	cat=special	bp=110	acc=80	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	hydrosteam	type=water	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,defrost,metronome	crit=0
+move	hyperbeam	type=normal	cat=special	bp=150	acc=90	pri=0	target=normal	flags=recharge,protect,mirror,metronome	crit=0	recharges=1
+move	hyperdrill	type=normal	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=contact,mirror	crit=0
+move	hyperfang	type=normal	cat=physical	bp=80	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome,bite	crit=0	sheerForce=1	sec=10:flinch
+move	hyperspacefury	type=dark	cat=physical	bp=100	acc=-1	pri=0	target=normal	flags=mirror,bypasssub	crit=0	selfBoosts=def:-1
+move	hyperspacehole	type=psychic	cat=special	bp=80	acc=-1	pri=0	target=normal	flags=mirror,bypasssub	crit=0
+move	hypervoice	type=normal	cat=special	bp=90	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,sound,bypasssub,metronome	crit=0
+move	hypnosis	type=psychic	cat=status	bp=0	acc=60	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	status=slp
+move	iceball	type=ice	cat=physical	bp=30	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome,failinstruct,bullet,noparentalbond	crit=0
+move	icebeam	type=ice	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:frz
+move	iceburn	type=ice	cat=special	bp=140	acc=90	pri=0	target=normal	flags=charge,protect,mirror,nosleeptalk,failinstruct	crit=0	sheerForce=1	sec=30:brn
+move	icefang	type=ice	cat=physical	bp=65	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome,bite	crit=0	sheerForce=1	sec=10:frz,10:flinch
+move	icehammer	type=ice	cat=physical	bp=100	acc=90	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0	selfBoosts=spe:-1
+move	icepunch	type=ice	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0	sheerForce=1	sec=10:frz
+move	iceshard	type=ice	cat=physical	bp=40	acc=100	pri=1	target=normal	flags=protect,mirror,metronome	crit=0
+move	icespinner	type=ice	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	iciclecrash	type=ice	cat=physical	bp=85	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	iciclespear	type=ice	cat=physical	bp=25	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	hits=2-5	crit=0
+move	icywind	type=ice	cat=special	bp=55	acc=95	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome,wind	crit=0	sheerForce=1	sec=100:boost/spe/-1
+move	imprison	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,bypasssub,metronome,mustpressure	crit=0	ignoreImmunity=all	volatile=imprison
+move	incinerate	type=fire	cat=special	bp=60	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0
+move	infernalparade	type=ghost	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:brn
+move	inferno	type=fire	cat=special	bp=100	acc=50	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:brn
+move	infestation	type=bug	cat=special	bp=20	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	volatile=partiallytrapped
+move	ingrain	type=grass	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,nonsky,metronome	crit=0	ignoreImmunity=all	volatile=ingrain
+move	instruct	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,bypasssub,allyanim,failinstruct	crit=0	ignoreImmunity=all
+move	iondeluge	type=electric	cat=status	bp=0	acc=-1	pri=1	target=all	flags=metronome	crit=0	ignoreImmunity=all	pseudo=iondeluge
+move	irondefense	type=steel	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=def:2
+move	ironhead	type=steel	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	irontail	type=steel	cat=physical	bp=100	acc=75	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:boost/def/-1
+move	ivycudgel	type=grass	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=1
+move	jawlock	type=dark	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,bite	crit=0
+move	jetpunch	type=water	cat=physical	bp=60	acc=100	pri=1	target=normal	flags=contact,protect,mirror,punch	crit=0
+move	judgment	type=normal	cat=special	bp=100	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	jumpkick	type=fighting	cat=physical	bp=100	acc=95	pri=0	target=normal	flags=contact,protect,mirror,gravity,metronome	crit=0	crash=1
+move	junglehealing	type=grass	cat=status	bp=0	acc=-1	pri=0	target=allies	flags=heal,bypasssub,allyanim	crit=0	ignoreImmunity=all
+move	karatechop	type=fighting	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=1
+move	kinesis	type=psychic	cat=status	bp=0	acc=80	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=accuracy:-1
+move	kingsshield	type=steel	cat=status	bp=0	acc=-1	pri=4	target=self	flags=noassist,failcopycat,failinstruct	crit=0	ignoreImmunity=all	volatile=kingsshield	stalls=1
+move	knockoff	type=dark	cat=physical	bp=65	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	kowtowcleave	type=dark	cat=physical	bp=85	acc=-1	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=0
+move	landswrath	type=ground	cat=physical	bp=90	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,nonsky,metronome	crit=0
+move	laserfocus	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	volatile=laserfocus
+move	lashout	type=dark	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	lastresort	type=normal	cat=physical	bp=140	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	lastrespects	type=ghost	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	lavaplume	type=fire	cat=special	bp=80	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:brn
+move	leafage	type=grass	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	leafblade	type=grass	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=1
+move	leafstorm	type=grass	cat=special	bp=130	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	selfBoosts=spa:-2
+move	leaftornado	type=grass	cat=special	bp=65	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=50:boost/accuracy/-1
+move	leechlife	type=bug	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,heal,metronome	crit=0	drain=1/2
+move	leechseed	type=grass	cat=status	bp=0	acc=90	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	volatile=leechseed
+move	leer	type=normal	cat=status	bp=0	acc=100	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=def:-1
+move	lick	type=ghost	cat=physical	bp=30	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:par
+move	lifedew	type=water	cat=status	bp=0	acc=-1	pri=0	target=allies	flags=snatch,heal,bypasssub	crit=0	ignoreImmunity=all	heal=1/4
+move	lightofruin	type=fairy	cat=special	bp=140	acc=90	pri=0	target=normal	flags=protect,mirror	crit=0	recoil=1/2
+move	lightscreen	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=snatch,metronome	crit=0	ignoreImmunity=all	side=lightscreen
+move	liquidation	type=water	cat=physical	bp=85	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=20:boost/def/-1
+move	lockon	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	ignoreImmunity=all
+move	lovelykiss	type=normal	cat=status	bp=0	acc=75	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	status=slp
+move	lowkick	type=fighting	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	lowsweep	type=fighting	cat=physical	bp=65	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/spe/-1
+move	luckychant	type=normal	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=snatch,metronome	crit=0	ignoreImmunity=all	side=luckychant
+move	luminacrash	type=psychic	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/spd/-2
+move	lunarblessing	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=allies	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all
+move	lunardance	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,dance,heal,metronome	crit=0	ignoreImmunity=all	selfKo=ifHit
+move	lunge	type=bug	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/atk/-1
+move	lusterpurge	type=psychic	cat=special	bp=95	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=50:boost/spd/-1
+move	machpunch	type=fighting	cat=physical	bp=40	acc=100	pri=1	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0
+move	magicalleaf	type=grass	cat=special	bp=60	acc=-1	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	magicaltorque	type=fairy	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=protect,failencore,failmefirst,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	sheerForce=1	sec=30:confusion
+move	magiccoat	type=psychic	cat=status	bp=0	acc=-1	pri=4	target=self	flags=metronome	crit=0	ignoreImmunity=all	volatile=magiccoat
+move	magicpowder	type=psychic	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome,powder	crit=0	ignoreImmunity=all
+move	magicroom	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=all	flags=mirror,metronome	crit=0	ignoreImmunity=all	pseudo=magicroom
+move	magmastorm	type=fire	cat=special	bp=100	acc=75	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	volatile=partiallytrapped
+move	magnetbomb	type=steel	cat=physical	bp=60	acc=-1	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0
+move	magneticflux	type=electric	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=snatch,distance,bypasssub,metronome	crit=0	ignoreImmunity=all
+move	magnetrise	type=electric	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,gravity,metronome	crit=0	ignoreImmunity=all	volatile=magnetrise
+move	magnitude	type=ground	cat=physical	bp=0	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,nonsky,metronome	crit=0
+move	makeitrain	type=steel	cat=special	bp=120	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror	crit=0	selfBoosts=spa:-1
+move	malignantchain	type=poison	cat=special	bp=100	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=50:tox
+move	matblock	type=fighting	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=snatch,nonsky,noassist,failcopycat	crit=0	ignoreImmunity=all	side=matblock	stalls=1
+move	matchagotcha	type=grass	cat=special	bp=80	acc=90	pri=0	target=allAdjacentFoes	flags=protect,mirror,defrost,heal,metronome	crit=0	sheerForce=1	sec=20:brn	drain=1/2
+move	meanlook	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=reflectable,mirror,metronome	crit=0	ignoreImmunity=all
+move	meditate	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=atk:1
+move	mefirst	type=normal	cat=status	bp=0	acc=-1	pri=0	target=adjacentFoe	flags=protect,bypasssub,failencore,failmefirst,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	megadrain	type=grass	cat=special	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror,heal,metronome	crit=0	drain=1/2
+move	megahorn	type=bug	cat=physical	bp=120	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	megakick	type=normal	cat=physical	bp=120	acc=75	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	megapunch	type=normal	cat=physical	bp=80	acc=85	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0
+move	memento	type=dark	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	ignoreImmunity=all	boosts=atk:-2,spa:-2	selfKo=ifHit
+move	metalburst	type=steel	cat=physical	bp=0	acc=100	pri=0	target=scripted	flags=protect,mirror,metronome,failmefirst	crit=0
+move	metalclaw	type=steel	cat=physical	bp=50	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=10:self/atk/1
+move	metalsound	type=steel	cat=status	bp=0	acc=85	pri=0	target=normal	flags=protect,reflectable,mirror,sound,bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all	boosts=spd:-2
+move	meteorassault	type=fighting	cat=physical	bp=150	acc=100	pri=0	target=normal	flags=recharge,protect,mirror,failinstruct	crit=0	recharges=1
+move	meteorbeam	type=rock	cat=special	bp=120	acc=90	pri=0	target=normal	flags=charge,protect,mirror,metronome	crit=0
+move	meteormash	type=steel	cat=physical	bp=90	acc=90	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0	sheerForce=1	sec=20:self/atk/1
+move	metronome	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=failencore,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	mightycleave	type=rock	cat=physical	bp=95	acc=100	pri=0	target=normal	flags=contact,mirror,metronome,slicing	crit=0
+move	milkdrink	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all	heal=1/2
+move	mimic	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,bypasssub,allyanim,failencore,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	mindblown	type=fire	cat=special	bp=150	acc=100	pri=0	target=allAdjacent	flags=protect,mirror	crit=0	halfHpCost=1
+move	mindreader	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	ignoreImmunity=all
+move	minimize	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	volatile=minimize	boosts=evasion:2
+move	miracleeye	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,mirror,bypasssub,metronome	crit=0	ignoreImmunity=all	volatile=miracleeye
+move	mirrorcoat	type=psychic	cat=special	bp=0	acc=100	pri=-5	target=scripted	flags=protect,failmefirst,noassist	crit=0
+move	mirrormove	type=flying	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=failencore,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	mirrorshot	type=steel	cat=special	bp=65	acc=85	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:boost/accuracy/-1
+move	mist	type=ice	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=snatch,metronome	crit=0	ignoreImmunity=all	side=mist
+move	mistball	type=psychic	cat=special	bp=95	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=50:boost/spa/-1
+move	mistyexplosion	type=fairy	cat=special	bp=100	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,metronome	crit=0	selfKo=always
+move	mistyterrain	type=fairy	cat=status	bp=0	acc=-1	pri=0	target=all	flags=nonsky,metronome	crit=0	ignoreImmunity=all	terrain=mistyterrain
+move	moonblast	type=fairy	cat=special	bp=95	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:boost/spa/-1
+move	moongeistbeam	type=ghost	cat=special	bp=100	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	ignoreAbility=1
+move	moonlight	type=fairy	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all
+move	morningsun	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all
+move	mortalspin	type=poison	cat=physical	bp=30	acc=100	pri=0	target=allAdjacentFoes	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:psn
+move	mountaingale	type=ice	cat=physical	bp=100	acc=85	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	mudbomb	type=ground	cat=special	bp=65	acc=85	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=30:boost/accuracy/-1
+move	muddywater	type=water	cat=special	bp=90	acc=85	pri=0	target=allAdjacentFoes	flags=protect,mirror,nonsky,metronome	crit=0	sheerForce=1	sec=30:boost/accuracy/-1
+move	mudshot	type=ground	cat=special	bp=55	acc=95	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/spe/-1
+move	mudslap	type=ground	cat=special	bp=20	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/accuracy/-1
+move	mudsport	type=ground	cat=status	bp=0	acc=-1	pri=0	target=all	flags=nonsky,metronome	crit=0	ignoreImmunity=all	pseudo=mudsport
+move	multiattack	type=normal	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	mysticalfire	type=fire	cat=special	bp=75	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/spa/-1
+move	mysticalpower	type=psychic	cat=special	bp=70	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:self/spa/1
+move	nastyplot	type=dark	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=spa:2
+move	naturalgift	type=normal	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	naturepower	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=failencore,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	naturesmadness	type=fairy	cat=special	bp=0	acc=90	pri=0	target=normal	flags=protect,mirror	crit=0
+move	needlearm	type=grass	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	nightdaze	type=dark	cat=special	bp=85	acc=95	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=40:boost/accuracy/-1
+move	nightmare	type=ghost	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	ignoreImmunity=all	volatile=nightmare
+move	nightshade	type=ghost	cat=special	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	fixed=level
+move	nightslash	type=dark	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=1
+move	nobleroar	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,sound,bypasssub,metronome	crit=0	ignoreImmunity=all	boosts=atk:-1,spa:-1
+move	noretreat	type=fighting	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	volatile=noretreat	boosts=atk:1,def:1,spa:1,spd:1,spe:1
+move	noxioustorque	type=poison	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=protect,failencore,failmefirst,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	sheerForce=1	sec=30:psn
+move	nuzzle	type=electric	cat=physical	bp=20	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:par
+move	oblivionwing	type=flying	cat=special	bp=80	acc=100	pri=0	target=any	flags=protect,mirror,distance,heal,metronome	crit=0	drain=3/4
+move	obstruct	type=dark	cat=status	bp=0	acc=100	pri=4	target=self	flags=failinstruct	crit=0	ignoreImmunity=all	volatile=obstruct	stalls=1
+move	octazooka	type=water	cat=special	bp=65	acc=85	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=50:boost/accuracy/-1
+move	octolock	type=fighting	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	ignoreImmunity=all	volatile=octolock
+move	odorsleuth	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,mirror,bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all	volatile=foresight
+move	ominouswind	type=ghost	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:self/atk/1/def/1/spa/1/spd/1/spe/1
+move	orderup	type=dragon	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=protect	crit=0	sheerForce=1
+move	originpulse	type=water	cat=special	bp=110	acc=85	pri=0	target=allAdjacentFoes	flags=protect,mirror,pulse	crit=0
+move	outrage	type=dragon	cat=physical	bp=120	acc=100	pri=0	target=randomNormal	flags=contact,protect,mirror,metronome,failinstruct	crit=0
+move	overdrive	type=electric	cat=special	bp=80	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,sound,bypasssub	crit=0
+move	overheat	type=fire	cat=special	bp=130	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	selfBoosts=spa:-2
+move	painsplit	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,mirror,allyanim,metronome	crit=0	ignoreImmunity=all
+move	paraboliccharge	type=electric	cat=special	bp=65	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,heal,metronome	crit=0	drain=1/2
+move	partingshot	type=dark	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,sound,bypasssub,metronome	crit=0	ignoreImmunity=all	pivot=1
+move	payback	type=dark	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	payday	type=normal	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	peck	type=flying	cat=physical	bp=35	acc=100	pri=0	target=any	flags=contact,protect,mirror,distance,metronome	crit=0
+move	perishsong	type=normal	cat=status	bp=0	acc=-1	pri=0	target=all	flags=sound,distance,bypasssub,metronome	crit=0	ignoreImmunity=all
+move	petalblizzard	type=grass	cat=physical	bp=90	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,metronome,wind	crit=0
+move	petaldance	type=grass	cat=special	bp=120	acc=100	pri=0	target=randomNormal	flags=contact,protect,mirror,dance,metronome,failinstruct	crit=0
+move	phantomforce	type=ghost	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=contact,charge,mirror,metronome,nosleeptalk,noassist,failinstruct	crit=0
+move	photongeyser	type=psychic	cat=special	bp=100	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	ignoreAbility=1
+move	pikapapow	type=electric	cat=special	bp=0	acc=-1	pri=0	target=normal	flags=protect,mirror	crit=0
+move	pinmissile	type=bug	cat=physical	bp=25	acc=95	pri=0	target=normal	flags=protect,mirror,metronome	hits=2-5	crit=0
+move	plasmafists	type=electric	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch	crit=0	pseudo=iondeluge
+move	playnice	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=reflectable,mirror,bypasssub,metronome	crit=0	ignoreImmunity=all	boosts=atk:-1
+move	playrough	type=fairy	cat=physical	bp=90	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=10:boost/atk/-1
+move	pluck	type=flying	cat=physical	bp=60	acc=100	pri=0	target=any	flags=contact,protect,mirror,distance,metronome	crit=0
+move	poisonfang	type=poison	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,bite	crit=0	sheerForce=1	sec=50:tox
+move	poisongas	type=poison	cat=status	bp=0	acc=90	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	status=psn
+move	poisonjab	type=poison	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:psn
+move	poisonpowder	type=poison	cat=status	bp=0	acc=75	pri=0	target=normal	flags=protect,reflectable,mirror,metronome,powder	crit=0	ignoreImmunity=all	status=psn
+move	poisonsting	type=poison	cat=physical	bp=15	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:psn
+move	poisontail	type=poison	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=1	sheerForce=1	sec=10:psn
+move	pollenpuff	type=bug	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,allyanim,metronome,bullet	crit=0
+move	poltergeist	type=ghost	cat=physical	bp=110	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	populationbomb	type=normal	cat=physical	bp=20	acc=90	pri=0	target=normal	flags=contact,protect,mirror,slicing	hits=10	eachHitRolls=1	crit=0
+move	pounce	type=bug	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0	sheerForce=1	sec=100:boost/spe/-1
+move	pound	type=normal	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	powder	type=bug	cat=status	bp=0	acc=100	pri=1	target=normal	flags=protect,reflectable,mirror,bypasssub,metronome,powder	crit=0	ignoreImmunity=all	volatile=powder
+move	powdersnow	type=ice	cat=special	bp=40	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:frz
+move	powergem	type=rock	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	powershift	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch	crit=0	ignoreImmunity=all	volatile=powershift
+move	powersplit	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,allyanim,metronome	crit=0	ignoreImmunity=all
+move	powerswap	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,mirror,bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all
+move	powertrick	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	volatile=powertrick
+move	powertrip	type=dark	cat=physical	bp=20	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	poweruppunch	type=fighting	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0	sheerForce=1	sec=100:self/atk/1
+move	powerwhip	type=grass	cat=physical	bp=120	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	precipiceblades	type=ground	cat=physical	bp=120	acc=85	pri=0	target=allAdjacentFoes	flags=protect,mirror,nonsky	crit=0
+move	present	type=normal	cat=physical	bp=0	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	prismaticlaser	type=psychic	cat=special	bp=160	acc=100	pri=0	target=normal	flags=recharge,protect,mirror,metronome	crit=0	recharges=1
+move	protect	type=normal	cat=status	bp=0	acc=-1	pri=4	target=self	flags=noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=protect	stalls=1
+move	psybeam	type=psychic	cat=special	bp=65	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:confusion
+move	psyblade	type=psychic	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=0
+move	psychic	type=psychic	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:boost/spd/-1
+move	psychicfangs	type=psychic	cat=physical	bp=85	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,bite	crit=0
+move	psychicnoise	type=psychic	cat=special	bp=75	acc=100	pri=0	target=normal	flags=protect,mirror,sound,bypasssub,metronome	crit=0	sheerForce=1	sec=100:healblock
+move	psychicterrain	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=all	flags=nonsky,metronome	crit=0	ignoreImmunity=all	terrain=psychicterrain
+move	psychoboost	type=psychic	cat=special	bp=140	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	selfBoosts=spa:-2
+move	psychocut	type=psychic	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,slicing	crit=1
+move	psychoshift	type=psychic	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	ignoreImmunity=all
+move	psychup	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all
+move	psyshieldbash	type=psychic	cat=physical	bp=70	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:self/def/1
+move	psyshock	type=psychic	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	defStat=def
+move	psystrike	type=psychic	cat=special	bp=100	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	defStat=def
+move	psywave	type=psychic	cat=special	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	punishment	type=dark	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	purify	type=poison	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,heal,metronome	crit=0	ignoreImmunity=all
+move	pursuit	type=dark	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	pyroball	type=fire	cat=physical	bp=120	acc=90	pri=0	target=normal	flags=protect,mirror,defrost,bullet	crit=0	sheerForce=1	sec=10:brn
+move	quash	type=dark	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	ignoreImmunity=all
+move	quickattack	type=normal	cat=physical	bp=40	acc=100	pri=1	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	quickguard	type=fighting	cat=status	bp=0	acc=-1	pri=3	target=allySide	flags=snatch	crit=0	ignoreImmunity=all	side=quickguard
+move	quiverdance	type=bug	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,dance,metronome	crit=0	ignoreImmunity=all	boosts=spa:1,spd:1,spe:1
+move	rage	type=normal	cat=physical	bp=20	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	ragefist	type=ghost	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch	crit=0
+move	ragepowder	type=bug	cat=status	bp=0	acc=-1	pri=2	target=self	flags=noassist,failcopycat,powder	crit=0	ignoreImmunity=all	volatile=ragepowder
+move	ragingbull	type=normal	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0
+move	ragingfury	type=fire	cat=physical	bp=120	acc=100	pri=0	target=randomNormal	flags=protect,mirror	crit=0
+move	raindance	type=water	cat=status	bp=0	acc=-1	pri=0	target=all	flags=metronome	crit=0	ignoreImmunity=all	weather=raindance
+move	rapidspin	type=normal	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:self/spe/1
+move	razorleaf	type=grass	cat=physical	bp=55	acc=95	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome,slicing	crit=1
+move	razorshell	type=water	cat=physical	bp=75	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=0	sheerForce=1	sec=50:boost/def/-1
+move	razorwind	type=normal	cat=special	bp=80	acc=100	pri=0	target=allAdjacentFoes	flags=charge,protect,mirror,metronome,nosleeptalk,failinstruct	crit=1
+move	recover	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all	heal=1/2
+move	recycle	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all
+move	reflect	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=snatch,metronome	crit=0	ignoreImmunity=all	side=reflect
+move	reflecttype	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all
+move	refresh	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all
+move	relicsong	type=normal	cat=special	bp=75	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,sound,bypasssub	crit=0	sheerForce=1	sec=10:slp
+move	rest	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all
+move	retaliate	type=normal	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	return	type=normal	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	revelationdance	type=normal	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,dance,metronome	crit=0
+move	revenge	type=fighting	cat=physical	bp=60	acc=100	pri=-4	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	reversal	type=fighting	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	revivalblessing	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=heal	crit=0	ignoreImmunity=all	pivot=1
+move	risingvoltage	type=electric	cat=special	bp=70	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	roar	type=normal	cat=status	bp=0	acc=-1	pri=-6	target=normal	flags=reflectable,mirror,sound,bypasssub,allyanim,metronome,noassist,failcopycat	crit=0	ignoreImmunity=all	phaze=1
+move	roaroftime	type=dragon	cat=special	bp=150	acc=90	pri=0	target=normal	flags=recharge,protect,mirror,metronome	crit=0	recharges=1
+move	rockblast	type=rock	cat=physical	bp=25	acc=90	pri=0	target=normal	flags=protect,mirror,metronome,bullet	hits=2-5	crit=0
+move	rockclimb	type=normal	cat=physical	bp=90	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=20:confusion
+move	rockpolish	type=rock	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=spe:2
+move	rockslide	type=rock	cat=physical	bp=75	acc=90	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	rocksmash	type=fighting	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=50:boost/def/-1
+move	rockthrow	type=rock	cat=physical	bp=50	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	rocktomb	type=rock	cat=physical	bp=60	acc=95	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/spe/-1
+move	rockwrecker	type=rock	cat=physical	bp=150	acc=90	pri=0	target=normal	flags=recharge,protect,mirror,metronome,bullet	crit=0	recharges=1
+move	roleplay	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all
+move	rollingkick	type=fighting	cat=physical	bp=60	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	rollout	type=rock	cat=physical	bp=30	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome,failinstruct,noparentalbond	crit=0
+move	roost	type=flying	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all	heal=1/2
+move	rototiller	type=ground	cat=status	bp=0	acc=-1	pri=0	target=all	flags=distance,nonsky,metronome	crit=0	ignoreImmunity=all
+move	round	type=normal	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror,sound,bypasssub,metronome	crit=0
+move	ruination	type=dark	cat=special	bp=0	acc=90	pri=0	target=normal	flags=protect,mirror	crit=0
+move	sacredfire	type=fire	cat=physical	bp=100	acc=95	pri=0	target=normal	flags=protect,mirror,defrost,metronome	crit=0	sheerForce=1	sec=50:brn
+move	sacredsword	type=fighting	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=0	ignoreDef=1
+move	safeguard	type=normal	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=snatch,metronome	crit=0	ignoreImmunity=all	side=safeguard
+move	saltcure	type=rock	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0	sheerForce=1	sec=100:saltcure
+move	sandattack	type=ground	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=accuracy:-1
+move	sandsearstorm	type=ground	cat=special	bp=100	acc=80	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome,wind	crit=0	sheerForce=1	sec=20:brn
+move	sandstorm	type=rock	cat=status	bp=0	acc=-1	pri=0	target=all	flags=metronome,wind	crit=0	ignoreImmunity=all	weather=sandstorm
+move	sandtomb	type=ground	cat=physical	bp=35	acc=85	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	volatile=partiallytrapped
+move	sappyseed	type=grass	cat=physical	bp=100	acc=90	pri=0	target=normal	flags=protect,reflectable,mirror	crit=0
+move	scald	type=water	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,defrost,metronome	crit=0	sheerForce=1	sec=30:brn
+move	scaleshot	type=dragon	cat=physical	bp=25	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	hits=2-5	crit=0	selfBoosts=def:-1,spe:1
+move	scaryface	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all	boosts=spe:-2
+move	scorchingsands	type=ground	cat=special	bp=70	acc=100	pri=0	target=normal	flags=protect,mirror,defrost,metronome	crit=0	sheerForce=1	sec=30:brn
+move	scratch	type=normal	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	screech	type=normal	cat=status	bp=0	acc=85	pri=0	target=normal	flags=protect,reflectable,mirror,sound,bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all	boosts=def:-2
+move	searingshot	type=fire	cat=special	bp=100	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=30:brn
+move	secretpower	type=normal	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:par
+move	secretsword	type=fighting	cat=special	bp=85	acc=100	pri=0	target=normal	flags=protect,mirror,slicing	crit=0	defStat=def
+move	seedbomb	type=grass	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0
+move	seedflare	type=grass	cat=special	bp=120	acc=85	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=40:boost/spd/-2
+move	seismictoss	type=fighting	cat=physical	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,nonsky,metronome	crit=0	fixed=level
+move	selfdestruct	type=normal	cat=physical	bp=200	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,metronome,noparentalbond	crit=0	selfKo=always
+move	shadowball	type=ghost	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=20:boost/spd/-1
+move	shadowbone	type=ghost	cat=physical	bp=85	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=20:boost/def/-1
+move	shadowclaw	type=ghost	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=1
+move	shadowforce	type=ghost	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,charge,mirror,metronome,nosleeptalk,noassist,failinstruct	crit=0
+move	shadowpunch	type=ghost	cat=physical	bp=60	acc=-1	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0
+move	shadowsneak	type=ghost	cat=physical	bp=40	acc=100	pri=1	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	sharpen	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=atk:1
+move	shedtail	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	crit=0	ignoreImmunity=all	volatile=substitute	pivot=shedtail
+move	sheercold	type=ice	cat=special	bp=0	acc=30	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	ohko=ice
+move	shellsidearm	type=poison	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=20:psn
+move	shellsmash	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=def:-1,spd:-1,atk:2,spa:2,spe:2
+move	shelltrap	type=fire	cat=special	bp=150	acc=100	pri=-3	target=allAdjacentFoes	flags=protect,failmefirst,nosleeptalk,noassist,failcopycat,failinstruct	crit=0
+move	shelter	type=steel	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=def:2
+move	shiftgear	type=steel	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=spe:2,atk:1
+move	shockwave	type=electric	cat=special	bp=60	acc=-1	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	shoreup	type=ground	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all
+move	signalbeam	type=bug	cat=special	bp=75	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:confusion
+move	silktrap	type=bug	cat=status	bp=0	acc=-1	pri=4	target=self	crit=0	ignoreImmunity=all	volatile=silktrap	stalls=1
+move	silverwind	type=bug	cat=special	bp=60	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:self/atk/1/def/1/spa/1/spd/1/spe/1
+move	simplebeam	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all
+move	sing	type=normal	cat=status	bp=0	acc=55	pri=0	target=normal	flags=protect,reflectable,mirror,sound,bypasssub,metronome	crit=0	ignoreImmunity=all	status=slp
+move	sizzlyslide	type=fire	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,defrost	crit=0	sheerForce=1	sec=100:brn
+move	sketch	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=bypasssub,allyanim,failencore,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	skillswap	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,mirror,bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all
+move	skittersmack	type=bug	cat=physical	bp=70	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/spa/-1
+move	skullbash	type=normal	cat=physical	bp=130	acc=100	pri=0	target=normal	flags=contact,charge,protect,mirror,metronome,nosleeptalk,failinstruct	crit=0
+move	skyattack	type=flying	cat=physical	bp=140	acc=90	pri=0	target=any	flags=charge,protect,mirror,distance,metronome,nosleeptalk,failinstruct	crit=1	sheerForce=1	sec=30:flinch
+move	skydrop	type=flying	cat=physical	bp=60	acc=100	pri=0	target=any	flags=contact,charge,protect,mirror,gravity,distance,metronome,nosleeptalk,noassist,failinstruct	crit=0
+move	skyuppercut	type=fighting	cat=physical	bp=85	acc=90	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0
+move	slackoff	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all	heal=1/2
+move	slam	type=normal	cat=physical	bp=80	acc=75	pri=0	target=normal	flags=contact,protect,mirror,nonsky,metronome	crit=0
+move	slash	type=normal	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=1
+move	sleeppowder	type=grass	cat=status	bp=0	acc=75	pri=0	target=normal	flags=protect,reflectable,mirror,metronome,powder	crit=0	ignoreImmunity=all	status=slp
+move	sleeptalk	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=failencore,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	sludge	type=poison	cat=special	bp=65	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:psn
+move	sludgebomb	type=poison	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=30:psn
+move	sludgewave	type=poison	cat=special	bp=95	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:psn
+move	smackdown	type=rock	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=protect,mirror,nonsky,metronome	crit=0	volatile=smackdown
+move	smartstrike	type=steel	cat=physical	bp=70	acc=-1	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	smellingsalts	type=normal	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	smog	type=poison	cat=special	bp=30	acc=70	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=40:psn
+move	smokescreen	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=accuracy:-1
+move	snaptrap	type=grass	cat=physical	bp=35	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0	volatile=partiallytrapped
+move	snarl	type=dark	cat=special	bp=55	acc=95	pri=0	target=allAdjacentFoes	flags=protect,mirror,sound,bypasssub	crit=0	sheerForce=1	sec=100:boost/spa/-1
+move	snatch	type=dark	cat=status	bp=0	acc=-1	pri=4	target=self	flags=bypasssub,mustpressure,noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=snatch
+move	snipeshot	type=water	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=1
+move	snore	type=normal	cat=special	bp=50	acc=100	pri=0	target=normal	flags=protect,mirror,sound,bypasssub	crit=0	sheerForce=1	sec=30:flinch
+move	snowscape	type=ice	cat=status	bp=0	acc=-1	pri=0	target=all	crit=0	ignoreImmunity=all	weather=snow
+move	soak	type=water	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all
+move	softboiled	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all	heal=1/2
+move	solarbeam	type=grass	cat=special	bp=120	acc=100	pri=0	target=normal	flags=charge,protect,mirror,metronome,nosleeptalk,failinstruct	crit=0
+move	solarblade	type=grass	cat=physical	bp=125	acc=100	pri=0	target=normal	flags=contact,charge,protect,mirror,metronome,nosleeptalk,failinstruct,slicing	crit=0
+move	sonicboom	type=normal	cat=special	bp=0	acc=90	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	fixed=20
+move	spacialrend	type=dragon	cat=special	bp=100	acc=95	pri=0	target=normal	flags=protect,mirror,metronome	crit=1
+move	spark	type=electric	cat=physical	bp=65	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:par
+move	sparklingaria	type=water	cat=special	bp=90	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,sound,bypasssub,metronome	crit=0	sheerForce=1	sec=100:sparklingaria
+move	sparklyswirl	type=fairy	cat=special	bp=120	acc=85	pri=0	target=normal	flags=protect,mirror	crit=0
+move	spectralthief	type=ghost	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=contact,protect,mirror,bypasssub	crit=0
+move	speedswap	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,mirror,bypasssub,allyanim,metronome	crit=0	ignoreImmunity=all
+move	spicyextract	type=grass	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,mirror	crit=0	ignoreImmunity=all	boosts=atk:2,def:-2
+move	spiderweb	type=bug	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all
+move	spikecannon	type=normal	cat=physical	bp=20	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	hits=2-5	crit=0
+move	spikes	type=ground	cat=status	bp=0	acc=-1	pri=0	target=foeSide	flags=reflectable,nonsky,metronome,mustpressure	crit=0	ignoreImmunity=all	side=spikes
+move	spikyshield	type=grass	cat=status	bp=0	acc=-1	pri=4	target=self	flags=noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=spikyshield	stalls=1
+move	spinout	type=steel	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	selfBoosts=spe:-2
+move	spiritbreak	type=fairy	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0	sheerForce=1	sec=100:boost/spa/-1
+move	spiritshackle	type=ghost	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:other
+move	spite	type=ghost	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,bypasssub,metronome	crit=0	ignoreImmunity=all
+move	spitup	type=normal	cat=special	bp=0	acc=100	pri=0	target=normal	flags=protect,metronome	crit=0
+move	splash	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=gravity,metronome	crit=0	ignoreImmunity=all
+move	splishysplash	type=water	cat=special	bp=90	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror	crit=0	sheerForce=1	sec=30:par
+move	spore	type=grass	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,metronome,powder	crit=0	ignoreImmunity=all	status=slp
+move	spotlight	type=normal	cat=status	bp=0	acc=-1	pri=3	target=normal	flags=protect,reflectable,allyanim,noassist,failcopycat	crit=0	ignoreImmunity=all	volatile=spotlight
+move	springtidestorm	type=fairy	cat=special	bp=100	acc=80	pri=0	target=allAdjacentFoes	flags=protect,mirror,wind	crit=0	sheerForce=1	sec=30:boost/atk/-1
+move	stealthrock	type=rock	cat=status	bp=0	acc=-1	pri=0	target=foeSide	flags=reflectable,metronome,mustpressure	crit=0	ignoreImmunity=all	side=stealthrock
+move	steameruption	type=water	cat=special	bp=110	acc=95	pri=0	target=normal	flags=protect,mirror,defrost	crit=0	sheerForce=1	sec=30:brn
+move	steamroller	type=bug	cat=physical	bp=65	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	steelbeam	type=steel	cat=special	bp=140	acc=95	pri=0	target=normal	flags=protect,mirror	crit=0	halfHpCost=1
+move	steelroller	type=steel	cat=physical	bp=130	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	steelwing	type=steel	cat=physical	bp=70	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=10:self/def/1
+move	stickyweb	type=bug	cat=status	bp=0	acc=-1	pri=0	target=foeSide	flags=reflectable,metronome	crit=0	ignoreImmunity=all	side=stickyweb
+move	stockpile	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	volatile=stockpile
+move	stomp	type=normal	cat=physical	bp=65	acc=100	pri=0	target=normal	flags=contact,protect,mirror,nonsky,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	stompingtantrum	type=ground	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	stoneaxe	type=rock	cat=physical	bp=65	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=0	sheerForce=1	sec=100:other
+move	stoneedge	type=rock	cat=physical	bp=100	acc=80	pri=0	target=normal	flags=protect,mirror,metronome	crit=1
+move	storedpower	type=psychic	cat=special	bp=20	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	stormthrow	type=fighting	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	alwaysCrit=1
+move	strangesteam	type=fairy	cat=special	bp=90	acc=95	pri=0	target=normal	flags=protect,mirror	crit=0	sheerForce=1	sec=20:confusion
+move	strength	type=normal	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	strengthsap	type=grass	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,heal,metronome	crit=0	ignoreImmunity=all
+move	stringshot	type=bug	cat=status	bp=0	acc=95	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=spe:-2
+move	struggle	type=normal	cat=physical	bp=50	acc=-1	pri=0	target=randomNormal	flags=contact,protect,failencore,failmefirst,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	struggle=1
+move	strugglebug	type=bug	cat=special	bp=50	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/spa/-1
+move	stuffcheeks	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all
+move	stunspore	type=grass	cat=status	bp=0	acc=75	pri=0	target=normal	flags=protect,reflectable,mirror,metronome,powder	crit=0	ignoreImmunity=all	status=par
+move	submission	type=fighting	cat=physical	bp=80	acc=80	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	recoil=1/4
+move	substitute	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,nonsky,metronome	crit=0	ignoreImmunity=all	volatile=substitute
+move	suckerpunch	type=dark	cat=physical	bp=70	acc=100	pri=1	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	sunnyday	type=fire	cat=status	bp=0	acc=-1	pri=0	target=all	flags=metronome	crit=0	ignoreImmunity=all	weather=sunnyday
+move	sunsteelstrike	type=steel	cat=physical	bp=100	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0	ignoreAbility=1
+move	supercellslam	type=electric	cat=physical	bp=100	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	crash=1
+move	superfang	type=normal	cat=physical	bp=0	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	superpower	type=fighting	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	selfBoosts=atk:-1,def:-1
+move	supersonic	type=normal	cat=status	bp=0	acc=55	pri=0	target=normal	flags=protect,reflectable,mirror,sound,bypasssub,metronome	crit=0	ignoreImmunity=all	volatile=confusion
+move	surf	type=water	cat=special	bp=90	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,nonsky,metronome	crit=0
+move	surgingstrikes	type=water	cat=physical	bp=25	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch	hits=3	crit=0	alwaysCrit=1
+move	swagger	type=normal	cat=status	bp=0	acc=85	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all	volatile=confusion	boosts=atk:2
+move	swallow	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all
+move	sweetkiss	type=fairy	cat=status	bp=0	acc=75	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	volatile=confusion
+move	sweetscent	type=normal	cat=status	bp=0	acc=100	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=evasion:-2
+move	swift	type=normal	cat=special	bp=60	acc=-1	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0
+move	switcheroo	type=dark	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,allyanim,noassist,failcopycat	crit=0	ignoreImmunity=all
+move	swordsdance	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,dance,metronome	crit=0	ignoreImmunity=all	boosts=atk:2
+move	synchronoise	type=psychic	cat=special	bp=120	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,metronome	crit=0
+move	synthesis	type=grass	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all
+move	syrupbomb	type=grass	cat=special	bp=60	acc=85	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=100:syrupbomb
+move	tachyoncutter	type=steel	cat=special	bp=50	acc=-1	pri=0	target=normal	flags=protect,mirror,metronome,slicing	hits=2	crit=0
+move	tackle	type=normal	cat=physical	bp=40	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	tailglow	type=bug	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=spa:3
+move	tailslap	type=normal	cat=physical	bp=25	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=2-5	crit=0
+move	tailwhip	type=normal	cat=status	bp=0	acc=100	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=def:-1
+move	tailwind	type=flying	cat=status	bp=0	acc=-1	pri=0	target=allySide	flags=snatch,metronome,wind	crit=0	ignoreImmunity=all	side=tailwind
+move	takedown	type=normal	cat=physical	bp=90	acc=85	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	recoil=1/4
+move	takeheart	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all
+move	tarshot	type=rock	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	volatile=tarshot	boosts=spe:-1
+move	taunt	type=dark	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,bypasssub,metronome	crit=0	ignoreImmunity=all	volatile=taunt
+move	tearfullook	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=reflectable,mirror,metronome	crit=0	ignoreImmunity=all	boosts=atk:-1,spa:-1
+move	teatime	type=normal	cat=status	bp=0	acc=-1	pri=0	target=all	flags=bypasssub,metronome	crit=0	ignoreImmunity=all
+move	technoblast	type=normal	cat=special	bp=120	acc=100	pri=0	target=normal	flags=protect,mirror	crit=0
+move	teeterdance	type=normal	cat=status	bp=0	acc=100	pri=0	target=allAdjacent	flags=protect,mirror,dance,metronome	crit=0	ignoreImmunity=all	volatile=confusion
+move	telekinesis	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,mirror,gravity,allyanim,metronome	crit=0	ignoreImmunity=all	volatile=telekinesis
+move	teleport	type=psychic	cat=status	bp=0	acc=-1	pri=-6	target=self	flags=metronome	crit=0	ignoreImmunity=all	pivot=1
+move	temperflare	type=fire	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	terablast	type=normal	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,mustpressure	crit=0
+move	terastarstorm	type=normal	cat=special	bp=120	acc=100	pri=0	target=normal	flags=protect,mirror,noassist,failcopycat,failmimic	crit=0
+move	terrainpulse	type=normal	cat=special	bp=50	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,pulse	crit=0
+move	thief	type=dark	cat=physical	bp=60	acc=100	pri=0	target=normal	flags=contact,protect,mirror,failmefirst,noassist,failcopycat	crit=0
+move	thousandarrows	type=ground	cat=physical	bp=90	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,nonsky	crit=0	ignoreImmunity=ground	volatile=smackdown
+move	thousandwaves	type=ground	cat=physical	bp=90	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,nonsky	crit=0
+move	thrash	type=normal	cat=physical	bp=120	acc=100	pri=0	target=randomNormal	flags=contact,protect,mirror,metronome,failinstruct	crit=0
+move	throatchop	type=dark	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:other
+move	thunder	type=electric	cat=special	bp=110	acc=70	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=30:par
+move	thunderbolt	type=electric	cat=special	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:par
+move	thundercage	type=electric	cat=special	bp=80	acc=90	pri=0	target=normal	flags=protect,mirror	crit=0	volatile=partiallytrapped
+move	thunderclap	type=electric	cat=special	bp=70	acc=100	pri=1	target=normal	flags=protect,mirror,metronome	crit=0
+move	thunderfang	type=electric	cat=physical	bp=65	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome,bite	crit=0	sheerForce=1	sec=10:par,10:flinch
+move	thunderouskick	type=fighting	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0	sheerForce=1	sec=100:boost/def/-1
+move	thunderpunch	type=electric	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch,metronome	crit=0	sheerForce=1	sec=10:par
+move	thundershock	type=electric	cat=special	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=10:par
+move	thunderwave	type=electric	cat=status	bp=0	acc=90	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	status=par
+move	tickle	type=normal	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all	boosts=atk:-1,def:-1
+move	tidyup	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	crit=0	ignoreImmunity=all
+move	topsyturvy	type=dark	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all
+move	torchsong	type=fire	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,sound,bypasssub,metronome	crit=0	sheerForce=1	sec=100:self/spa/1
+move	torment	type=dark	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,bypasssub,metronome	crit=0	ignoreImmunity=all	volatile=torment
+move	toxic	type=poison	cat=status	bp=0	acc=90	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	status=tox
+move	toxicspikes	type=poison	cat=status	bp=0	acc=-1	pri=0	target=foeSide	flags=reflectable,nonsky,metronome,mustpressure	crit=0	ignoreImmunity=all	side=toxicspikes
+move	toxicthread	type=poison	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	status=psn	boosts=spe:-1
+move	trailblaze	type=grass	cat=physical	bp=50	acc=100	pri=0	target=normal	flags=contact,protect,mirror	crit=0	sheerForce=1	sec=100:self/spe/1
+move	transform	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=allyanim,failencore,noassist,failcopycat,failmimic,failinstruct	crit=0	ignoreImmunity=all
+move	triattack	type=normal	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	sheerForce=1	sec=20:other
+move	trick	type=psychic	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,mirror,allyanim,noassist,failcopycat	crit=0	ignoreImmunity=all
+move	trickortreat	type=ghost	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all
+move	trickroom	type=psychic	cat=status	bp=0	acc=-1	pri=-7	target=all	flags=mirror,metronome	crit=0	ignoreImmunity=all	pseudo=trickroom
+move	triplearrows	type=fighting	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=1	sheerForce=1	sec=50:boost/def/-1,30:flinch
+move	tripleaxel	type=ice	cat=physical	bp=20	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=3	eachHitRolls=1	crit=0
+move	tripledive	type=water	cat=physical	bp=30	acc=95	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=3	crit=0
+move	triplekick	type=fighting	cat=physical	bp=10	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	hits=3	eachHitRolls=1	crit=0
+move	tropkick	type=grass	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:boost/atk/-1
+move	trumpcard	type=normal	cat=special	bp=0	acc=-1	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	twinbeam	type=psychic	cat=special	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror	hits=2	crit=0
+move	twineedle	type=bug	cat=physical	bp=25	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	hits=2	crit=0	sheerForce=1	sec=20:psn
+move	twister	type=dragon	cat=special	bp=40	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome,wind	crit=0	sheerForce=1	sec=20:flinch
+move	upperhand	type=fighting	cat=physical	bp=65	acc=100	pri=3	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=100:flinch
+move	uproar	type=normal	cat=special	bp=90	acc=100	pri=0	target=randomNormal	flags=protect,mirror,sound,bypasssub,metronome,nosleeptalk,failinstruct	crit=0
+move	uturn	type=bug	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	pivot=1
+move	vacuumwave	type=fighting	cat=special	bp=40	acc=100	pri=1	target=normal	flags=protect,mirror,metronome	crit=0
+move	vcreate	type=fire	cat=physical	bp=180	acc=95	pri=0	target=normal	flags=contact,protect,mirror	crit=0	selfBoosts=spe:-1,def:-1,spd:-1
+move	veeveevolley	type=normal	cat=physical	bp=0	acc=-1	pri=0	target=normal	flags=contact,protect,mirror	crit=0
+move	venomdrench	type=poison	cat=status	bp=0	acc=100	pri=0	target=allAdjacentFoes	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all
+move	venoshock	type=poison	cat=special	bp=65	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	victorydance	type=fighting	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,dance,metronome	crit=0	ignoreImmunity=all	boosts=atk:1,def:1,spe:1
+move	vinewhip	type=grass	cat=physical	bp=45	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	visegrip	type=normal	cat=physical	bp=55	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	vitalthrow	type=fighting	cat=physical	bp=70	acc=-1	pri=-1	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	voltswitch	type=electric	cat=special	bp=70	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	pivot=1
+move	volttackle	type=electric	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=10:par	recoil=33/100
+move	wakeupslap	type=fighting	cat=physical	bp=70	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	waterfall	type=water	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=20:flinch
+move	watergun	type=water	cat=special	bp=40	acc=100	pri=0	target=normal	flags=protect,mirror,metronome	crit=0
+move	waterpledge	type=water	cat=special	bp=80	acc=100	pri=0	target=normal	flags=protect,mirror,nonsky,metronome,pledgecombo	crit=0
+move	waterpulse	type=water	cat=special	bp=60	acc=100	pri=0	target=any	flags=protect,mirror,distance,metronome,pulse	crit=0	sheerForce=1	sec=20:confusion
+move	watershuriken	type=water	cat=special	bp=15	acc=100	pri=1	target=normal	flags=protect,mirror,metronome	hits=2-5	crit=0
+move	watersport	type=water	cat=status	bp=0	acc=-1	pri=0	target=all	flags=nonsky,metronome	crit=0	ignoreImmunity=all	pseudo=watersport
+move	waterspout	type=water	cat=special	bp=150	acc=100	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome	crit=0
+move	wavecrash	type=water	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	recoil=33/100
+move	weatherball	type=normal	cat=special	bp=50	acc=100	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0
+move	whirlpool	type=water	cat=special	bp=35	acc=85	pri=0	target=normal	flags=protect,mirror,metronome	crit=0	volatile=partiallytrapped
+move	whirlwind	type=normal	cat=status	bp=0	acc=-1	pri=-6	target=normal	flags=reflectable,mirror,bypasssub,allyanim,metronome,noassist,failcopycat,wind	crit=0	ignoreImmunity=all	phaze=1
+move	wickedblow	type=dark	cat=physical	bp=75	acc=100	pri=0	target=normal	flags=contact,protect,mirror,punch	crit=0	alwaysCrit=1
+move	wickedtorque	type=dark	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=protect,failencore,failmefirst,nosleeptalk,noassist,failcopycat,failmimic,failinstruct	crit=0	sheerForce=1	sec=10:slp
+move	wideguard	type=rock	cat=status	bp=0	acc=-1	pri=3	target=allySide	flags=snatch	crit=0	ignoreImmunity=all	side=wideguard
+move	wildboltstorm	type=electric	cat=special	bp=100	acc=80	pri=0	target=allAdjacentFoes	flags=protect,mirror,metronome,wind	crit=0	sheerForce=1	sec=20:par
+move	wildcharge	type=electric	cat=physical	bp=90	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	recoil=1/4
+move	willowisp	type=fire	cat=status	bp=0	acc=85	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	status=brn
+move	wingattack	type=flying	cat=physical	bp=60	acc=100	pri=0	target=any	flags=contact,protect,mirror,distance,metronome	crit=0
+move	wish	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,heal,metronome	crit=0	ignoreImmunity=all
+move	withdraw	type=water	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=def:1
+move	wonderroom	type=psychic	cat=status	bp=0	acc=-1	pri=0	target=all	flags=mirror,metronome	crit=0	ignoreImmunity=all	pseudo=wonderroom
+move	woodhammer	type=grass	cat=physical	bp=120	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	recoil=33/100
+move	workup	type=normal	cat=status	bp=0	acc=-1	pri=0	target=self	flags=snatch,metronome	crit=0	ignoreImmunity=all	boosts=atk:1,spa:1
+move	worryseed	type=grass	cat=status	bp=0	acc=100	pri=0	target=normal	flags=protect,reflectable,mirror,allyanim,metronome	crit=0	ignoreImmunity=all
+move	wrap	type=normal	cat=physical	bp=15	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	volatile=partiallytrapped
+move	wringout	type=normal	cat=special	bp=0	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0
+move	xscissor	type=bug	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome,slicing	crit=0
+move	yawn	type=normal	cat=status	bp=0	acc=-1	pri=0	target=normal	flags=protect,reflectable,mirror,metronome	crit=0	ignoreImmunity=all	volatile=yawn
+move	zapcannon	type=electric	cat=special	bp=120	acc=50	pri=0	target=normal	flags=protect,mirror,metronome,bullet	crit=0	sheerForce=1	sec=100:par
+move	zenheadbutt	type=psychic	cat=physical	bp=80	acc=90	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=20:flinch
+move	zingzap	type=electric	cat=physical	bp=80	acc=100	pri=0	target=normal	flags=contact,protect,mirror,metronome	crit=0	sheerForce=1	sec=30:flinch
+move	zippyzap	type=electric	cat=physical	bp=80	acc=100	pri=2	target=normal	flags=contact,protect,mirror	crit=0	sheerForce=1	sec=100:self/evasion/1
+ability	adaptability
+ability	aerilate
+ability	aftermath
+ability	airlock
+ability	analytic
+ability	angerpoint
+ability	angershell
+ability	anticipation
+ability	arenatrap
+ability	armortail	breakable=1
+ability	aromaveil	breakable=1
+ability	asoneglastrier	permanent=1
+ability	asonespectrier	permanent=1
+ability	aurabreak	breakable=1
+ability	baddreams
+ability	ballfetch
+ability	battery
+ability	battlearmor	breakable=1
+ability	battlebond	permanent=1
+ability	beadsofruin
+ability	beastboost
+ability	berserk
+ability	bigpecks	breakable=1
+ability	blaze
+ability	bulletproof	breakable=1
+ability	cheekpouch
+ability	chillingneigh
+ability	chlorophyll
+ability	clearbody	breakable=1
+ability	cloudnine
+ability	colorchange
+ability	comatose	permanent=1
+ability	commander
+ability	competitive
+ability	compoundeyes
+ability	contrary	breakable=1
+ability	corrosion
+ability	costar
+ability	cottondown
+ability	cudchew
+ability	curiousmedicine
+ability	cursedbody
+ability	cutecharm
+ability	damp	breakable=1
+ability	dancer
+ability	darkaura
+ability	dauntlessshield
+ability	dazzling	breakable=1
+ability	defeatist
+ability	defiant
+ability	deltastream
+ability	desolateland
+ability	disguise	breakable=1	permanent=1
+ability	download
+ability	dragonsmaw
+ability	drizzle
+ability	drought
+ability	dryskin	breakable=1
+ability	earlybird
+ability	eartheater	breakable=1
+ability	effectspore
+ability	electricsurge
+ability	electromorphosis
+ability	embodyaspectcornerstone
+ability	embodyaspecthearthflame
+ability	embodyaspectteal
+ability	embodyaspectwellspring
+ability	emergencyexit
+ability	fairyaura
+ability	filter	breakable=1
+ability	flamebody
+ability	flareboost
+ability	flashfire	breakable=1
+ability	flowergift	breakable=1
+ability	flowerveil	breakable=1
+ability	fluffy	breakable=1
+ability	forecast
+ability	forewarn
+ability	friendguard	breakable=1
+ability	frisk
+ability	fullmetalbody
+ability	furcoat	breakable=1
+ability	galewings
+ability	galvanize
+ability	gluttony
+ability	goodasgold	breakable=1
+ability	gooey
+ability	gorillatactics
+ability	grasspelt	breakable=1
+ability	grassysurge
+ability	grimneigh
+ability	guarddog	breakable=1
+ability	gulpmissile	permanent=1
+ability	guts
+ability	hadronengine
+ability	harvest
+ability	healer
+ability	heatproof	breakable=1
+ability	heavymetal	breakable=1
+ability	honeygather
+ability	hospitality
+ability	hugepower
+ability	hungerswitch
+ability	hustle
+ability	hydration
+ability	hypercutter	breakable=1
+ability	icebody
+ability	iceface	breakable=1	permanent=1
+ability	icescales	breakable=1
+ability	illuminate	breakable=1
+ability	illusion
+ability	immunity	breakable=1
+ability	imposter
+ability	infiltrator
+ability	innardsout
+ability	innerfocus	breakable=1
+ability	insomnia	breakable=1
+ability	intimidate
+ability	intrepidsword
+ability	ironbarbs
+ability	ironfist
+ability	justified
+ability	keeneye	breakable=1
+ability	klutz
+ability	leafguard	breakable=1
+ability	levitate	breakable=1
+ability	libero
+ability	lightmetal	breakable=1
+ability	lightningrod	breakable=1
+ability	limber	breakable=1
+ability	lingeringaroma
+ability	liquidooze
+ability	liquidvoice
+ability	longreach
+ability	magicbounce	breakable=1
+ability	magicguard
+ability	magician
+ability	magmaarmor	breakable=1
+ability	magnetpull
+ability	marvelscale	breakable=1
+ability	megalauncher
+ability	merciless
+ability	mimicry
+ability	mindseye	breakable=1
+ability	minus
+ability	mirrorarmor	breakable=1
+ability	mistysurge
+ability	moldbreaker
+ability	moody
+ability	motordrive	breakable=1
+ability	moxie
+ability	multiscale	breakable=1
+ability	multitype	permanent=1
+ability	mummy
+ability	myceliummight
+ability	naturalcure
+ability	neuroforce
+ability	neutralizinggas
+ability	noability
+ability	noguard
+ability	normalize
+ability	oblivious	breakable=1
+ability	opportunist
+ability	orichalcumpulse
+ability	overcoat	breakable=1
+ability	overgrow
+ability	owntempo	breakable=1
+ability	parentalbond
+ability	pastelveil	breakable=1
+ability	perishbody
+ability	pickpocket
+ability	pickup
+ability	pixilate
+ability	plus
+ability	poisonheal
+ability	poisonpoint
+ability	poisonpuppeteer
+ability	poisontouch
+ability	powerconstruct	permanent=1
+ability	powerofalchemy
+ability	powerspot
+ability	prankster
+ability	pressure
+ability	primordialsea
+ability	prismarmor
+ability	propellertail
+ability	protean
+ability	protosynthesis
+ability	psychicsurge
+ability	punkrock	breakable=1
+ability	purepower
+ability	purifyingsalt	breakable=1
+ability	quarkdrive
+ability	queenlymajesty	breakable=1
+ability	quickdraw
+ability	quickfeet
+ability	raindish
+ability	rattled
+ability	receiver
+ability	reckless
+ability	refrigerate
+ability	regenerator
+ability	ripen
+ability	rivalry
+ability	rkssystem	permanent=1
+ability	rockhead
+ability	rockypayload
+ability	roughskin
+ability	runaway
+ability	sandforce
+ability	sandrush
+ability	sandspit
+ability	sandstream
+ability	sandveil	breakable=1
+ability	sapsipper	breakable=1
+ability	schooling	permanent=1
+ability	scrappy
+ability	screencleaner
+ability	seedsower
+ability	serenegrace
+ability	shadowshield
+ability	shadowtag
+ability	sharpness
+ability	shedskin
+ability	sheerforce
+ability	shellarmor	breakable=1
+ability	shielddust	breakable=1
+ability	shieldsdown	permanent=1
+ability	simple	breakable=1
+ability	skilllink
+ability	slowstart
+ability	slushrush
+ability	sniper
+ability	snowcloak	breakable=1
+ability	snowwarning
+ability	solarpower
+ability	solidrock	breakable=1
+ability	soulheart
+ability	soundproof	breakable=1
+ability	speedboost
+ability	stakeout
+ability	stall
+ability	stalwart
+ability	stamina
+ability	stancechange	permanent=1
+ability	static
+ability	steadfast
+ability	steamengine
+ability	steelworker
+ability	steelyspirit
+ability	stench
+ability	stickyhold	breakable=1
+ability	stormdrain	breakable=1
+ability	strongjaw
+ability	sturdy	breakable=1
+ability	suctioncups	breakable=1
+ability	superluck
+ability	supersweetsyrup
+ability	supremeoverlord
+ability	surgesurfer
+ability	swarm
+ability	sweetveil	breakable=1
+ability	swiftswim
+ability	swordofruin
+ability	symbiosis
+ability	synchronize
+ability	tabletsofruin
+ability	tangledfeet	breakable=1
+ability	tanglinghair
+ability	technician
+ability	telepathy	breakable=1
+ability	teraformzero
+ability	terashell	breakable=1
+ability	terashift	permanent=1
+ability	teravolt
+ability	thermalexchange	breakable=1
+ability	thickfat	breakable=1
+ability	tintedlens
+ability	torrent
+ability	toughclaws
+ability	toxicboost
+ability	toxicchain
+ability	toxicdebris
+ability	trace
+ability	transistor
+ability	triage
+ability	truant
+ability	turboblaze
+ability	unaware	breakable=1
+ability	unburden
+ability	unnerve
+ability	unseenfist
+ability	vesselofruin
+ability	victorystar
+ability	vitalspirit	breakable=1
+ability	voltabsorb	breakable=1
+ability	wanderingspirit
+ability	waterabsorb	breakable=1
+ability	waterbubble	breakable=1
+ability	watercompaction
+ability	waterveil	breakable=1
+ability	weakarmor
+ability	wellbakedbody	breakable=1
+ability	whitesmoke	breakable=1
+ability	wimpout
+ability	windpower
+ability	windrider	breakable=1
+ability	wonderguard	breakable=1
+ability	wonderskin	breakable=1
+ability	zenmode	permanent=1
+ability	zerotohero	permanent=1
+item	abilityshield	fling=30	ignoresKlutz=1
+item	abomasite	fling=80	fixedFor=abomasnow
+item	absolite	fling=80	fixedFor=absol
+item	absorbbulb	fling=30
+item	adamantcrystal	fixedFor=dialgaorigin
+item	adamantorb	fling=60	fixedFor=dialga
+item	adrenalineorb	fling=30
+item	aerodactylite	fling=80	fixedFor=aerodactyl
+item	aggronite	fling=80	fixedFor=aggron
+item	aguavberry	fling=10	gift=dragon:80	berry=1
+item	airballoon	fling=10
+item	alakazite	fling=80	fixedFor=alakazam
+item	aloraichiumz	fixed=1	fixedFor=raichualola
+item	altarianite	fling=80	fixedFor=altaria
+item	ampharosite	fling=80	fixedFor=ampharos
+item	apicotberry	fling=10	gift=ground:100	berry=1
+item	armorfossil	fling=100
+item	aspearberry	fling=10	gift=ice:80	berry=1
+item	assaultvest	fling=80
+item	audinite	fling=80	fixedFor=audino
+item	auspiciousarmor	fling=30
+item	babiriberry	weakens=steel	fling=10	gift=steel:80	berry=1
+item	banettite	fling=80	fixedFor=banette
+item	beastball
+item	beedrillite	fling=80	fixedFor=beedrill
+item	belueberry	fling=10	gift=electric:100	berry=1
+item	berry	fling=10	gift=poison:80	berry=1
+item	berryjuice	fling=30
+item	berrysweet	fling=10
+item	berserkgene
+item	bignugget	fling=130
+item	bigroot	fling=10
+item	bindingband	fling=30
+item	bitterberry	fling=10	gift=ground:80	berry=1
+item	blackbelt	boosts=fighting	fling=30
+item	blackglasses	boosts=dark	fling=30
+item	blacksludge	fling=30
+item	blastoisinite	fling=80	fixedFor=blastoise
+item	blazikenite	fling=80	fixedFor=blaziken
+item	blueorb	fixedFor=kyogre
+item	blukberry	fling=10	gift=fire:90	berry=1
+item	blunderpolicy	fling=80
+item	boosterenergy	fling=30
+item	bottlecap	fling=30
+item	brightpowder	fling=10
+item	buggem	gem=bug
+item	buginiumz	plate=bug	fixed=1
+item	bugmemory	memory=bug	fling=50	fixedFor=silvallybug
+item	burndrive	drive=fire	fling=70	fixedFor=genesectburn
+item	burntberry	fling=10	gift=ice:80	berry=1
+item	cameruptite	fling=80	fixedFor=camerupt
+item	cellbattery	fling=30
+item	charcoal	boosts=fire	fling=30
+item	charizarditex	fling=80	fixedFor=charizard
+item	charizarditey	fling=80	fixedFor=charizard
+item	chartiberry	weakens=rock	fling=10	gift=rock:80	berry=1
+item	cheriberry	fling=10	gift=fire:80	berry=1
+item	cherishball
+item	chestoberry	fling=10	gift=water:80	berry=1
+item	chilanberry	weakens=normal	fling=10	gift=normal:80	berry=1
+item	chilldrive	drive=ice	fling=70	fixedFor=genesectchill
+item	chippedpot	fling=80
+item	choiceband	fling=10
+item	choicescarf	fling=10
+item	choicespecs	fling=10
+item	chopleberry	weakens=fighting	fling=10	gift=fighting:80	berry=1
+item	clawfossil	fling=100
+item	clearamulet	fling=30
+item	cloversweet	fling=10
+item	cobaberry	weakens=flying	fling=10	gift=flying:80	berry=1
+item	colburberry	weakens=dark	fling=10	gift=dark:80	berry=1
+item	cornerstonemask	fling=60	fixedFor=ogerponcornerstone
+item	cornnberry	fling=10	gift=bug:90	berry=1
+item	coverfossil	fling=100
+item	covertcloak	fling=30
+item	crackedpot	fling=80
+item	custapberry	fling=10	gift=ghost:100	berry=1
+item	damprock	fling=60
+item	darkgem	gem=dark
+item	darkiniumz	plate=dark	fixed=1
+item	darkmemory	memory=dark	fling=50	fixedFor=silvallydark
+item	dawnstone	fling=80
+item	decidiumz	fixed=1	fixedFor=decidueye
+item	deepseascale	fling=30	fixedFor=clamperl
+item	deepseatooth	fling=90	fixedFor=clamperl
+item	destinyknot	fling=10
+item	diancite	fling=80	fixedFor=diancie
+item	diveball
+item	domefossil	fling=100
+item	dousedrive	drive=water	fling=70	fixedFor=genesectdouse
+item	dracoplate	boosts=dragon	plate=dragon	fling=90
+item	dragonfang	boosts=dragon	fling=70
+item	dragongem	gem=dragon
+item	dragoniumz	plate=dragon	fixed=1
+item	dragonmemory	memory=dragon	fling=50	fixedFor=silvallydragon
+item	dragonscale	fling=30
+item	dreadplate	boosts=dark	plate=dark	fling=90
+item	dreamball
+item	dubiousdisc	fling=50
+item	durinberry	fling=10	gift=water:100	berry=1
+item	duskball
+item	duskstone	fling=80
+item	earthplate	boosts=ground	plate=ground	fling=90
+item	eeviumz	fixed=1	fixedFor=eevee
+item	ejectbutton	fling=30
+item	ejectpack	fling=50
+item	electirizer	fling=80
+item	electricgem	gem=electric
+item	electricmemory	memory=electric	fling=50	fixedFor=silvallyelectric
+item	electricseed	fling=10
+item	electriumz	plate=electric	fixed=1
+item	enigmaberry	fling=10	gift=bug:100	berry=1
+item	eviolite	fling=40
+item	expertbelt	fling=10
+item	fairiumz	plate=fairy	fixed=1
+item	fairyfeather	boosts=fairy	fling=10
+item	fairygem	gem=fairy
+item	fairymemory	memory=fairy	fling=50	fixedFor=silvallyfairy
+item	fastball
+item	fightinggem	gem=fighting
+item	fightingmemory	memory=fighting	fling=50	fixedFor=silvallyfighting
+item	fightiniumz	plate=fighting	fixed=1
+item	figyberry	fling=10	gift=bug:80	berry=1
+item	firegem	gem=fire
+item	firememory	memory=fire	fling=50	fixedFor=silvallyfire
+item	firestone	fling=30
+item	firiumz	plate=fire	fixed=1
+item	fistplate	boosts=fighting	plate=fighting	fling=90
+item	flameorb	fling=30
+item	flameplate	boosts=fire	plate=fire	fling=90
+item	floatstone	fling=30
+item	flowersweet	fling=0
+item	flyinggem	gem=flying
+item	flyingmemory	memory=flying	fling=50	fixedFor=silvallyflying
+item	flyiniumz	plate=flying	fixed=1
+item	focusband	fling=10
+item	focussash	fling=10
+item	fossilizedbird	fling=100
+item	fossilizeddino	fling=100
+item	fossilizeddrake	fling=100
+item	fossilizedfish	fling=100
+item	friendball
+item	fullincense	fling=10
+item	galaricacuff	fling=30
+item	galaricawreath	fling=30
+item	galladite	fling=80	fixedFor=gallade
+item	ganlonberry	fling=10	gift=ice:100	berry=1
+item	garchompite	fling=80	fixedFor=garchomp
+item	gardevoirite	fling=80	fixedFor=gardevoir
+item	gengarite	fling=80	fixedFor=gengar
+item	ghostgem	gem=ghost
+item	ghostiumz	plate=ghost	fixed=1
+item	ghostmemory	memory=ghost	fling=50	fixedFor=silvallyghost
+item	glalitite	fling=80	fixedFor=glalie
+item	goldberry	fling=10	gift=psychic:80	berry=1
+item	goldbottlecap	fling=30
+item	grassgem	gem=grass
+item	grassiumz	plate=grass	fixed=1
+item	grassmemory	memory=grass	fling=50	fixedFor=silvallygrass
+item	grassyseed	fling=10
+item	greatball
+item	grepaberry	fling=10	gift=flying:90	berry=1
+item	gripclaw	fling=90
+item	griseouscore	fixedFor=giratinaorigin
+item	griseousorb	fling=60	fixedFor=giratina
+item	groundgem	gem=ground
+item	groundiumz	plate=ground	fixed=1
+item	groundmemory	memory=ground	fling=50	fixedFor=silvallyground
+item	gyaradosite	fling=80	fixedFor=gyarados
+item	habanberry	weakens=dragon	fling=10	gift=dragon:80	berry=1
+item	hardstone	boosts=rock	fling=100
+item	healball
+item	hearthflamemask	fling=60	fixedFor=ogerponhearthflame
+item	heatrock	fling=60
+item	heavyball
+item	heavydutyboots	fling=80
+item	helixfossil	fling=100
+item	heracronite	fling=80	fixedFor=heracross
+item	hondewberry	fling=10	gift=ground:90	berry=1
+item	houndoominite	fling=80	fixedFor=houndoom
+item	iapapaberry	fling=10	gift=dark:80	berry=1
+item	iceberry	fling=10	gift=grass:80	berry=1
+item	icegem	gem=ice
+item	icememory	memory=ice	fling=50	fixedFor=silvallyice
+item	icestone	fling=30
+item	icicleplate	boosts=ice	plate=ice	fling=90
+item	iciumz	plate=ice	fixed=1
+item	icyrock	fling=40
+item	inciniumz	fixed=1	fixedFor=incineroar
+item	insectplate	boosts=bug	plate=bug	fling=90
+item	ironball	fling=130
+item	ironplate	boosts=steel	plate=steel	fling=90
+item	jabocaberry	fling=10	gift=dragon:100	berry=1
+item	jawfossil	fling=100
+item	kangaskhanite	fling=80	fixedFor=kangaskhan
+item	kasibberry	weakens=ghost	fling=10	gift=ghost:80	berry=1
+item	kebiaberry	weakens=poison	fling=10	gift=poison:80	berry=1
+item	keeberry	fling=10	gift=fairy:100	berry=1
+item	kelpsyberry	fling=10	gift=fighting:90	berry=1
+item	kingsrock	fling=30
+item	kommoniumz	fixed=1	fixedFor=kommoo,kommoototem
+item	laggingtail	fling=10
+item	lansatberry	fling=10	gift=flying:100	berry=1
+item	latiasite	fling=80	fixedFor=latias
+item	latiosite	fling=80	fixedFor=latios
+item	laxincense	fling=10
+item	leafstone	fling=30
+item	leek	fling=60	fixedFor=farfetchd,farfetchdgalar,sirfetchd
+item	leftovers	fling=10
+item	leppaberry	fling=10	gift=fighting:80	berry=1
+item	levelball
+item	liechiberry	fling=10	gift=grass:100	berry=1
+item	lifeorb	fling=30
+item	lightball	fling=30	fixedFor=pikachu,pikachucosplay,pikachurockstar,pikachubelle,pikachupopstar,pikachuphd,pikachulibre,pikachuoriginal,pikachuhoenn,pikachusinnoh,pikachuunova,pikachukalos,pikachualola,pikachupartner,pikachustarter,pikachuworld
+item	lightclay	fling=30
+item	loadeddice	fling=30
+item	lopunnite	fling=80	fixedFor=lopunny
+item	loveball
+item	lovesweet	fling=10
+item	lucarionite	fling=80	fixedFor=lucario
+item	luckypunch	fling=40	fixedFor=chansey
+item	lumberry	fling=10	gift=flying:80	berry=1
+item	luminousmoss	fling=30
+item	lunaliumz	fixed=1	fixedFor=lunala,necrozmadawnwings
+item	lureball
+item	lustrousglobe	fixedFor=palkiaorigin
+item	lustrousorb	fling=60	fixedFor=palkia
+item	luxuryball
+item	lycaniumz	fixed=1	fixedFor=lycanroc,lycanrocmidnight,lycanrocdusk
+item	machobrace	fling=60	ignoresKlutz=1
+item	magmarizer	fling=80
+item	magnet	boosts=electric	fling=30
+item	magoberry	fling=10	gift=ghost:80	berry=1
+item	magostberry	fling=10	gift=rock:90	berry=1
+item	mail
+item	maliciousarmor	fling=30
+item	manectite	fling=80	fixedFor=manectric
+item	marangaberry	fling=10	gift=dark:100	berry=1
+item	marshadiumz	fixed=1	fixedFor=marshadow
+item	masterball
+item	masterpieceteacup	fling=80
+item	mawilite	fling=80	fixedFor=mawile
+item	meadowplate	boosts=grass	plate=grass	fling=90
+item	medichamite	fling=80	fixedFor=medicham
+item	mentalherb	fling=10
+item	metagrossite	fling=80	fixedFor=metagross
+item	metalalloy
+item	metalcoat	boosts=steel	fling=30
+item	metalpowder	fling=10	fixedFor=ditto
+item	metronome	fling=30
+item	mewniumz	fixed=1	fixedFor=mew
+item	mewtwonitex	fling=80	fixedFor=mewtwo
+item	mewtwonitey	fling=80	fixedFor=mewtwo
+item	micleberry	fling=10	gift=rock:100	berry=1
+item	mimikiumz	fixed=1	fixedFor=mimikyu,mimikyubusted,mimikyutotem,mimikyubustedtotem
+item	mindplate	boosts=psychic	plate=psychic	fling=90
+item	mintberry	fling=10	gift=water:80	berry=1
+item	miracleberry	fling=10	gift=flying:80	berry=1
+item	miracleseed	boosts=grass	fling=30
+item	mirrorherb	fling=30
+item	mistyseed	fling=10
+item	moonball
+item	moonstone	fling=30
+item	muscleband	fling=10
+item	mysteryberry	fling=10	gift=fighting:80	berry=1
+item	mysticwater	boosts=water	fling=30
+item	nanabberry	fling=10	gift=water:90	berry=1
+item	nestball
+item	netball
+item	nevermeltice	boosts=ice	fling=30
+item	nomelberry	fling=10	gift=dragon:90	berry=1
+item	normalgem	gem=normal
+item	normaliumz	fixed=1
+item	occaberry	weakens=fire	fling=10	gift=fire:80	berry=1
+item	oddincense	boosts=psychic	fling=10
+item	oldamber	fling=100
+item	oranberry	fling=10	gift=poison:80	berry=1
+item	ovalstone	fling=80
+item	pamtreberry	fling=10	gift=steel:90	berry=1
+item	parkball
+item	passhoberry	weakens=water	fling=10	gift=water:80	berry=1
+item	payapaberry	weakens=psychic	fling=10	gift=psychic:80	berry=1
+item	pechaberry	fling=10	gift=electric:80	berry=1
+item	persimberry	fling=10	gift=ground:80	berry=1
+item	petayaberry	fling=10	gift=poison:100	berry=1
+item	pidgeotite	fling=80	fixedFor=pidgeot
+item	pikaniumz	fixed=1	fixedFor=pikachu
+item	pikashuniumz	fixed=1	fixedFor=pikachuoriginal,pikachuhoenn,pikachusinnoh,pikachuunova,pikachukalos,pikachualola,pikachupartner
+item	pinapberry	fling=10	gift=grass:90	berry=1
+item	pinkbow	boosts=normal
+item	pinsirite	fling=80	fixedFor=pinsir
+item	pixieplate	boosts=fairy	plate=fairy	fling=90
+item	plumefossil	fling=100
+item	poisonbarb	boosts=poison	fling=70
+item	poisongem	gem=poison
+item	poisoniumz	plate=poison	fixed=1
+item	poisonmemory	memory=poison	fling=50	fixedFor=silvallypoison
+item	pokeball
+item	polkadotbow	boosts=normal
+item	pomegberry	fling=10	gift=ice:90	berry=1
+item	poweranklet	fling=70	ignoresKlutz=1
+item	powerband	fling=70	ignoresKlutz=1
+item	powerbelt	fling=70	ignoresKlutz=1
+item	powerbracer	fling=70	ignoresKlutz=1
+item	powerherb	fling=10
+item	powerlens	fling=70	ignoresKlutz=1
+item	powerweight	fling=70	ignoresKlutz=1
+item	premierball
+item	primariumz	fixed=1	fixedFor=primarina
+item	prismscale	fling=30
+item	protectivepads	fling=30
+item	protector	fling=80
+item	przcureberry	fling=10	gift=fire:80	berry=1
+item	psncureberry	fling=10	gift=electric:80	berry=1
+item	psychicgem	gem=psychic
+item	psychicmemory	memory=psychic	fling=50	fixedFor=silvallypsychic
+item	psychicseed	fling=10
+item	psychiumz	plate=psychic	fixed=1
+item	punchingglove	fling=30
+item	qualotberry	fling=10	gift=poison:90	berry=1
+item	quickball
+item	quickclaw	fling=80
+item	quickpowder	fling=10	fixedFor=ditto
+item	rabutaberry	fling=10	gift=ghost:90	berry=1
+item	rarebone	fling=100
+item	rawstberry	fling=10	gift=grass:80	berry=1
+item	razorclaw	fling=80
+item	razorfang	fling=30
+item	razzberry	fling=10	gift=steel:80	berry=1
+item	reapercloth	fling=10
+item	redcard	fling=10
+item	redorb	fixedFor=groudon
+item	repeatball
+item	ribbonsweet	fling=10
+item	rindoberry	weakens=grass	fling=10	gift=grass:80	berry=1
+item	ringtarget	fling=10
+item	rockgem	gem=rock
+item	rockincense	boosts=rock	fling=10
+item	rockiumz	plate=rock	fixed=1
+item	rockmemory	memory=rock	fling=50	fixedFor=silvallyrock
+item	rockyhelmet	fling=60
+item	roomservice	fling=100
+item	rootfossil	fling=100
+item	roseincense	boosts=grass	fling=10
+item	roseliberry	weakens=fairy	fling=10	gift=fairy:80	berry=1
+item	rowapberry	fling=10	gift=dark:100	berry=1
+item	rustedshield	fixedFor=zamazentacrowned
+item	rustedsword	fixedFor=zaciancrowned
+item	sablenite	fling=80	fixedFor=sableye
+item	sachet	fling=80
+item	safariball
+item	safetygoggles	fling=80
+item	sailfossil	fling=100
+item	salacberry	fling=10	gift=fighting:100	berry=1
+item	salamencite	fling=80	fixedFor=salamence
+item	sceptilite	fling=80	fixedFor=sceptile
+item	scizorite	fling=80	fixedFor=scizor
+item	scopelens	fling=30
+item	seaincense	boosts=water	fling=10
+item	sharpbeak	boosts=flying	fling=50
+item	sharpedonite	fling=80	fixedFor=sharpedo
+item	shedshell	fling=10
+item	shellbell	fling=30
+item	shinystone	fling=80
+item	shockdrive	drive=electric	fling=70	fixedFor=genesectshock
+item	shucaberry	weakens=ground	fling=10	gift=ground:80	berry=1
+item	silkscarf	boosts=normal	fling=10
+item	silverpowder	boosts=bug	fling=10
+item	sitrusberry	fling=10	gift=psychic:80	berry=1
+item	skullfossil	fling=100
+item	skyplate	boosts=flying	plate=flying	fling=90
+item	slowbronite	fling=80	fixedFor=slowbro
+item	smoothrock	fling=10
+item	snorliumz	fixed=1	fixedFor=snorlax
+item	snowball	fling=30
+item	softsand	boosts=ground	fling=10
+item	solganiumz	fixed=1	fixedFor=solgaleo,necrozmaduskmane
+item	souldew	fling=30	fixedFor=latios,latias
+item	spelltag	boosts=ghost	fling=30
+item	spelonberry	fling=10	gift=dark:90	berry=1
+item	splashplate	boosts=water	plate=water	fling=90
+item	spookyplate	boosts=ghost	plate=ghost	fling=90
+item	sportball
+item	starfberry	fling=10	gift=psychic:100	berry=1
+item	starsweet	fling=10
+item	steelgem	gem=steel
+item	steeliumz	plate=steel	fixed=1
+item	steelixite	fling=80	fixedFor=steelix
+item	steelmemory	memory=steel	fling=50	fixedFor=silvallysteel
+item	stick	fling=60	fixedFor=farfetchd
+item	stickybarb	fling=80
+item	stoneplate	boosts=rock	plate=rock	fling=90
+item	strangeball
+item	strawberrysweet	fling=10
+item	sunstone	fling=30
+item	swampertite	fling=80	fixedFor=swampert
+item	sweetapple	fling=30
+item	syrupyapple	fling=30
+item	tamatoberry	fling=10	gift=psychic:90	berry=1
+item	tangaberry	weakens=bug	fling=10	gift=bug:80	berry=1
+item	tapuniumz	fixed=1	fixedFor=tapukoko,tapulele,tapubulu,tapufini
+item	tartapple	fling=30
+item	terrainextender	fling=60
+item	thickclub	fling=90	fixedFor=marowak,marowakalola,marowakalolatotem,cubone
+item	throatspray	fling=30
+item	thunderstone	fling=30
+item	timerball
+item	toxicorb	fling=30
+item	toxicplate	boosts=poison	plate=poison	fling=90
+item	tr00	fling=10
+item	tr01	fling=85
+item	tr02	fling=90
+item	tr03	fling=110
+item	tr04	fling=90
+item	tr05	fling=90
+item	tr06	fling=110
+item	tr07	fling=10
+item	tr08	fling=90
+item	tr09	fling=110
+item	tr10	fling=100
+item	tr11	fling=90
+item	tr12	fling=10
+item	tr13	fling=10
+item	tr14	fling=10
+item	tr15	fling=110
+item	tr16	fling=80
+item	tr17	fling=10
+item	tr18	fling=80
+item	tr19	fling=80
+item	tr20	fling=10
+item	tr21	fling=10
+item	tr22	fling=90
+item	tr23	fling=10
+item	tr24	fling=120
+item	tr25	fling=80
+item	tr26	fling=10
+item	tr27	fling=10
+item	tr28	fling=120
+item	tr29	fling=10
+item	tr30	fling=10
+item	tr31	fling=100
+item	tr32	fling=80
+item	tr33	fling=80
+item	tr34	fling=120
+item	tr35	fling=90
+item	tr36	fling=95
+item	tr37	fling=10
+item	tr38	fling=10
+item	tr39	fling=120
+item	tr40	fling=10
+item	tr41	fling=85
+item	tr42	fling=90
+item	tr43	fling=130
+item	tr44	fling=10
+item	tr45	fling=90
+item	tr46	fling=10
+item	tr47	fling=80
+item	tr48	fling=10
+item	tr49	fling=10
+item	tr50	fling=90
+item	tr51	fling=10
+item	tr52	fling=10
+item	tr53	fling=120
+item	tr54	fling=10
+item	tr55	fling=120
+item	tr56	fling=80
+item	tr57	fling=80
+item	tr58	fling=80
+item	tr59	fling=80
+item	tr60	fling=80
+item	tr61	fling=90
+item	tr62	fling=85
+item	tr63	fling=80
+item	tr64	fling=120
+item	tr65	fling=90
+item	tr66	fling=120
+item	tr67	fling=90
+item	tr68	fling=10
+item	tr69	fling=80
+item	tr70	fling=80
+item	tr71	fling=130
+item	tr72	fling=120
+item	tr73	fling=120
+item	tr74	fling=80
+item	tr75	fling=100
+item	tr76	fling=10
+item	tr77	fling=10
+item	tr78	fling=95
+item	tr79	fling=10
+item	tr80	fling=10
+item	tr81	fling=95
+item	tr82	fling=20
+item	tr83	fling=10
+item	tr84	fling=80
+item	tr85	fling=10
+item	tr86	fling=90
+item	tr87	fling=80
+item	tr88	fling=10
+item	tr89	fling=110
+item	tr90	fling=90
+item	tr91	fling=10
+item	tr92	fling=80
+item	tr93	fling=85
+item	tr94	fling=95
+item	tr95	fling=80
+item	tr96	fling=90
+item	tr97	fling=85
+item	tr98	fling=85
+item	tr99	fling=80
+item	twistedspoon	boosts=psychic	fling=30
+item	tyranitarite	fling=80	fixedFor=tyranitar
+item	ultraball
+item	ultranecroziumz	fixed=1	fixedFor=necrozmaultra
+item	unremarkableteacup	fling=80
+item	upgrade	fling=30
+item	utilityumbrella	fling=60
+item	venusaurite	fling=80	fixedFor=venusaur
+item	wacanberry	weakens=electric	fling=10	gift=electric:80	berry=1
+item	watergem	gem=water
+item	wateriumz	plate=water	fixed=1
+item	watermemory	memory=water	fling=50	fixedFor=silvallywater
+item	waterstone	fling=30
+item	watmelberry	fling=10	gift=fire:100	berry=1
+item	waveincense	boosts=water	fling=10
+item	weaknesspolicy	fling=80
+item	wellspringmask	fling=60	fixedFor=ogerponwellspring
+item	wepearberry	fling=10	gift=electric:90	berry=1
+item	whippeddream	fling=80
+item	whiteherb	fling=10
+item	widelens	fling=10
+item	wikiberry	fling=10	gift=rock:80	berry=1
+item	wiseglasses	fling=10
+item	yacheberry	weakens=ice	fling=10	gift=ice:80	berry=1
+item	zapplate	boosts=electric	plate=electric	fling=90
+item	zoomlens	fling=10
+unevolved	abra
+unevolved	aipom
+unevolved	amaura
+unevolved	anorith
+unevolved	applin
+unevolved	archen
+unevolved	arctibax
+unevolved	aron
+unevolved	arrokuda
+unevolved	axew
+unevolved	azurill
+unevolved	bagon
+unevolved	baltoy
+unevolved	barboach
+unevolved	basculinwhitestriped
+unevolved	bayleef
+unevolved	beldum
+unevolved	bellsprout
+unevolved	bergmite
+unevolved	bidoof
+unevolved	binacle
+unevolved	bisharp
+unevolved	blipbug
+unevolved	blitzle
+unevolved	boldore
+unevolved	bonsly
+unevolved	bounsweet
+unevolved	braixen
+unevolved	bramblin
+unevolved	brionne
+unevolved	bronzor
+unevolved	budew
+unevolved	buizel
+unevolved	bulbasaur
+unevolved	buneary
+unevolved	bunnelby
+unevolved	burmy
+unevolved	cacnea
+unevolved	capsakid
+unevolved	carkol
+unevolved	carvanha
+unevolved	cascoon
+unevolved	caterpie
+unevolved	cetoddle
+unevolved	chansey
+unevolved	charcadet
+unevolved	charjabug
+unevolved	charmander
+unevolved	charmeleon
+unevolved	cherubi
+unevolved	chespin
+unevolved	chewtle
+unevolved	chikorita
+unevolved	chimchar
+unevolved	chinchou
+unevolved	chingling
+unevolved	clamperl
+unevolved	clauncher
+unevolved	clefairy
+unevolved	cleffa
+unevolved	clobbopus
+unevolved	combee
+unevolved	combusken
+unevolved	corphish
+unevolved	corsolagalar
+unevolved	corvisquire
+unevolved	cosmoem
+unevolved	cosmog
+unevolved	cottonee
+unevolved	crabrawler
+unevolved	cranidos
+unevolved	croagunk
+unevolved	crocalor
+unevolved	croconaw
+unevolved	cubchoo
+unevolved	cubone
+unevolved	cufant
+unevolved	cutiefly
+unevolved	cyndaquil
+unevolved	dartrix
+unevolved	darumaka
+unevolved	darumakagalar
+unevolved	deerling
+unevolved	deino
+unevolved	dewott
+unevolved	dewpider
+unevolved	diglett
+unevolved	diglettalola
+unevolved	dipplin
+unevolved	doduo
+unevolved	dolliv
+unevolved	dottler
+unevolved	doublade
+unevolved	dragonair
+unevolved	drakloak
+unevolved	dratini
+unevolved	dreepy
+unevolved	drifloon
+unevolved	drilbur
+unevolved	drizzile
+unevolved	drowzee
+unevolved	ducklett
+unevolved	dunsparce
+unevolved	duosion
+unevolved	duraludon
+unevolved	dusclops
+unevolved	duskull
+unevolved	dwebble
+unevolved	eelektrik
+unevolved	eevee
+unevolved	ekans
+unevolved	electabuzz
+unevolved	electrike
+unevolved	elekid
+unevolved	elgyem
+unevolved	espurr
+unevolved	exeggcute
+unevolved	farfetchdgalar
+unevolved	feebas
+unevolved	fennekin
+unevolved	ferroseed
+unevolved	fidough
+unevolved	finizen
+unevolved	finneon
+unevolved	flaaffy
+unevolved	flabebe
+unevolved	fletchinder
+unevolved	fletchling
+unevolved	flittle
+unevolved	floette
+unevolved	floragato
+unevolved	fomantis
+unevolved	foongus
+unevolved	fraxure
+unevolved	frigibax
+unevolved	frillish
+unevolved	froakie
+unevolved	frogadier
+unevolved	fuecoco
+unevolved	gabite
+unevolved	gastly
+unevolved	geodude
+unevolved	geodudealola
+unevolved	gible
+unevolved	gimmighoul
+unevolved	gimmighoulroaming
+unevolved	girafarig
+unevolved	glameow
+unevolved	gligar
+unevolved	glimmet
+unevolved	gloom
+unevolved	golbat
+unevolved	goldeen
+unevolved	golett
+unevolved	goomy
+unevolved	gossifleur
+unevolved	gothita
+unevolved	gothorita
+unevolved	graveler
+unevolved	graveleralola
+unevolved	greavard
+unevolved	grimer
+unevolved	grimeralola
+unevolved	grookey
+unevolved	grotle
+unevolved	grovyle
+unevolved	growlithe
+unevolved	growlithehisui
+unevolved	grubbin
+unevolved	gulpin
+unevolved	gurdurr
+unevolved	hakamoo
+unevolved	happiny
+unevolved	hatenna
+unevolved	hattrem
+unevolved	haunter
+unevolved	helioptile
+unevolved	herdier
+unevolved	hippopotas
+unevolved	honedge
+unevolved	hoothoot
+unevolved	hoppip
+unevolved	horsea
+unevolved	houndour
+unevolved	igglybuff
+unevolved	impidimp
+unevolved	inkay
+unevolved	ivysaur
+unevolved	jangmoo
+unevolved	jigglypuff
+unevolved	joltik
+unevolved	kabuto
+unevolved	kadabra
+unevolved	kakuna
+unevolved	karrablast
+unevolved	kirlia
+unevolved	klang
+unevolved	klink
+unevolved	koffing
+unevolved	krabby
+unevolved	kricketot
+unevolved	krokorok
+unevolved	kubfu
+unevolved	lairon
+unevolved	lampent
+unevolved	larvesta
+unevolved	larvitar
+unevolved	lechonk
+unevolved	ledyba
+unevolved	lickitung
+unevolved	lileep
+unevolved	lillipup
+unevolved	linoonegalar
+unevolved	litleo
+unevolved	litten
+unevolved	litwick
+unevolved	lombre
+unevolved	lotad
+unevolved	loudred
+unevolved	luxio
+unevolved	machoke
+unevolved	machop
+unevolved	magby
+unevolved	magikarp
+unevolved	magmar
+unevolved	magnemite
+unevolved	magneton
+unevolved	makuhita
+unevolved	mankey
+unevolved	mantyke
+unevolved	mareanie
+unevolved	mareep
+unevolved	marill
+unevolved	marshtomp
+unevolved	maschiff
+unevolved	meditite
+unevolved	meowth
+unevolved	meowthalola
+unevolved	meowthgalar
+unevolved	metang
+unevolved	metapod
+unevolved	mienfoo
+unevolved	milcery
+unevolved	mimejr
+unevolved	minccino
+unevolved	misdreavus
+unevolved	monferno
+unevolved	morelull
+unevolved	morgrem
+unevolved	mrmimegalar
+unevolved	mudbray
+unevolved	mudkip
+unevolved	munchlax
+unevolved	munna
+unevolved	murkrow
+unevolved	nacli
+unevolved	naclstack
+unevolved	natu
+unevolved	nickit
+unevolved	nidoranf
+unevolved	nidoranm
+unevolved	nidorina
+unevolved	nidorino
+unevolved	nincada
+unevolved	noibat
+unevolved	nosepass
+unevolved	numel
+unevolved	nuzleaf
+unevolved	nymble
+unevolved	oddish
+unevolved	omanyte
+unevolved	onix
+unevolved	oshawott
+unevolved	palpitoad
+unevolved	pancham
+unevolved	panpour
+unevolved	pansage
+unevolved	pansear
+unevolved	paras
+unevolved	patrat
+unevolved	pawmi
+unevolved	pawmo
+unevolved	pawniard
+unevolved	petilil
+unevolved	phanpy
+unevolved	phantump
+unevolved	pichu
+unevolved	pidgeotto
+unevolved	pidgey
+unevolved	pidove
+unevolved	pignite
+unevolved	pikachu
+unevolved	pikipek
+unevolved	piloswine
+unevolved	pineco
+unevolved	piplup
+unevolved	poipole
+unevolved	poliwag
+unevolved	poliwhirl
+unevolved	poltchageist
+unevolved	poltchageistartisan
+unevolved	ponyta
+unevolved	ponytagalar
+unevolved	poochyena
+unevolved	popplio
+unevolved	porygon
+unevolved	porygon2
+unevolved	primeape
+unevolved	prinplup
+unevolved	psyduck
+unevolved	pumpkaboo
+unevolved	pumpkaboolarge
+unevolved	pumpkaboosmall
+unevolved	pumpkaboosuper
+unevolved	pupitar
+unevolved	purrloin
+unevolved	quaxly
+unevolved	quaxwell
+unevolved	quilava
+unevolved	quilladin
+unevolved	qwilfishhisui
+unevolved	raboot
+unevolved	ralts
+unevolved	rattata
+unevolved	rattataalola
+unevolved	rellor
+unevolved	remoraid
+unevolved	rhydon
+unevolved	rhyhorn
+unevolved	riolu
+unevolved	rockruff
+unevolved	roggenrola
+unevolved	rolycoly
+unevolved	rookidee
+unevolved	roselia
+unevolved	rowlet
+unevolved	rufflet
+unevolved	salandit
+unevolved	sandile
+unevolved	sandshrew
+unevolved	sandshrewalola
+unevolved	sandygast
+unevolved	scatterbug
+unevolved	scorbunny
+unevolved	scraggy
+unevolved	scyther
+unevolved	seadra
+unevolved	sealeo
+unevolved	seedot
+unevolved	seel
+unevolved	sentret
+unevolved	servine
+unevolved	sewaddle
+unevolved	shelgon
+unevolved	shellder
+unevolved	shellos
+unevolved	shelmet
+unevolved	shieldon
+unevolved	shinx
+unevolved	shroodle
+unevolved	shroomish
+unevolved	shuppet
+unevolved	silcoon
+unevolved	silicobra
+unevolved	sinistea
+unevolved	sinisteaantique
+unevolved	sizzlipede
+unevolved	skiddo
+unevolved	skiploom
+unevolved	skitty
+unevolved	skorupi
+unevolved	skrelp
+unevolved	skwovet
+unevolved	slakoth
+unevolved	sliggoo
+unevolved	sliggoohisui
+unevolved	slowpoke
+unevolved	slowpokegalar
+unevolved	slugma
+unevolved	smoliv
+unevolved	smoochum
+unevolved	sneasel
+unevolved	sneaselhisui
+unevolved	snivy
+unevolved	snom
+unevolved	snorunt
+unevolved	snover
+unevolved	snubbull
+unevolved	sobble
+unevolved	solosis
+unevolved	spearow
+unevolved	spewpa
+unevolved	spheal
+unevolved	spinarak
+unevolved	spoink
+unevolved	sprigatito
+unevolved	spritzee
+unevolved	squirtle
+unevolved	stantler
+unevolved	staravia
+unevolved	starly
+unevolved	staryu
+unevolved	steenee
+unevolved	stufful
+unevolved	stunky
+unevolved	sunkern
+unevolved	surskit
+unevolved	swablu
+unevolved	swadloon
+unevolved	swinub
+unevolved	swirlix
+unevolved	tadbulb
+unevolved	taillow
+unevolved	tandemaus
+unevolved	tangela
+unevolved	tarountula
+unevolved	teddiursa
+unevolved	tentacool
+unevolved	tepig
+unevolved	thwackey
+unevolved	timburr
+unevolved	tinkatink
+unevolved	tinkatuff
+unevolved	tirtouga
+unevolved	toedscool
+unevolved	togepi
+unevolved	togetic
+unevolved	torchic
+unevolved	torracat
+unevolved	totodile
+unevolved	toxel
+unevolved	tranquill
+unevolved	trapinch
+unevolved	treecko
+unevolved	trubbish
+unevolved	trumbeak
+unevolved	turtwig
+unevolved	tympole
+unevolved	tynamo
+unevolved	typenull
+unevolved	tyrogue
+unevolved	tyrunt
+unevolved	ursaring
+unevolved	vanillish
+unevolved	vanillite
+unevolved	varoom
+unevolved	venipede
+unevolved	venonat
+unevolved	vibrava
+unevolved	vigoroth
+unevolved	voltorb
+unevolved	voltorbhisui
+unevolved	vullaby
+unevolved	vulpix
+unevolved	vulpixalola
+unevolved	wailmer
+unevolved	wartortle
+unevolved	wattrel
+unevolved	weedle
+unevolved	weepinbell
+unevolved	whirlipede
+unevolved	whismur
+unevolved	wiglett
+unevolved	wimpod
+unevolved	wingull
+unevolved	woobat
+unevolved	wooloo
+unevolved	wooper
+unevolved	wooperpaldea
+unevolved	wurmple
+unevolved	wynaut
+unevolved	yamask
+unevolved	yamaskgalar
+unevolved	yamper
+unevolved	yanma
+unevolved	yungoos
+unevolved	zigzagoon
+unevolved	zigzagoongalar
+unevolved	zorua
+unevolved	zoruahisui
+unevolved	zubat
+unevolved	zweilous

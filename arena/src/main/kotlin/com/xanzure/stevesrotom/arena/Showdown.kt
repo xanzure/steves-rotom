@@ -22,7 +22,7 @@ class Showdown : AutoCloseable {
         type["id"].asString to type.getAsJsonObject("damageTaken").entrySet().associate { it.key to it.value.asInt }
     }
 
-    data class Result(val winner: String, val turns: Int, val rejected: Int, val choices: List<String>)
+    data class Result(val winner: String, val turns: Int, val rejected: Int, val misread: Int, val choices: List<String>)
 
     /** Plays one battle to the end. The same arguments always give the same battle. */
     fun play(seed: Int, swap: Boolean, p1: Bot, p2: Bot): Result {
@@ -31,7 +31,7 @@ class Showdown : AutoCloseable {
         while (true) {
             val message = read()
             message["end"]?.let {
-                return Result(it.asString, message["turns"].asInt, message["rejected"].asInt, choices)
+                return Result(it.asString, message["turns"].asInt, message["rejected"].asInt, message["misread"].asInt, choices)
             }
             val bot = if (message["decide"].asString == "p1") p1 else p2
             val choice = bot.choose(Turn.parse(message.getAsJsonObject("view"), dex))

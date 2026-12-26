@@ -1,6 +1,8 @@
 package com.xanzure.stevesrotom.arena
 
+import com.xanzure.stevesrotom.brain.BattleEvent
 import com.xanzure.stevesrotom.brain.TypeChart
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -30,9 +32,9 @@ class ArenaTest {
         var foeSeen = 0
         fun watched(bot: Bot) = Bot { turn ->
             if (turn.foe != null) foeSeen++
-            foeMoves += turn.events.count { !it.ours }
-            assertTrue(turn.events.filter { it.ours }.all { e -> e.user.first() == turn.active.id.first() })
-            assertTrue(turn.events.filter { !it.ours }.all { e -> e.user.first() != turn.active.id.first() })
+            foeMoves += turn.events.count { it is BattleEvent.Used && !it.ours }
+            assertTrue(turn.events.filterIsInstance<BattleEvent.Used>().filter { it.ours }.all { e -> e.user.first() == turn.active.id.first() })
+            assertTrue(turn.events.filterIsInstance<BattleEvent.Used>().filter { !it.ours }.all { e -> e.user.first() != turn.active.id.first() })
             bot.choose(turn).also { choice -> if (turn.legal.isNotEmpty()) assertTrue(choice in turn.legal, "$choice of ${turn.legal}") }
         }
         for (seed in 1..20) engine.play(seed, seed % 2 == 0, watched(AdvisorBot(engine.dex)), watched(MaxDamageBot()))
@@ -45,5 +47,29 @@ class ArenaTest {
         val rows = playMatch("maxdamage", "maxdamage", pairs = 100, firstSeed = 1, workers = 2)
         // With identical players, swapping teams must turn most wins into losses.
         assertTrue(rows.sumOf { it.points } / rows.size in 0.42..0.58)
+    }
+
+    /** The few that remain are rare moves at tiny numbers; see MechanicsCheck for how situations are made. */
+    @Test
+    fun `our calculations match the engine`() {
+        val report = MechanicsCheck.run(firstSeed = 1, count = 12_000, workers = 4)
+        assertTrue(report.broken.isEmpty(), report.broken.firstOrNull())
+        assertTrue(report.damaging > 9_000)
+        assertTrue(report.mismatches.size <= 12, report.mismatches.groupingBy { it.what }.eachCount().toString())
+    }
+
+    @Test
+    fun `the shipped move data is what the engine says`() {
+        val fresh = File.createTempFile("mechanics", ".tsv")
+        val script = File(System.getProperty("worker")).resolveSibling("export-data.js").path
+        ProcessBuilder("node", script, System.getProperty("showdown"), fresh.path).inheritIO().start().waitFor()
+        val shipped = TypeChart::class.java.getResource("/stevesrotom/mechanics.tsv")!!.readText()
+        assertEquals(fresh.readText(), shipped, "Run ./gradlew :arena:exportMechanics")
+        fresh.delete()
+    }
+
+    @Test
+    fun `abilities and items are read correctly from messages`() = Showdown().use { engine ->
+        assertEquals(0, (1..60).sumOf { engine.play(it, false, MaxDamageBot(), MaxDamageBot()).misread })
     }
 }
