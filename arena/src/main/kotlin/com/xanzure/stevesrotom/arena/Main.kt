@@ -9,7 +9,9 @@ import kotlin.math.sqrt
 data class PairResult(
     val seed: Int, val points: Double, val turns: Int, val ties: Int, val rejected: Int,
     /** Time spent deciding and number of decisions, for bot a and then bot b. */
-    val nanos: List<Long>, val decisions: List<Int>
+    val nanos: List<Long>, val decisions: List<Int>,
+    /** Points from the first and the second game. A steady gap would mean something favours one seating. */
+    val each: List<Double>
 )
 
 /** Plays [pairs] pairs of games between two bots and returns one row per pair. */
@@ -37,11 +39,11 @@ fun playMatch(a: String, b: String, pairs: Int, firstSeed: Int, workers: Int): L
                                 players.forEach { (it as? AutoCloseable)?.close() }
                             }
                         }
+                        val each = games.map { if (it.winner == "p1") 1.0 else if (it.winner == "") 0.5 else 0.0 }
                         rows += PairResult(
-                            seed,
-                            games.sumOf { if (it.winner == "p1") 1.0 else if (it.winner == "") 0.5 else 0.0 } / 2,
+                            seed, each.average(),
                             games.sumOf { it.turns }, games.count { it.winner == "" }, games.sumOf { it.rejected },
-                            List(2) { side -> games.sumOf { it.nanos[side] } }, List(2) { side -> games.sumOf { it.decisions[side] } }
+                            List(2) { side -> games.sumOf { it.nanos[side] } }, List(2) { side -> games.sumOf { it.decisions[side] } }, each
                         )
                     }
                 }
@@ -79,10 +81,10 @@ fun main(args: Array<String>) {
         val margin = 1.96 * spread / sqrt(n.toDouble())
         val (msA, msB) = List(2) { side -> rows.sumOf { it.nanos[side] } / 1e6 / rows.sumOf { it.decisions[side] } }
         println(
-            "%-10s vs %-10s %5.1f%% wins  (95%%: %.1f to %.1f)  %.1f turns/game  %d ties  %d rejected  %.0fs  %.2f / %.2f ms/decision".format(
+            "%-10s vs %-10s %5.1f%% wins  (95%%: %.1f to %.1f)  %.1f turns/game  %d ties  %d rejected  %.0fs  %.2f / %.2f ms/decision  first/swapped %.0f%% / %.0f%%".format(
                 a, b, mean * 100, (mean - margin) * 100, (mean + margin) * 100,
                 rows.sumOf { it.turns } / (2.0 * n), rows.sumOf { it.ties }, rows.sumOf { it.rejected },
-                (System.nanoTime() - started) / 1e9, msA, msB
+                (System.nanoTime() - started) / 1e9, msA, msB, rows.sumOf { it.each[0] } * 100 / n, rows.sumOf { it.each[1] } * 100 / n
             )
         )
     }
