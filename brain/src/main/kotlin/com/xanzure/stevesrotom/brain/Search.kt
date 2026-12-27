@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 class Search(
     private val depth: Int, private val random: SplittableRandom,
     /** Balance between trying the best-looking choice and trying others. Values are 0 to 1. */
-    private val explore: Double = 0.5,
+    private val explore: Double = 0.25,
     /** Makes the judge of final positions for one guess: how likely a side is to win, 0 to 1. */
     private val judgeFor: (SimState) -> (SimState, Int) -> Double = { { state, side -> Position.winChance(state, side) } }
 ) {

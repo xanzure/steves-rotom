@@ -127,7 +127,7 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
          * explore: how much to try choices that look worse.
          * sweep, answer: points for [WinPlan]'s two parts, 0 to go without.
          */
-        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 0.0, "surprises" to 0.0, "explore" to 0.5, "sweep" to 0.0, "answer" to 0.0)
+        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 0.0, "surprises" to 0.0, "explore" to 0.25, "sweep" to 0.0, "answer" to 0.0)
     }
 }
 
