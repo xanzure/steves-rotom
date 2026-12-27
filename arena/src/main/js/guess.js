@@ -124,10 +124,17 @@ module.exports = Dex => {
 		return {pool, team, spare: team.sets.filter(s => !met.has(s.species))};
 	}
 
+	const index = new WeakMap();
+	/** Every real set for a species, looked up once per pool. */
+	function setsFor(pool, id) {
+		if (!index.has(pool)) index.set(pool, Map.groupBy(pool.flatMap(t => t.sets), s => s.species));
+		return index.get(pool).get(id) || [];
+	}
+
 	/** A real set for this species that fits what is known, preferably from the imagined team. */
 	function recall({pool, team}, id, known, random) {
 		const own = team.sets.find(s => s.species === id);
-		const sets = pool.flatMap(t => t.sets).filter(s => s.species === id);
+		const sets = setsFor(pool, id);
 		return sets.length ? draw(sets, s => (s === own ? sets.length : 1) * fit(s, known), random) : null;
 	}
 
