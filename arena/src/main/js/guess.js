@@ -27,6 +27,9 @@ const stats = value => ({hp: value, atk: value, def: value, spa: value, spd: val
 const pick = (list, random) => list[Math.floor(random() * list.length)];
 const strength = move => move.basePower * (move.accuracy === true ? 100 : move.accuracy);
 
+/** More sets than this for one species only cost time. */
+const MOST_SETS = 150;
+
 module.exports = Dex => {
 	const cache = new Map();
 	let fullyEvolved = null;
@@ -107,7 +110,8 @@ module.exports = Dex => {
 	const shownAs = move => move.startsWith('hiddenpower') ? 'hiddenpower' : move;
 
 	/** How well a real set explains what is known: each thing it gets wrong makes it far less likely. */
-	const fit = (set, {moves = [], ability, item}) => 0.05 ** (moves.filter(m => !set.moves.map(shownAs).includes(m)).length +
+	const fit = (set, {moves = [], ability, item, clues}) => (clues && clues.odds && clues.odds.has(set) ? clues.odds.get(set) : 1) *
+		(clues && !item && clues.not.includes(set.item) ? 0.05 : 1) * 0.05 ** (moves.filter(m => !set.moves.map(shownAs).includes(m)).length +
 		(ability !== undefined && set.ability !== ability) + (item ? set.item !== item : 0));
 
 	/**
@@ -116,20 +120,27 @@ module.exports = Dex => {
 	 */
 	function imagine(pool, style, seen, random) {
 		const teams = style ? pool.filter(t => t.style === style) : pool;
-		const team = draw(teams, t => seen.reduce((w, mon) => {
-			const set = t.sets.find(s => s.species === mon.species);
-			return set ? w * (1 + 20 * fit(set, mon)) : w;
-		}, 1), random);
+		const weights = new Map();
+		for (const mon of seen) {
+			for (const [t, set] of lookUp(pool).teams.get(mon.species) || []) weights.set(t, (weights.get(t) || 1) * (1 + 20 * fit(set, mon)));
+		}
+		const team = draw(teams, t => weights.get(t) || 1, random);
 		const met = new Set(seen.map(mon => mon.species));
 		return {pool, team, spare: team.sets.filter(s => !met.has(s.species))};
 	}
 
 	const index = new WeakMap();
-	/** Every real set for a species, looked up once per pool. */
-	function setsFor(pool, id) {
-		if (!index.has(pool)) index.set(pool, Map.groupBy(pool.flatMap(t => t.sets), s => s.species));
-		return index.get(pool).get(id) || [];
+	/** For each species, its sets and the teams with it. Worked out once per pool. */
+	function lookUp(pool) {
+		if (!index.has(pool)) {
+			const pairs = pool.flatMap(t => t.sets.map(set => [t, set]));
+			const teams = Map.groupBy(pairs, ([, set]) => set.species);
+			index.set(pool, {teams, sets: new Map([...teams].map(([id, list]) => [id, list.map(([, set]) => set).slice(0, MOST_SETS)]))});
+		}
+		return index.get(pool);
 	}
+	/** Every real set for a species, up to a limit. */
+	const setsFor = (pool, id) => lookUp(pool).sets.get(id) || [];
 
 	/** A real set for this species that fits what is known, preferably from the imagined team. */
 	function recall({pool, team}, id, known, random) {
@@ -138,9 +149,9 @@ module.exports = Dex => {
 		return sets.length ? draw(sets, s => (s === own ? sets.length : 1) * fit(s, known), random) : null;
 	}
 
-	function guessSet({species: id, level, gender, moves: revealed, ability, item}, random, imagined, unseen) {
+	function guessSet({species: id, level, gender, moves: revealed, ability, item, clues}, random, imagined, unseen) {
 		const real = imagined && (unseen ? imagined.spare.splice(Math.floor(random() * imagined.spare.length), 1)[0] :
-			recall(imagined, id, {moves: revealed, ability, item}, random));
+			recall(imagined, id, {moves: revealed, ability, item, clues}, random));
 		if (real) {
 			const shown = real.moves.filter(m => revealed.includes(shownAs(m)));
 			const others = revealed.filter(m => !real.moves.map(shownAs).includes(m));
@@ -182,5 +193,5 @@ module.exports = Dex => {
 		return pick(fullyEvolved, random);
 	}
 
-	return {guessSet, randomSpecies, imagine};
+	return {guessSet, randomSpecies, imagine, setsFor};
 };

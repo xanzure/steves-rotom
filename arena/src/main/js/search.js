@@ -109,8 +109,13 @@ module.exports = root => {
 				species: seen ? (mon.transformed && !disguise ? mon.baseSpecies : base.species).id : mode === 'peek-species' || mode === 'peek-all' ? mon.baseSpecies.id : guesser.randomSpecies(random),
 				level: seen || mode === 'peek-species' || mode === 'peek-all' ? base.level : side.active[0].level,
 				gender: seen ? base.gender || 'N' : undefined,
-				moves: seen || mode === 'peek-all' ? facts.moves || [] : [], ...(seen || mode !== 'peek-seen' ? {ability: facts.ability, item: facts.item} : {}),
+				moves: seen || mode === 'peek-all' ? facts.moves || [] : [], ...(seen || mode !== 'peek-seen' ? {ability: facts.ability, item: facts.item} : {}), clues: facts.clues,
 			}, random, imagined, !seen);
+			// Cheats that show what clues about a Pokemon already seen could be worth at the very most.
+			if (seen && mode.startsWith('real-peek')) {
+				const {item, ability, nature, evs, ivs, moves, movesInfo} = base.set;
+				Object.assign(set, {item, ability, nature, evs: {...evs}, ivs: {...ivs}}, mode === 'real-peek-set' ? {moves: [...moves], movesInfo: structuredClone(movesInfo)} : {});
+			}
 			set.uuid = mon.uuid;
 			const guess = new Pokemon(set, foe);
 			foe.team[foe.team.indexOf(mon.set)] = set;
@@ -264,13 +269,24 @@ module.exports = root => {
 		return legal.get(tried.reduce((a, b) => b[1].visits > a[1].visits ? b : a)[0]);
 	}
 
+	const setsFor = (pool, id) => (guesser = guesser || require('./guess')(Dex)).setsFor(pool, id);
+
+	/** What is known, plus what clues say. `odds` holds one number per set in setsFor. The other modes never see the clues. */
+	function withClues(known, pool, odds) {
+		return Object.fromEntries(Object.entries(known).map(([id, facts]) => {
+			const {item = facts.likely, likely, not, ...rest} = facts;
+			return [id, {...rest, item, clues: {not: not || [], odds: odds[id] ? new Map(setsFor(pool, odds[id].species).map((set, i) => [set, odds[id].odds[i]])) : null}}];
+		}));
+	}
+
 	/** Several versions of the battle as `sideId` might imagine it, for the Kotlin search. */
-	function guesses(battle, sideId, known, {count, mode, seed, pool, style}) {
+	function guesses(battle, sideId, known, {count, mode, seed, pool, style, odds = {}}) {
+		if (mode === 'real-clues') known = withClues(known, pool, odds);
 		const {random, snapshot} = prepare(battle, seed);
 		return Array.from({length: count}, () => dump(copy(snapshot, sideId, known, mode, random, pool && {pool, style}).battle));
 	}
 
-	return {search, guesses, copy, evaluate};
+	return {search, guesses, copy, evaluate, setsFor};
 };
 
 const FORMAT_ID = 'arenasearch';

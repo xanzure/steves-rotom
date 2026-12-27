@@ -3,6 +3,7 @@ package com.xanzure.stevesrotom.arena
 import com.google.gson.JsonObject
 import com.xanzure.stevesrotom.brain.BattleEvent
 import com.xanzure.stevesrotom.brain.BattleView
+import com.xanzure.stevesrotom.brain.Candidate
 import com.xanzure.stevesrotom.brain.Field
 import com.xanzure.stevesrotom.brain.FoeMon
 import com.xanzure.stevesrotom.brain.MoveDex
@@ -28,7 +29,16 @@ class Turn(
     private val around: BattleView?
 ) {
     /** Asks for versions of the battle with everything hidden made up. Set by [Showdown]. */
-    var guesses: (count: Int, mode: String) -> List<SimState> = { _, _ -> emptyList() }
+    var guesses: (count: Int, mode: String, odds: Map<String, Odds>) -> List<SimState> = { _, _, _ -> emptyList() }
+
+    /** What guesses are learned from: samples, stats or both. See make-team.js. */
+    var source = "samples"
+
+    /** Every real set known for the species of an opponent's Pokémon. Set by [Showdown]. */
+    var sets: (id: String) -> RealSets = { RealSets("", emptyList()) }
+    class RealSets(val species: String, val sets: List<Candidate>)
+    /** How well each of those sets fits, in the same order. */
+    class Odds(val species: String, val odds: List<Double>)
 
     val view: BattleView? get() = around
 

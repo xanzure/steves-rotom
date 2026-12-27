@@ -15,6 +15,9 @@
  * It may also first send {"guess": 16, "mode": "guess"} to get that many versions of the
  * battle, {"states": [...]}, in which everything hidden from this player is made up.
  *
+ * With mode "real-clues" the arena can first ask {"sets": "b3"} for the real sets of an opponent's
+ * species, and send how well each fits as "odds": {"b3": [1, 0.05]} along with the guess.
+ *
  * A view holds only what a player in that seat could know. Our own side comes
  * from the request Showdown sends that player; the opponent is limited to what is
  * on screen. Its item and ability are passed on once a message has named them.
@@ -25,7 +28,7 @@ const readline = require('readline');
 const root = path.resolve(process.argv[2]);
 const {Battle} = require(path.join(root, 'sim/battle'));
 const {Dex} = require(path.join(root, 'sim/dex'));
-const {makeTeam, community} = require('./make-team')(root);
+const {makeTeam, pool} = require('./make-team')(root);
 
 const MAX_TURNS = 300;
 
@@ -84,6 +87,9 @@ function foeView(mon, known) {
 	};
 }
 
+/** Everything a species might have as its ability. */
+const abilitiesOf = species => Object.values(species.abilities).map(toID);
+
 const layers = side => Object.fromEntries(Object.entries(side.sideConditions).map(([id, state]) => [id, state.layers || 1]));
 
 /** Messages after which the last decision's view of the battle no longer holds. */
@@ -91,8 +97,11 @@ const CHANGES = new Set([
 	'switch', 'drag', 'replace', 'detailschange', '-formechange', '-transform', '-terastallize', '-boost', '-unboost', '-setboost', '-swapboost',
 	'-invertboost', '-clearboost', '-clearallboost', '-clearpositiveboost', '-clearnegativeboost', '-copyboost', '-status', '-curestatus',
 	'-weather', '-fieldstart', '-fieldend', '-sidestart', '-sideend', '-swapsideconditions', '-item', '-enditem', '-ability', '-endability',
-	'-start', '-end', '-activate', '-singlemove',
+	'-start', '-end', '-activate', '-singlemove', '-singleturn',
 ]);
+
+/** HP as a share, from "63/100 par" or "0 fnt". */
+const hpOf = text => { const [hp, max] = text.split(' ')[0].split('/').map(Number); return max ? hp / max : 0; };
 
 class Game {
 	constructor({seed, swap, teams: split}) {
@@ -116,6 +125,65 @@ class Game {
 		/** Sides whose Pokemon on the field is transformed, so its moves are not its own. */
 		this.transformed = new Set();
 		this.misread = 0;
+		/** For absences(): who is out on each side, what it has done, and what has been checked. */
+		this.out = {};
+		this.rocks = {};
+	}
+
+	/**
+	 * Items a Pokemon can't be holding, or must be, because something didn't happen: no Leftovers healing,
+	 * no Life Orb recoil, no Stealth Rock damage, two moves in one stay. Kept in `known` as `not` and `likely`.
+	 */
+	absences(line) {
+		const [, kind, who = '', what = '', extra = ''] = line.split('|');
+		const side = who.slice(0, 2);
+		const mon = this.out[side];
+		const rule = (m, field, value) => {
+			const known = this.known[m.id] = this.known[m.id] || {};
+			// Once an item has been seen or lost, what it holds now says nothing about its set.
+			if (known.item !== undefined) return;
+			if (field === 'likely') known.likely = value;
+			else known.not = [...new Set([...known.not || [], ...value])];
+		};
+		const mayHave = (m, ...abilities) => abilitiesOf(m.species).some(a => abilities.includes(a));
+		if (['move', 'switch', 'drag', 'turn', 'upkeep', ''].includes(kind)) {
+			for (const m of Object.values(this.out)) {
+				if (m.dealt && !m.recoiled && !mayHave(m, 'sheerforce', 'magicguard')) rule(m, 'not', ['lifeorb']);
+				// When both sides send someone in, the damage comes after the second switch.
+				if (kind === 'switch' && m.facedRocks) continue;
+				if (m.facedRocks && !mayHave(m, 'magicguard')) m.rocked ? rule(m, 'not', ['heavydutyboots']) : rule(m, 'likely', 'heavydutyboots');
+				m.dealt = m.recoiled = m.facedRocks = m.rocked = false;
+			}
+		}
+		if (kind === 'switch' || kind === 'drag') {
+			const species = Dex.species.get(what.split(',')[0]);
+			this.out[side] = {id: who.slice(5), species, moves: new Set(), hp: hpOf(extra), facedRocks: !!this.rocks[side]};
+		} else if (kind === '-sidestart' && line.includes('Stealth Rock')) this.rocks[side] = true;
+		else if (kind === '-sideend' && line.includes('Stealth Rock')) this.rocks[side] = false;
+		else if (kind === '-swapsideconditions') this.rocks = {p1: this.rocks.p2, p2: this.rocks.p1};
+		else if (kind === '') for (const m of Object.values(this.out)) m.before = m.hp;
+		else if (kind === 'upkeep') {
+			for (const m of Object.values(this.out)) {
+				if (m.hp > 0 && m.before < 1 && !m.healed) rule(m, 'not', m.species.types.includes('Poison') ? ['leftovers', 'blacksludge'] : ['leftovers']);
+				m.healed = false;
+			}
+		} else if (!mon) return;
+		else if (kind === 'move') {
+			this.attacker = side;
+			if (/\[from\]/.test(line)) { this.attacker = null; return; }
+			const move = Dex.moves.get(what);
+			if (move.id === 'struggle') return;
+			mon.moves.add(move.id);
+			if (mon.moves.size > 1) rule(mon, 'not', ['choiceband', 'choicespecs', 'choicescarf']);
+			if (move.category === 'Status') rule(mon, 'not', ['assaultvest']);
+		} else if (['-damage', '-heal', '-sethp'].includes(kind)) {
+			mon.hp = hpOf(what);
+			if (line.includes('Stealth Rock')) mon.rocked = true;
+			if (line.includes('item: Life Orb')) mon.recoiled = true;
+			if (kind === '-heal' && /Leftovers|Black Sludge/.test(line)) mon.healed = true;
+			const foe = this.out[side === 'p1' ? 'p2' : 'p1'];
+			if (kind === '-damage' && !line.includes('[from]') && this.attacker && this.attacker !== side && foe) foe.dealt = true;
+		} else if (kind === 'faint') mon.hp = 0;
 	}
 
 	/** What this player has been shown since it last decided, in order. */
@@ -153,7 +221,11 @@ class Game {
 
 	/** Reads abilities, items, moves and who has been out from messages, the way an attentive player would. */
 	reveals() {
+		let skip = false;
 		for (const line of this.battle.log.slice(this.knownRead)) {
+			// After "|split|" comes the exact version for one player and then the public one.
+			if (!skip) this.absences(line);
+			skip = line.startsWith('|split|');
 			const [, kind, who = '', what = ''] = line.split('|');
 			const subject = /^p[12][a-z]: (.+)/.exec(who);
 			const other = /\[of\] p[12][a-z]: ([^|]+)/.exec(line);
@@ -258,11 +330,21 @@ class Game {
 		return (this.seed * 2 + (this.swap ? 1 : 0)) * 10000 + this.searches++;
 	}
 
-	guess(count, mode) {
+	/** Every real set for an opponent's species, for the arena to compare with what has happened. */
+	sets(id, source) {
+		searcher = searcher || require('./search')(root);
+		const mon = this.asked.foe.pokemon.find(p => p.uuid === id);
+		const species = mon.transformed ? mon.baseSpecies : mon.species;
+		return {species: species.id, sets: searcher.setsFor(pool(source), species.id).map(set => ({
+			stats: this.battle.spreadModify(species.baseStats, {...set, level: mon.level}), ability: set.ability, item: set.item,
+		}))};
+	}
+
+	guess(count, mode, odds, source) {
 		searcher = searcher || require('./search')(root);
 		// Bots learn from the pool only, never from the teams they are tested on. Only the 'real-style' mode, a measuring tool, is told the opponent's true style.
 		const style = mode === 'real-style' ? this.styles[this.asked.id === 'p1' ? 1 : 0] : null;
-		return searcher.guesses(this.battle, this.asked.id, this.known, {count, mode, seed: this.searchSeed(), pool: mode.startsWith('real') ? community('pool') : null, style});
+		return searcher.guesses(this.battle, this.asked.id, this.known, {count, mode, seed: this.searchSeed(), pool: mode.startsWith('real') ? pool(source) : null, style, odds});
 	}
 
 	/** Turns "search <iterations> <depth> <mode>" into the choice the search picks. */
@@ -294,8 +376,12 @@ send({
 let game = null;
 readline.createInterface({input: process.stdin}).on('line', line => {
 	const message = JSON.parse(line);
+	if (message.sets) {
+		send(game.sets(message.sets, message.from));
+		return;
+	}
 	if (message.guess) {
-		send({states: game.guess(message.guess, message.mode)});
+		send({states: game.guess(message.guess, message.mode, message.odds, message.from)});
 		return;
 	}
 	if (message.start) game = new Game(message.start);

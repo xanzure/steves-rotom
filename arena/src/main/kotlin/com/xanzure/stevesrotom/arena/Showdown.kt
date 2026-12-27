@@ -45,9 +45,13 @@ class Showdown : AutoCloseable {
         while (!message.has("end")) {
             val side = if (message["decide"].asString == "p1") 0 else 1
             val turn = Turn.parse(message.getAsJsonObject("view"), dex)
-            turn.guesses = { count, mode ->
-                send(mapOf("guess" to count, "mode" to mode))
+            turn.guesses = { count, mode, odds ->
+                send(mapOf("guess" to count, "mode" to mode, "odds" to odds, "from" to turn.source))
                 read().getAsJsonArray("states").map { EngineState.load(it.asJsonObject) }
+            }
+            turn.sets = { id ->
+                send(mapOf("sets" to id, "from" to turn.source))
+                GSON.fromJson(read(), Turn.RealSets::class.java)
             }
             // Up to the next message, because that is when a search the bot asked for is done.
             val started = System.nanoTime()

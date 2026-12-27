@@ -5,6 +5,7 @@ import com.xanzure.stevesrotom.brain.BattleInference
 import com.xanzure.stevesrotom.brain.BattleMemory
 import com.xanzure.stevesrotom.brain.Estimates
 import com.xanzure.stevesrotom.brain.MoveDex
+import com.xanzure.stevesrotom.brain.Clues
 import com.xanzure.stevesrotom.brain.MoveInfo
 import com.xanzure.stevesrotom.brain.OwnMon
 import com.xanzure.stevesrotom.brain.Position
@@ -98,7 +99,7 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
     private val depth = settings.getValue("depth").toInt()
     private val lines = settings.getValue("lines").toInt()
     private val guesses = settings.getValue("guesses").toInt()
-    private val mode = listOf("guess", "cheat", "peek-species", "peek-moves", "peek-items", "peek-all", "peek-seen", "real", "real-style")[settings.getValue("cheat").toInt()]
+    private val mode = listOf("guess", "cheat", "peek-species", "peek-moves", "peek-items", "peek-all", "peek-seen", "real", "real-style", "real-peek-build", "real-peek-set", "real-clues")[settings.getValue("cheat").toInt()]
     private val explore = settings.getValue("explore")
     private val foeExplore = settings.getValue("foeexplore")
     private val scale = settings.getValue("scale")
@@ -108,10 +109,22 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
     private val sweep = settings.getValue("sweep")
     private val answer = settings.getValue("answer")
 
+    private val clues = Clues()
+    private val source = listOf("samples", "stats", "both")[settings.getValue("from").toInt()]
+    private val sets = HashMap<String, Turn.RealSets>()
+
     override fun choose(turn: Turn): String {
         turn.foe?.let { met += it.id }
+        turn.source = source
+        if (mode == "real-clues") {
+            turn.events.forEach(clues::observe)
+            clues.onDecision(turn.view)
+        }
         if (turn.legal.size < 2) return turn.legal.firstOrNull() ?: "default"
-        val states = turn.guesses(guesses, mode)
+        val states = turn.guesses(guesses, mode, clues.subjects.associateWith { id ->
+            val real = sets.getOrPut(id) { turn.sets(id) }
+            Turn.Odds(real.species, clues.odds(id, real.species, real.sets))
+        })
         // Our own Pokémon keep their names in every guess, so this tells which side we are.
         val side = states[0].sides.indexOfFirst { s -> s.mons.any { it.id == turn.active.id } }
         val ruledOut = if (surprises) emptySet() else states[0].sides[1 - side].mons.map { it.id }.filter { it !in met }.map { ">$it" }.toSet()
@@ -128,6 +141,9 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
          * species, 3 only moves, 4 only items and abilities, 5 all three, 6 all
          * three but only for Pokémon already seen. Never a result to quote.
          * 7 is no cheat: it guesses from community teams (see teams.js). 8 does too, but is told the opponent's true style.
+         * 9 and 10 add the true item, ability and training of Pokémon already seen, 10 also their moves.
+         * 11 is 7 plus clues from damage, speed and items that never show, and no cheat.
+         * from: what 7 to 11 learn from: 0 sample teams, 1 usage statistics, 2 both.
          * surprises: 1 lets the search expect switches
          * to Pokémon not seen yet, which are pure invention.
          * explore: how much to try choices that look worse.
@@ -135,7 +151,7 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
          * scale: points ahead that count as 73% likely to win.
          * sweep, answer: points for [WinPlan]'s two parts, 0 to go without.
          */
-        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 0.0, "surprises" to 0.0, "explore" to 0.25, "foeexplore" to 0.12, "scale" to Position.SCALE, "sweep" to 0.0, "answer" to 0.0)
+        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 0.0, "surprises" to 0.0, "explore" to 0.25, "foeexplore" to 0.12, "scale" to Position.SCALE, "sweep" to 0.0, "answer" to 0.0, "from" to 0.0)
     }
 }
 

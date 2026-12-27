@@ -73,6 +73,22 @@ class BrainTest {
         assertEquals(122, memory.inference.speedBound(gyarados)?.atMost)
     }
 
+    @Test
+    fun `damage and move order point to the right set`() {
+        fun set(attack: Int, speed: Int) = Candidate(mapOf("hp" to 170, "atk" to attack, "def" to 99, "spa" to 80, "spd" to 120, "spe" to speed), "moxie", "")
+        val (slow, strong, weak) = listOf(set(200, 60), set(200, 160), set(120, 160))
+        val attacker = Estimates(view(), BattleInference()).them(ability = "moxie", item = "", stats = mapOf("atk" to 200))
+        val hit = Damage.of(fall, attacker, Estimates(view(), BattleInference()).us)
+        val clues = Clues()
+        clues.onDecision(view())
+        clues.observe(BattleEvent.Used("foe", false, fall))
+        clues.observe(BattleEvent.Hp("us", true, garchomp.hp - hit.rolls[8], byMove = true))
+        clues.observe(BattleEvent.Used("us", true, claw))
+        val odds = clues.odds("foe", gyarados.species, listOf(slow, strong, weak))
+        assertEquals(1.0, odds[1])
+        assertTrue(odds[0] <= 0.05 && odds[2] <= 0.05, "$odds")
+    }
+
     /** Switch-ins that would faint once scored 0, above survivors with a negative score. */
     @Test
     fun `a switch that would faint never ranks above one that lives`() {

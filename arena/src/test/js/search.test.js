@@ -55,6 +55,17 @@ test('guesses learned from real teams hold nothing hidden, and fit what was seen
 	assert.ok(hidden.filter(s => s === 'pelipper').length > 20, 'a team with the same Gyarados should be the usual guess: ' + hidden);
 });
 
+test('clues change the guesses, and still nothing hidden gets in', () => {
+	const set = (item, moves) => ({...mon('', 'gyarados', moves), item, evs: {hp: 252}, ivs: {hp: 31}});
+	const pool = [{style: 'rain', sets: [set('leftovers', ['waterfall'])]}, {style: 'rain', sets: [set('choiceband', ['waterfall'])]}, {style: 'sun', sets: [set('lifeorb', ['waterfall'])]}];
+	const items = (team, facts, odds) => guesses(battle(team), 'p1', {b0: {seen: true, ...facts}}, {count: 40, mode: 'real-clues', seed: 5, pool, odds: {b0: {species: 'gyarados', odds}}})
+		.map(state => state.sides[1].mons[0].item);
+	assert.deepStrictEqual(items(THEIRS, {not: ['leftovers']}, [1, 1, 1]), items(HIDDEN, {not: ['leftovers']}, [1, 1, 1]));
+	const count = (list, item) => list.filter(i => i === item).length;
+	assert.ok(count(items(THEIRS, {not: ['leftovers']}, [1, 1, 1]), 'leftovers') < 5, 'no Leftovers healing was seen');
+	assert.ok(count(items(THEIRS, {}, [0.001, 0.001, 1]), 'lifeorb') > 35, 'only the Life Orb set fits the damage');
+});
+
 test('a choice the opponent has already made does not leak', () => {
 	const [b, c] = [battle(THEIRS), battle(THEIRS)];
 	b.sides[1].choose('move 1');

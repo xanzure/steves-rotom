@@ -40,5 +40,12 @@ module.exports = root => {
 		return Object.assign(sets, {style});
 	}
 
-	return {makeTeam, community};
+	const sources = {};
+	/** Teams a bot may learn from: the sample teams' pool, ones made from usage statistics (see stats.js), or both. */
+	function pool(source = 'samples') {
+		const stats = () => JSON.parse(fs.readFileSync(path.join(path.dirname(FILE), 'stats.json'), 'utf8'));
+		return sources[source] = sources[source] || {samples: () => community('pool'), stats, both: () => [...community('pool'), ...stats()]}[source]();
+	}
+
+	return {makeTeam, community, pool};
 };
