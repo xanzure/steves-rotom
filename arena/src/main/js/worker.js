@@ -8,10 +8,14 @@
  *   arena  -> {"choose": "move 2"}
  *   worker -> {"end": "p1" | "p2" | "", "turns": 31, "rejected": 0}
  *
+ * Instead of a Showdown choice the arena may send "search <iterations> <depth> <mode>",
+ * mode being "guess" or "cheat". search.js then picks the choice on copies of the
+ * battle, which only this process has, and it is played like any other.
+ *
  * A view holds only what a player in that seat could know. Our own side comes
  * from the request Showdown sends that player; the opponent is limited to what is
  * on screen. Its item and ability are passed on once a message has named them.
- * Hidden details (stats, unseen moves, team) never leave this file.
+ * Hidden details (stats, unseen moves, team) are never sent to the arena.
  */
 const path = require('path');
 const readline = require('readline');
@@ -27,6 +31,9 @@ const FORMAT = {
 	mod: 'cobblemon', gameType: 'singles', gen: 9, effectType: 'Format',
 	ruleset: ['Obtainable', '+Past', '+Unobtainable'],
 };
+
+/** search.js, loaded on the first search so that everything else works without it. */
+let searcher = null;
 
 const send = message => process.stdout.write(JSON.stringify(message) + '\n');
 const types = list => list.map(t => t.toLowerCase());
@@ -110,9 +117,14 @@ class Game {
 		this.logRead = {p1: 0, p2: 0};
 		this.rejected = 0;
 		this.asked = null;
-		/** What messages have said about each Pokemon: {ability, item}. */
+		this.seed = seed;
+		this.swap = swap;
+		this.searches = 0;
+		/** What messages have said about each Pokemon: {ability, item, seen, moves}. */
 		this.known = {};
 		this.knownRead = 0;
+		/** Sides whose Pokemon on the field is transformed, so its moves are not its own. */
+		this.transformed = new Set();
 		this.misread = 0;
 	}
 
@@ -149,7 +161,7 @@ class Game {
 		return events;
 	}
 
-	/** Reads abilities and items out of messages, the way an attentive player would. */
+	/** Reads abilities, items, moves and who has been out from messages, the way an attentive player would. */
 	reveals() {
 		for (const line of this.battle.log.slice(this.knownRead)) {
 			const [, kind, who = '', what = ''] = line.split('|');
@@ -165,6 +177,19 @@ class Game {
 				if (owner && !gone) learn(owner, cause[1], toID(cause[2]));
 			}
 			if (!subject) continue;
+			const side = who.slice(0, 2);
+			if (['switch', 'drag'].includes(kind)) this.transformed.delete(side);
+			if (['switch', 'drag', 'replace'].includes(kind)) learn(subject[1], 'seen', true);
+			if (kind === '-transform') this.transformed.add(side);
+			if (kind === 'move' && !this.transformed.has(side)) {
+				// As in events(): a called move was not chosen.
+				const from = /\[from\] ?([^|]+)/.exec(line);
+				const move = Dex.moves.get(what).id;
+				const moves = (this.known[subject[1]] || {}).moves || [];
+				if ((!from || toID(from[1]) === 'lockedmove') && move !== 'struggle' && !moves.includes(move)) {
+					learn(subject[1], 'moves', [...moves, move]);
+				}
+			}
 			// As One announces itself as three abilities, but Calyrex only ever has the one.
 			if (kind === '-ability' && /As One|Unnerve|(Chilling|Grim) Neigh/.test(line)) continue;
 			if (kind === '-ability') learn(subject[1], 'ability', toID(what));
@@ -174,13 +199,16 @@ class Game {
 			if (kind === '-activate' && what.startsWith('ability: ') && what !== 'ability: Tera Shift') learn(subject[1], 'ability', toID(what.slice(9)));
 		}
 		this.knownRead = this.battle.log.length;
-		// Compared with the truth only to test this function; the players never see the count.
+		return this.known;
+	}
+
+	/** Compares reveals() with the truth, only to test it; the players never see the count. */
+	countMisreads() {
 		for (const p of this.battle.sides.map(s => s.active[0])) {
 			const known = p && !p.fainted && !p.illusion && !p.transformed && this.known[p.uuid];
 			if (!known) continue;
 			if (known.ability && known.ability !== p.ability || known.item !== undefined && known.item !== p.item) this.misread++;
 		}
-		return this.known;
 	}
 
 	view(side) {
@@ -191,6 +219,10 @@ class Game {
 		const reviving = forced && request.side.pokemon.some(p => p.reviving);
 		const slots = forced ? [] : request.active[0].moves;
 		const canSwitch = forced || !request.active[0].trapped;
+		// Read at every decision, so that a search never works from old news.
+		const known = this.reveals();
+		const foeOut = foe && !foe.fainted;
+		if (foeOut) this.countMisreads();
 		return {
 			events: this.events(side),
 			forced,
@@ -200,7 +232,7 @@ class Game {
 			ourFainted: side.totalFainted, theirFainted: side.foe.totalFainted,
 			moves: slots.map(m => ({id: m.id, pp: m.pp === undefined ? 1 : m.pp, disabled: !!m.disabled})),
 			bench: side.pokemon.filter(p => !p.isActive && !p.fainted).map(ownView),
-			foe: foe && !foe.fainted ? foeView(foe, this.reveals()[(foe.illusion || foe).uuid] || {}) : null,
+			foe: foeOut ? foeView(foe, known[(foe.illusion || foe).uuid] || {}) : null,
 			foeTeamSize: side.foe.pokemon.length,
 			switches: canSwitch ?
 				side.pokemon.map((p, i) => ({id: p.uuid, slot: i + 1, ok: !p.isActive && (reviving ? p.fainted : !p.fainted)}))
@@ -231,7 +263,17 @@ class Game {
 		}
 	}
 
+	/** Turns "search <iterations> <depth> <mode>" into the choice the search picks. */
+	search(request) {
+		const [, iterations, depth, mode] = request.split(' ');
+		// Differs for every search of every game, and is the same on every run.
+		const seed = (this.seed * 2 + (this.swap ? 1 : 0)) * 10000 + this.searches++;
+		searcher = searcher || require('./search')(root);
+		return searcher.search(this.battle, this.asked.id, this.known, {iterations: +iterations, depth: +depth, mode, seed});
+	}
+
 	choose(choice) {
+		if (choice.startsWith('search ')) choice = this.search(choice);
 		if (this.asked.choose(choice)) return;
 		// Usually a switch blocked by something the player could not see, such as Arena Trap.
 		this.rejected++;

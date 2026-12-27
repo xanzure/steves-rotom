@@ -6,7 +6,11 @@ import kotlin.concurrent.thread
 import kotlin.math.sqrt
 
 /** Two games with the same teams and dice, with the teams swapped for the second. */
-data class PairResult(val seed: Int, val points: Double, val turns: Int, val ties: Int, val rejected: Int)
+data class PairResult(
+    val seed: Int, val points: Double, val turns: Int, val ties: Int, val rejected: Int,
+    /** Time spent deciding and number of decisions, for bot a and then bot b. */
+    val nanos: List<Long>, val decisions: List<Int>
+)
 
 /** Plays [pairs] pairs of games between two bots and returns one row per pair. */
 fun playMatch(a: String, b: String, pairs: Int, firstSeed: Int, workers: Int): List<PairResult> {
@@ -28,7 +32,8 @@ fun playMatch(a: String, b: String, pairs: Int, firstSeed: Int, workers: Int): L
                         rows += PairResult(
                             seed,
                             games.sumOf { if (it.winner == "p1") 1.0 else if (it.winner == "") 0.5 else 0.0 } / 2,
-                            games.sumOf { it.turns }, games.count { it.winner == "" }, games.sumOf { it.rejected }
+                            games.sumOf { it.turns }, games.count { it.winner == "" }, games.sumOf { it.rejected },
+                            List(2) { side -> games.sumOf { it.nanos[side] } }, List(2) { side -> games.sumOf { it.decisions[side] } }
                         )
                     }
                 }
@@ -46,6 +51,8 @@ fun main(args: Array<String>) {
     val games = options["games"]?.toInt() ?: 1000
     val seed = options["seed"]?.toInt() ?: 1
     val workers = options["workers"]?.toInt() ?: (Runtime.getRuntime().availableProcessors() - 2).coerceAtLeast(1)
+    options["iterations"]?.let { searchIterations = it.toInt() }
+    options["depth"]?.let { searchDepth = it.toInt() }
     val matches = if ("a" in options || "b" in options) {
         listOf((options["a"] ?: "advisor") to (options["b"] ?: "maxdamage"))
     } else {
@@ -61,11 +68,12 @@ fun main(args: Array<String>) {
         // Games in a pair share teams, so the pair is the independent sample, not the game.
         val spread = sqrt(rows.sumOf { (it.points - mean) * (it.points - mean) } / (n - 1).coerceAtLeast(1))
         val margin = 1.96 * spread / sqrt(n.toDouble())
+        val (msA, msB) = List(2) { side -> rows.sumOf { it.nanos[side] } / 1e6 / rows.sumOf { it.decisions[side] } }
         println(
-            "%-10s vs %-10s %5.1f%% wins  (95%%: %.1f to %.1f)  %.1f turns/game  %d ties  %d rejected  %.0fs".format(
+            "%-10s vs %-10s %5.1f%% wins  (95%%: %.1f to %.1f)  %.1f turns/game  %d ties  %d rejected  %.0fs  %.2f / %.2f ms/decision".format(
                 a, b, mean * 100, (mean - margin) * 100, (mean + margin) * 100,
                 rows.sumOf { it.turns } / (2.0 * n), rows.sumOf { it.ties }, rows.sumOf { it.rejected },
-                (System.nanoTime() - started) / 1e9
+                (System.nanoTime() - started) / 1e9, msA, msB
             )
         )
     }

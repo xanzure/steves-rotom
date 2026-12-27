@@ -72,4 +72,15 @@ class ArenaTest {
     fun `abilities and items are read correctly from messages`() = Showdown().use { engine ->
         assertEquals(0, (1..60).sumOf { engine.play(it, false, MaxDamageBot(), MaxDamageBot()).misread })
     }
+
+    /** Among them: what the opponent hides must not change what the search picks. */
+    @Test
+    fun `the search and set guesser pass their own tests`() {
+        val tests = File("src/test/js").listFiles { f -> f.name.endsWith(".test.js") }!!.map { it.path }
+        assertTrue(tests.isNotEmpty())
+        val run = ProcessBuilder(listOf("node", "--test") + tests).redirectErrorStream(true)
+            .apply { environment()["SHOWDOWN"] = System.getProperty("showdown") }.start()
+        val output = run.inputStream.bufferedReader().readText()
+        assertEquals(0, run.waitFor(), output)
+    }
 }

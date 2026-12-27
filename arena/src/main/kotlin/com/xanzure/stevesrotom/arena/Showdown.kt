@@ -22,22 +22,38 @@ class Showdown : AutoCloseable {
         type["id"].asString to type.getAsJsonObject("damageTaken").entrySet().associate { it.key to it.value.asInt }
     }
 
-    data class Result(val winner: String, val turns: Int, val rejected: Int, val misread: Int, val choices: List<String>)
+    data class Result(val winner: String, val turns: Int, val rejected: Int, val misread: Int, val choices: List<String>) {
+        // Outside the constructor so that equal battles stay equal: no two runs take as long.
+        /** Time spent on the decisions of p1 and p2. */
+        val nanos = LongArray(2)
+        /** How many decisions p1 and p2 made. */
+        val decisions = IntArray(2)
+    }
 
     /** Plays one battle to the end. The same arguments always give the same battle. */
     fun play(seed: Int, swap: Boolean, p1: Bot, p2: Bot): Result {
         val choices = mutableListOf<String>()
+        val nanos = LongArray(2)
+        val decisions = IntArray(2)
         send(mapOf("start" to mapOf("seed" to seed, "swap" to swap)))
-        while (true) {
-            val message = read()
-            message["end"]?.let {
-                return Result(it.asString, message["turns"].asInt, message["rejected"].asInt, message["misread"].asInt, choices)
-            }
-            val bot = if (message["decide"].asString == "p1") p1 else p2
-            val choice = bot.choose(Turn.parse(message.getAsJsonObject("view"), dex))
+        var message = read()
+        while (!message.has("end")) {
+            val side = if (message["decide"].asString == "p1") 0 else 1
+            val turn = Turn.parse(message.getAsJsonObject("view"), dex)
+            // Up to the next message, because that is when a search the bot asked for is done.
+            val started = System.nanoTime()
+            val choice = (if (side == 0) p1 else p2).choose(turn)
             choices += choice
             send(mapOf("choose" to choice))
+            message = read()
+            nanos[side] += System.nanoTime() - started
+            decisions[side]++
         }
+        return Result(message["end"].asString, message["turns"].asInt, message["rejected"].asInt, message["misread"].asInt, choices)
+            .also {
+                nanos.copyInto(it.nanos)
+                decisions.copyInto(it.decisions)
+            }
     }
 
     private fun send(message: Any) {

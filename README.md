@@ -38,7 +38,9 @@ The arena plays full 6v6 singles battles on the Showdown engine that ships insid
 ./gradlew :arena:run --args="--games 2000 --seed 1000"
 ```
 
-Pass `--a` and `--b` to pick the bots: `random`, `maxdamage`, `advisor`, or `advisor-stay` (the advisor without its switching advice).
+Pass `--a` and `--b` to pick the bots: `random`, `maxdamage`, `advisor`, or `advisor-stay` (the advisor without its switching advice), or `search`.
+
+`search` looks several turns ahead with Monte Carlo tree search on copies of the battle. It guesses what it can't see of the opponent's team, and runs only in the arena. Set `--iterations` and `--depth` to choose how much it looks ahead. `search-cheat` sees the real team and exists only as an upper limit.
 
 Current one-turn advisor, 2,000 games per match from seed 500001, with 95% confidence intervals:
 

@@ -1,0 +1,65 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('path');
+const root = path.resolve(process.env.SHOWDOWN);
+const {Battle} = require(path.join(root, 'sim/battle'));
+const {Dex} = require(path.join(root, 'sim/dex'));
+const {State} = require(path.join(root, 'sim/state'));
+const {search, copy} = require('../../main/js/search')(root);
+
+const FORMAT = {mod: 'cobblemon', gameType: 'singles', gen: 9, effectType: 'Format', ruleset: ['Obtainable', '+Past', '+Unobtainable']};
+const OPTIONS = {iterations: 60, depth: 2, mode: 'guess', seed: 5};
+
+const mon = (uuid, species, moves, extra = {}) => ({
+	uuid, species, name: species, level: 80, gender: 'M', nature: 'Serious', ability: 'pressure', item: 'leftovers', moves,
+	movesInfo: moves.map(id => ({pp: Dex.moves.get(id).pp, maxPp: Dex.moves.get(id).pp})), ...extra,
+});
+const OURS = [mon('a0', 'garchomp', ['earthquake', 'dragonclaw', 'swordsdance', 'uturn']), mon('a1', 'corviknight', ['bravebird', 'roost', 'bodypress'])];
+
+function battle(theirs, ours = OURS) {
+	return new Battle({format: FORMAT, seed: [1, 2, 3, 4], p1: {name: 'p1', team: structuredClone(ours)}, p2: {name: 'p2', team: structuredClone(theirs)}});
+}
+
+// Two opponents that look the same on turn 1: only the lead's species, level and gender are on screen.
+const THEIRS = [mon('b0', 'gyarados', ['waterfall', 'icefang']), mon('b1', 'blissey', ['softboiled', 'seismictoss'])];
+const HIDDEN = [
+	mon('b0', 'gyarados', ['thunder', 'hydropump'], {item: 'choicescarf', ability: 'moldbreaker', nature: 'Timid', evs: {spa: 252, spe: 252}}),
+	mon('b1', 'kyogre', ['surf', 'icebeam'], {level: 100, item: 'choicespecs'}),
+];
+const KNOWN = {b0: {seen: true}};
+
+test('nothing the opponent hides changes the choice', () => {
+	for (let seed = 1; seed <= 5; seed++) {
+		const [a, b] = [THEIRS, HIDDEN].map(team => search(battle(team), 'p1', KNOWN, {...OPTIONS, seed}));
+		assert.strictEqual(a, b);
+	}
+});
+
+test('a choice the opponent has already made does not leak', () => {
+	const [b, c] = [battle(THEIRS), battle(THEIRS)];
+	b.sides[1].choose('move 1');
+	c.sides[1].choose('switch 2');
+	assert.strictEqual(search(b, 'p1', KNOWN, OPTIONS), search(c, 'p1', KNOWN, OPTIONS));
+	assert.strictEqual(copy(JSON.parse(JSON.stringify(State.serializeBattle(b))), 'p1', KNOWN, 'guess', () => 0.5).foe.choice.actions.length, 0);
+});
+
+test('searching leaves the real battle alone', () => {
+	const b = battle(THEIRS);
+	const before = JSON.stringify(State.serializeBattle(b));
+	search(b, 'p1', KNOWN, OPTIONS);
+	assert.strictEqual(JSON.stringify(State.serializeBattle(b)), before);
+});
+
+test("copies keep Cobblemon's rules", () => {
+	const b = battle(THEIRS);
+	search(b, 'p1', KNOWN, OPTIONS);
+	const side = copy({...JSON.parse(JSON.stringify(State.serializeBattle(b))), formatid: 'arenasearch'}, 'p1', KNOWN, 'guess', () => 0.5);
+	assert.strictEqual(side.battle.dex.currentMod, 'cobblemon');
+	assert.strictEqual(side.foe.active[0].species.id, 'gyarados');
+});
+
+test('takes a knockout that wins the game', () => {
+	const b = battle([mon('b0', 'magcargo', ['flamethrower'])], [mon('a0', 'garchomp', ['swordsdance', 'dragonclaw', 'earthquake'])]);
+	assert.strictEqual(search(b, 'p1', KNOWN, OPTIONS), 'move 3');
+});
