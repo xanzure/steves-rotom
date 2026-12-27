@@ -12,6 +12,7 @@
  * measure how much the missing information costs.
  */
 const path = require('path');
+const {dump} = require('./dump');
 
 /** Balance between trying the best-looking choice and trying others. Values are 0 to 1. */
 const EXPLORE = 0.5;
@@ -109,7 +110,7 @@ module.exports = root => {
 			// Keep everything on screen, and swap out what is not.
 			const percent = Math.ceil(mon.hp / mon.maxhp * 100) / 100; // players only see whole percents
 			mon.set = set;
-			mon.baseMoveSlots = guess.baseMoveSlots.map(slot => mon.baseMoveSlots.find(old => old.id === slot.id) || slot);
+			mon.baseMoveSlots = guess.baseMoveSlots.map(slot => (facts.moves || []).includes(slot.id) && mon.baseMoveSlots.find(old => old.id === slot.id) || slot);
 			mon.baseStoredStats = guess.baseStoredStats;
 			mon.maxhp = guess.maxhp;
 			mon.baseMaxhp = guess.baseMaxhp;
@@ -222,10 +223,8 @@ module.exports = root => {
 		return value;
 	}
 
-	/** Returns the choice for `sideId` to make now, in Showdown's notation. */
-	function search(battle, sideId, known, {iterations, depth, mode, seed}) {
-		const legal = choices(battle.sides.find(s => s.id === sideId));
-		if (legal.size === 1) return [...legal.values()][0];
+	/** Seeded dice, and the battle as text to make copies from. */
+	function prepare(battle, seed) {
 		let state = seed >>> 0;
 		const random = () => { // mulberry32
 			state = state + 0x6D2B79F5 >>> 0;
@@ -236,6 +235,14 @@ module.exports = root => {
 		// Copies look their rules up by name. Without this they would silently use plain Gen 9 rules.
 		const snapshot = JSON.parse(JSON.stringify({...State.serializeBattle(battle), log: [], inputLog: [], formatid: FORMAT_ID}));
 		if (!Dex.formats.rulesetCache.has(FORMAT_ID)) Dex.formats.rulesetCache.set(FORMAT_ID, battle.format);
+		return {random, snapshot};
+	}
+
+	/** Returns the choice for `sideId` to make now, in Showdown's notation. */
+	function search(battle, sideId, known, {iterations, depth, mode, seed}) {
+		const legal = choices(battle.sides.find(s => s.id === sideId));
+		if (legal.size === 1) return [...legal.values()][0];
+		const {random, snapshot} = prepare(battle, seed);
 
 		const tree = newNode();
 		for (let i = 0; i < iterations; i++) explore(tree, copy(snapshot, sideId, known, mode, random), depth, random);
@@ -245,7 +252,13 @@ module.exports = root => {
 		return legal.get(tried.reduce((a, b) => b[1].visits > a[1].visits ? b : a)[0]);
 	}
 
-	return {search, copy, evaluate};
+	/** Several versions of the battle as `sideId` might imagine it, for the Kotlin search. */
+	function guesses(battle, sideId, known, {count, mode, seed}) {
+		const {random, snapshot} = prepare(battle, seed);
+		return Array.from({length: count}, () => dump(copy(snapshot, sideId, known, mode, random).battle));
+	}
+
+	return {search, guesses, copy, evaluate};
 };
 
 const FORMAT_ID = 'arenasearch';

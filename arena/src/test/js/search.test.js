@@ -6,7 +6,7 @@ const root = path.resolve(process.env.SHOWDOWN);
 const {Battle} = require(path.join(root, 'sim/battle'));
 const {Dex} = require(path.join(root, 'sim/dex'));
 const {State} = require(path.join(root, 'sim/state'));
-const {search, copy} = require('../../main/js/search')(root);
+const {search, guesses, copy} = require('../../main/js/search')(root);
 
 const FORMAT = {mod: 'cobblemon', gameType: 'singles', gen: 9, effectType: 'Format', ruleset: ['Obtainable', '+Past', '+Unobtainable']};
 const OPTIONS = {iterations: 60, depth: 2, mode: 'guess', seed: 5};
@@ -34,6 +34,13 @@ test('nothing the opponent hides changes the choice', () => {
 		const [a, b] = [THEIRS, HIDDEN].map(team => search(battle(team), 'p1', KNOWN, {...OPTIONS, seed}));
 		assert.strictEqual(a, b);
 	}
+});
+
+test('the guesses given to the Kotlin search hold nothing hidden', () => {
+	const [a, b] = [THEIRS, HIDDEN].map(team => guesses(battle(team), 'p1', KNOWN, {count: 8, mode: 'guess', seed: 5}));
+	assert.deepStrictEqual(a, b);
+	const [c, d] = [THEIRS, HIDDEN].map(team => guesses(battle(team), 'p1', KNOWN, {count: 1, mode: 'cheat', seed: 5}));
+	assert.notDeepStrictEqual(c, d);
 });
 
 test('a choice the opponent has already made does not leak', () => {

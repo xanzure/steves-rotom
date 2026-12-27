@@ -7,6 +7,8 @@ import com.xanzure.stevesrotom.brain.Estimates
 import com.xanzure.stevesrotom.brain.MoveDex
 import com.xanzure.stevesrotom.brain.MoveInfo
 import com.xanzure.stevesrotom.brain.OwnMon
+import com.xanzure.stevesrotom.brain.Search
+import java.util.SplittableRandom
 import kotlin.random.Random
 
 /** A player. A new one is made for every battle, so it may keep state. */
@@ -24,12 +26,20 @@ val BOTS: Map<String, (MoveDex, Int) -> Bot> = mapOf(
     // Four times the lines of "search", to measure what more thinking is worth.
     "search-4x" to { _, _ -> SearchBot("guess", 4) },
     // Sees the opponent's real team. Only an upper limit, never a result to quote.
-    "search-cheat" to { _, _ -> SearchBot("cheat") }
+    "search-cheat" to { _, _ -> SearchBot("cheat") },
+    // The same search on our own simulator, which gets through far more lines.
+    "fast" to { _, seed -> FastSearchBot(seed, "guess") },
+    "fast-cheat" to { _, seed -> FastSearchBot(seed, "cheat") }
 )
 
 /** How much the search bots look ahead. Set by --iterations and --depth. */
 var searchIterations = 100
 var searchDepth = 3
+
+var fastIterations = 5_000
+var fastDepth = 3
+/** How many different guesses at the opponent's team one decision is spread over. */
+var fastGuesses = 16
 
 /** Picks evenly from everything legal, switches included. */
 class RandomBot(seed: Int) : Bot {
@@ -69,6 +79,24 @@ class MaxDamageBot : Bot {
  */
 class SearchBot(private val mode: String, private val effort: Int = 1) : Bot {
     override fun choose(turn: Turn) = "search ${searchIterations * effort} $searchDepth $mode"
+}
+
+/**
+ * Searches with the brain's own [Search] and [Simulator]. worker.js only supplies the guesses.
+ * @param mode as for [SearchBot]
+ */
+class FastSearchBot(seed: Int, private val mode: String) : Bot {
+    private val random = SplittableRandom(seed.toLong())
+
+    override fun choose(turn: Turn): String {
+        if (turn.legal.size < 2) return turn.legal.firstOrNull() ?: "default"
+        // Our own Pokémon keep their names in every guess, so this tells which side we are.
+        val guesses = turn.guesses(fastGuesses, mode)
+        val side = guesses[0].sides.indexOfFirst { s -> s.mons.any { it.id == turn.active.id } }
+        val names = turn.moves.filter { it.usable }.associate { it.move.id to turn.moveChoice(it.move.id) } + turn.switches.map { (id, slot) -> ">$id" to "switch $slot" }
+        val tried = Search(fastDepth, random).run(side, guesses, fastIterations)
+        return names.keys.maxByOrNull { tried[it]?.visits ?: -1 }?.let(names::get) ?: "default"
+    }
 }
 
 /**

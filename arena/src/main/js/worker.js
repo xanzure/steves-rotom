@@ -12,6 +12,9 @@
  * mode being "guess" or "cheat". search.js then picks the choice on copies of the
  * battle, which only this process has, and it is played like any other.
  *
+ * It may also first send {"guess": 16, "mode": "guess"} to get that many versions of the
+ * battle, {"states": [...]}, in which everything hidden from this player is made up.
+ *
  * A view holds only what a player in that seat could know. Our own side comes
  * from the request Showdown sends that player; the opponent is limited to what is
  * on screen. Its item and ability are passed on once a message has named them.
@@ -263,13 +266,21 @@ class Game {
 		}
 	}
 
+	/** Differs for every search of every game, and is the same on every run. */
+	searchSeed() {
+		return (this.seed * 2 + (this.swap ? 1 : 0)) * 10000 + this.searches++;
+	}
+
+	guess(count, mode) {
+		searcher = searcher || require('./search')(root);
+		return searcher.guesses(this.battle, this.asked.id, this.known, {count, mode, seed: this.searchSeed()});
+	}
+
 	/** Turns "search <iterations> <depth> <mode>" into the choice the search picks. */
 	search(request) {
 		const [, iterations, depth, mode] = request.split(' ');
-		// Differs for every search of every game, and is the same on every run.
-		const seed = (this.seed * 2 + (this.swap ? 1 : 0)) * 10000 + this.searches++;
 		searcher = searcher || require('./search')(root);
-		return searcher.search(this.battle, this.asked.id, this.known, {iterations: +iterations, depth: +depth, mode, seed});
+		return searcher.search(this.battle, this.asked.id, this.known, {iterations: +iterations, depth: +depth, mode, seed: this.searchSeed()});
 	}
 
 	choose(choice) {
@@ -294,6 +305,10 @@ send({
 let game = null;
 readline.createInterface({input: process.stdin}).on('line', line => {
 	const message = JSON.parse(line);
+	if (message.guess) {
+		send({states: game.guess(message.guess, message.mode)});
+		return;
+	}
 	if (message.start) game = new Game(message.start);
 	else game.choose(message.choose);
 	game.next();

@@ -40,6 +40,10 @@ class Showdown : AutoCloseable {
         while (!message.has("end")) {
             val side = if (message["decide"].asString == "p1") 0 else 1
             val turn = Turn.parse(message.getAsJsonObject("view"), dex)
+            turn.guesses = { count, mode ->
+                send(mapOf("guess" to count, "mode" to mode))
+                read().getAsJsonArray("states").map { EngineState.load(it.asJsonObject) }
+            }
             // Up to the next message, because that is when a search the bot asked for is done.
             val started = System.nanoTime()
             val choice = (if (side == 0) p1 else p2).choose(turn)

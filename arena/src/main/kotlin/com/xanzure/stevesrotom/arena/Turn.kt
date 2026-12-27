@@ -9,6 +9,7 @@ import com.xanzure.stevesrotom.brain.MoveDex
 import com.xanzure.stevesrotom.brain.MoveInfo
 import com.xanzure.stevesrotom.brain.MoveSlot
 import com.xanzure.stevesrotom.brain.OwnMon
+import com.xanzure.stevesrotom.brain.SimState
 
 /** One decision, as seen by the player making it. */
 class Turn(
@@ -26,6 +27,9 @@ class Turn(
     val switches: Map<String, Int>,
     private val around: BattleView?
 ) {
+    /** Asks for versions of the battle with everything hidden made up. Set by [Showdown]. */
+    var guesses: (count: Int, mode: String) -> List<SimState> = { _, _ -> emptyList() }
+
     val view: BattleView? get() = around
 
     /** Every legal choice, in Showdown's notation. */

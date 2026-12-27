@@ -54,6 +54,9 @@ fun main(args: Array<String>) {
     val workers = options["workers"]?.toInt() ?: (Runtime.getRuntime().availableProcessors() - 2).coerceAtLeast(1)
     options["iterations"]?.let { searchIterations = it.toInt() }
     options["depth"]?.let { searchDepth = it.toInt() }
+    options["fast-iterations"]?.let { fastIterations = it.toInt() }
+    options["fast-depth"]?.let { fastDepth = it.toInt() }
+    options["guesses"]?.let { fastGuesses = it.toInt() }
     val matches = if ("a" in options || "b" in options) {
         listOf((options["a"] ?: "advisor") to (options["b"] ?: "maxdamage"))
     } else {
