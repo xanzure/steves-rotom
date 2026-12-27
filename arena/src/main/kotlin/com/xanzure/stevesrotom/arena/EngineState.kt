@@ -54,8 +54,10 @@ object EngineState {
         fun slots(key: String) = json.getAsJsonArray(key).map { it.asJsonArray }
         fun types(key: String) = json.getAsJsonArray(key).map { it.asString }
         val base = slots("baseMoves")
+        // Hidden Power's type depends on who uses it.
+        fun info(id: String) = Mechanics.info(id).let { if (id == "hiddenpower") it.copy(type = json.text("hiddenPower")) else it }
         val sheet = Sheet(
-            json.text("id"), json.int("level"), json.int("maxHp"), json.ints("baseStats") - "hp", base.map { Mechanics.info(it[0].asString) },
+            json.text("id"), json.int("level"), json.int("maxHp"), json.ints("baseStats") - "hp", base.map { info(it[0].asString) },
             json["weightKg"].asDouble, json.text("gender"), json.int("friendship")
         )
         val mon = SimMon(sheet, json.text("baseSpecies"), types("baseTypes"), json.text("baseAbility"), json.text("item"), IntArray(base.size) { base[it][1].asInt })
@@ -70,7 +72,7 @@ object EngineState {
         mon.stats = json.ints("stats")
         mon.boosts = json.ints("boosts")
         val now = slots("moves")
-        mon.moves = now.map { Mechanics.info(it[0].asString) }
+        mon.moves = now.map { info(it[0].asString) }
         mon.pp = IntArray(now.size) { now[it][1].asInt }
         mon.lastMove = json.text("lastMove")
         mon.moveActions = json.int("moveActions")

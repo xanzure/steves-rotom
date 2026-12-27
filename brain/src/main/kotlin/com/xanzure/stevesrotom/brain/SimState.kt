@@ -64,6 +64,8 @@ class SimMon private constructor(val sheet: Sheet) {
     var hurtThisTurn = false
     var raisedThisTurn = false
     var loweredThisTurn = false
+    /** Its stats just fell, which sets off an Eject Pack once the current action is over. */
+    var ejecting = false
     var lastMoveFailed = false
     /** Damage of the last physical and special hit this turn, for Counter and Mirror Coat. */
     var physicalHit = 0

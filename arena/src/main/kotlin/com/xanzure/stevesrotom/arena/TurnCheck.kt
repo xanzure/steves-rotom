@@ -26,7 +26,7 @@ object TurnCheck {
             thread {
                 val process = ProcessBuilder(
                     "node", File(System.getProperty("worker")).resolveSibling("turn-cases.js").path,
-                    System.getProperty("showdown"), "${firstSeed + w * each}", "$each"
+                    System.getProperty("showdown"), "${firstSeed + w * each}", "$each", realTeams ?: ""
                 ).redirectError(ProcessBuilder.Redirect.INHERIT).start()
                 process.inputStream.bufferedReader().forEachLine { line ->
                     val case = JsonParser.parseString(line).asJsonObject
@@ -136,6 +136,7 @@ object TurnCheck {
 @JvmName("turns")
 fun turnCheck(args: List<String>) {
     val options = args.chunked(2).associate { (key, value) -> key.removePrefix("--") to value }
+    realTeams = options["teams"]
     val started = System.nanoTime()
     val report = TurnCheck.run(options["seed"]?.toInt() ?: 1, options["battles"]?.toInt() ?: 350, options["workers"]?.toInt() ?: 7)
     val n = report.turns

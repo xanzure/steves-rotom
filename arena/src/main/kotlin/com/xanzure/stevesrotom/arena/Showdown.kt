@@ -7,6 +7,9 @@ import com.xanzure.stevesrotom.brain.MoveDex
 import com.xanzure.stevesrotom.brain.MoveInfo
 import java.io.File
 
+/** Which split of the community teams to play with: pool, dev or final. Null plays random teams. Set by --teams. */
+var realTeams: String? = null
+
 /** One Node process running battles, one at a time. See worker.js for the protocol. */
 class Showdown : AutoCloseable {
     private val process = ProcessBuilder(
@@ -22,7 +25,9 @@ class Showdown : AutoCloseable {
         type["id"].asString to type.getAsJsonObject("damageTaken").entrySet().associate { it.key to it.value.asInt }
     }
 
-    data class Result(val winner: String, val turns: Int, val rejected: Int, val misread: Int, val choices: List<String>) {
+    data class Result(val winner: String, val turns: Int, val rejected: Int, val misread: Int, val choices: List<String>,
+                      /** The style of p1's and p2's team, or blank for random teams. */
+                      val styles: List<String> = listOf("", "")) {
         // Outside the constructor so that equal battles stay equal: no two runs take as long.
         /** Time spent on the decisions of p1 and p2. */
         val nanos = LongArray(2)
@@ -35,7 +40,7 @@ class Showdown : AutoCloseable {
         val choices = mutableListOf<String>()
         val nanos = LongArray(2)
         val decisions = IntArray(2)
-        send(mapOf("start" to mapOf("seed" to seed, "swap" to swap)))
+        send(mapOf("start" to mapOf("seed" to seed, "swap" to swap, "teams" to realTeams)))
         var message = read()
         while (!message.has("end")) {
             val side = if (message["decide"].asString == "p1") 0 else 1
@@ -53,7 +58,7 @@ class Showdown : AutoCloseable {
             nanos[side] += System.nanoTime() - started
             decisions[side]++
         }
-        return Result(message["end"].asString, message["turns"].asInt, message["rejected"].asInt, message["misread"].asInt, choices)
+        return Result(message["end"].asString, message["turns"].asInt, message["rejected"].asInt, message["misread"].asInt, choices, message.getAsJsonArray("styles").map { it.asString })
             .also {
                 nanos.copyInto(it.nanos)
                 decisions.copyInto(it.decisions)

@@ -177,7 +177,7 @@ internal class SimEffects(private val sim: Simulator) {
             val new = (old + by2).coerceIn(-6, 6)
             if (new == old) continue
             changed = true
-            if (new < old) { lowered = true; mon.loweredThisTurn = true } else mon.raisedThisTurn = true
+            if (new < old) { lowered = true; mon.loweredThisTurn = true; mon.ejecting = true } else mon.raisedThisTurn = true
             if (new == 0) next.remove(stat) else next[stat] = new
         }
         if (changed) mon.boosts = next

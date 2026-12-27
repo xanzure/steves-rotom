@@ -25,7 +25,7 @@ function mon(p) {
 		time: p.statusState.time || 0, stage: p.statusState.stage || 0, ability: p.ability, baseAbility: p.baseAbility,
 		item: p.item, lastItem: p.lastItem, boosts: Object.fromEntries(Object.entries(p.boosts).filter(([, v]) => v)),
 		moves: p.moveSlots.map(s => [s.id, s.pp]), baseMoves: p.baseMoveSlots.map(s => [s.id, s.pp]), volatiles: effects(p.volatiles), weightKg: p.weighthg / 10, gender: p.gender,
-		friendship: p.happiness, lastMove: p.lastMove ? p.lastMove.id : '', moveActions: p.activeMoveActions, activeTurns: p.activeTurns,
+		hiddenPower: toID(p.hpType || 'dark'), friendship: p.happiness, lastMove: p.lastMove ? p.lastMove.id : '', moveActions: p.activeMoveActions, activeTurns: p.activeTurns,
 		newlySwitched: p.newlySwitched, fainted: p.fainted, hurt: !!p.hurtThisTurn, timesAttacked: p.timesAttacked,
 		illusion: !!p.illusion, transformed: p.transformed, used: !!p.swordBoost || !!p.shieldBoost || !!p.abilityState.battleBondTriggered,
 		lastFailed: p.moveLastTurnResult === false, typeChanged: !!p.abilityState.protean || !!p.abilityState.libero,

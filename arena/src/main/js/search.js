@@ -91,9 +91,14 @@ module.exports = root => {
 	}
 
 	/** Fills in everything about the opponent that `side` has not been shown. */
-	function hideAndGuess(battle, side, known, random, mode) {
+	function hideAndGuess(battle, side, known, random, mode, teams) {
 		guesser = guesser || require('./guess')(Dex);
 		const foe = side.foe;
+		const shown = mon => (known[(mon.illusion || mon).uuid] || {}).seen || mon.isActive;
+		const speciesOf = mon => (mon.transformed && !mon.illusion ? mon.baseSpecies : (mon.illusion || mon).species).id;
+		// With real teams to learn from, imagine one that fits everything seen so far.
+		const imagined = teams && guesser.imagine(teams.pool, teams.style, foe.pokemon.filter(shown).map(mon =>
+			({species: speciesOf(mon), ...known[(mon.illusion || mon).uuid]})), random);
 		foe.pokemon.forEach((mon, i) => {
 			const disguise = mon.illusion;
 			const uuid = (disguise || mon).uuid;
@@ -105,7 +110,7 @@ module.exports = root => {
 				level: seen || mode === 'peek-species' || mode === 'peek-all' ? base.level : side.active[0].level,
 				gender: seen ? base.gender || 'N' : undefined,
 				moves: seen || mode === 'peek-all' ? facts.moves || [] : [], ...(seen || mode !== 'peek-seen' ? {ability: facts.ability, item: facts.item} : {}),
-			}, random);
+			}, random, imagined, !seen);
 			set.uuid = mon.uuid;
 			const guess = new Pokemon(set, foe);
 			foe.team[foe.team.indexOf(mon.set)] = set;
@@ -163,14 +168,14 @@ module.exports = root => {
 	}
 
 	/** A playable copy, with `side` still to choose and nothing given away about the other player's choice. */
-	function copy(state, sideId, known, mode, random) {
+	function copy(state, sideId, known, mode, random, teams) {
 		const battle = State.deserializeBattle(state);
 		battle.log = [];
 		battle.inputLog = [];
 		battle.prng = new PRNG([0, 0, 0, 0].map(() => Math.floor(random() * 0x10000)));
 		const side = battle.sides.find(s => s.id === sideId);
 		for (const s of battle.sides) s.clearChoice();
-		if (mode !== 'cheat') hideAndGuess(battle, side, known, random, mode);
+		if (mode !== 'cheat') hideAndGuess(battle, side, known, random, mode, teams);
 		rerollTimers(battle, random);
 		battle.getRequests(battle.requestState).forEach((request, i) => { battle.sides[i].activeRequest = request; });
 		return side;
@@ -260,9 +265,9 @@ module.exports = root => {
 	}
 
 	/** Several versions of the battle as `sideId` might imagine it, for the Kotlin search. */
-	function guesses(battle, sideId, known, {count, mode, seed}) {
+	function guesses(battle, sideId, known, {count, mode, seed, pool, style}) {
 		const {random, snapshot} = prepare(battle, seed);
-		return Array.from({length: count}, () => dump(copy(snapshot, sideId, known, mode, random).battle));
+		return Array.from({length: count}, () => dump(copy(snapshot, sideId, known, mode, random, pool && {pool, style}).battle));
 	}
 
 	return {search, guesses, copy, evaluate};

@@ -43,6 +43,18 @@ test('the guesses given to the Kotlin search hold nothing hidden', () => {
 	assert.notDeepStrictEqual(c, d);
 });
 
+test('guesses learned from real teams hold nothing hidden, and fit what was seen', () => {
+	const set = (species, moves) => ({...mon('', species, moves), evs: {hp: 252}, ivs: {hp: 31}});
+	const pool = [
+		{style: 'rain', sets: [set('gyarados', ['waterfall', 'dragondance']), set('pelipper', ['hurricane', 'roost'])]},
+		{style: 'stall', sets: [set('toxapex', ['recover', 'toxic']), set('blissey', ['softboiled'])]},
+	];
+	const real = team => guesses(battle(team), 'p1', KNOWN, {count: 30, mode: 'real', seed: 5, pool});
+	assert.deepStrictEqual(real(THEIRS), real(HIDDEN));
+	const hidden = real(THEIRS).map(state => state.sides[1].mons[1].species);
+	assert.ok(hidden.filter(s => s === 'pelipper').length > 20, 'a team with the same Gyarados should be the usual guess: ' + hidden);
+});
+
 test('a choice the opponent has already made does not leak', () => {
 	const [b, c] = [battle(THEIRS), battle(THEIRS)];
 	b.sides[1].choose('move 1');

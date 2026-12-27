@@ -3,7 +3,7 @@
  * Runs battles on Cobblemon's own Showdown build and asks the arena for every
  * decision. Usage: node worker.js <showdown dir>. One JSON object per line, both ways.
  *
- *   arena  -> {"start": {"seed": 7, "swap": false}}
+ *   arena  -> {"start": {"seed": 7, "swap": false}}, or with "teams": "dev" for real teams
  *   worker -> {"decide": "p1", "view": {...}}
  *   arena  -> {"choose": "move 2"}
  *   worker -> {"end": "p1" | "p2" | "", "turns": 31, "rejected": 0}
@@ -25,7 +25,7 @@ const readline = require('readline');
 const root = path.resolve(process.argv[2]);
 const {Battle} = require(path.join(root, 'sim/battle'));
 const {Dex} = require(path.join(root, 'sim/dex'));
-const {Teams} = require(path.join(root, 'sim/teams'));
+const {makeTeam, community} = require('./make-team')(root);
 
 const MAX_TURNS = 300;
 
@@ -40,20 +40,6 @@ let searcher = null;
 
 const send = message => process.stdout.write(JSON.stringify(message) + '\n');
 const types = list => list.map(t => t.toLowerCase());
-
-function makeTeam(seed, prefix) {
-	const team = Teams.getGenerator('gen9randombattle', seed).getTeam();
-	team.forEach((set, i) => {
-		set.uuid = prefix + i;
-		// Cobblemon tracks PP per Pokemon, so its engine needs it spelled out.
-		set.movesInfo = set.moves.map(id => {
-			const move = Dex.moves.get(id);
-			const pp = move.noPPBoosts ? move.pp : Math.floor(move.pp * 8 / 5);
-			return {pp, maxPp: pp};
-		});
-	});
-	return team;
-}
 
 const toID = text => ('' + text).toLowerCase().replace(/[^a-z0-9]+/g, '');
 
@@ -109,10 +95,11 @@ const CHANGES = new Set([
 ]);
 
 class Game {
-	constructor({seed, swap}) {
+	constructor({seed, swap, teams: split}) {
 		// Swapping hands each player the other's team, so a pair of games cancels out team luck.
-		const teams = [makeTeam([seed, 1, 0, 0], 'a'), makeTeam([seed, 2, 0, 0], 'b')];
+		const teams = [makeTeam([seed, 1, 0, 0], 'a', split), makeTeam([seed, 2, 0, 0], 'b', split)];
 		if (swap) teams.reverse();
+		this.styles = teams.map(t => t.style);
 		this.battle = new Battle({
 			format: FORMAT, seed: [seed, 3, 0, 0],
 			p1: {name: 'p1', team: teams[0]}, p2: {name: 'p2', team: teams[1]},
@@ -248,7 +235,7 @@ class Game {
 		const battle = this.battle;
 		for (;;) {
 			if (battle.ended || battle.turn > MAX_TURNS) {
-				send({end: battle.ended ? battle.winner || '' : '', turns: battle.turn, rejected: this.rejected, misread: this.misread});
+				send({end: battle.ended ? battle.winner || '' : '', turns: battle.turn, rejected: this.rejected, misread: this.misread, styles: this.styles});
 				return false;
 			}
 			if (battle.allChoicesDone()) {
@@ -273,7 +260,9 @@ class Game {
 
 	guess(count, mode) {
 		searcher = searcher || require('./search')(root);
-		return searcher.guesses(this.battle, this.asked.id, this.known, {count, mode, seed: this.searchSeed()});
+		// Bots learn from the pool only, never from the teams they are tested on. Only the 'real-style' mode, a measuring tool, is told the opponent's true style.
+		const style = mode === 'real-style' ? this.styles[this.asked.id === 'p1' ? 1 : 0] : null;
+		return searcher.guesses(this.battle, this.asked.id, this.known, {count, mode, seed: this.searchSeed(), pool: mode.startsWith('real') ? community('pool') : null, style});
 	}
 
 	/** Turns "search <iterations> <depth> <mode>" into the choice the search picks. */

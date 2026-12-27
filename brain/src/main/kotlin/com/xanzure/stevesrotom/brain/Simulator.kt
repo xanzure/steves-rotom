@@ -59,7 +59,7 @@ class Simulator(val state: SimState, val dice: Dice) {
             if (pick[0] == '>') switches += SimAction(Kind.SWITCH, side, pick.substring(1))
             else {
                 val mon = s.active
-                val move = if (pick == "recharge") RECHARGE else Mechanics.info(pick)
+                val move = if (pick == "recharge") RECHARGE else mon.moves.firstOrNull { it.id == pick } ?: Mechanics.info(pick)
                 queue += SimAction(Kind.MOVE, side, mon.id, move, early = fx.actsEarly(side, move))
             }
         }
@@ -85,7 +85,7 @@ class Simulator(val state: SimState, val dice: Dice) {
             when (action.kind) {
                 Kind.SWITCH -> {
                     if (state.sides[action.side].switchReason == "revivalblessing") revive(action)
-                    else if (switchIn(action.side, action.monId, state.sides[action.side].switchReason)) {
+                    else if (!pursued(action) && switchIn(action.side, action.monId, state.sides[action.side].switchReason)) {
                         val enter = SimAction(Kind.ENTER, action.side, action.monId)
                         if (pending > 1) entered += enter else queue.addFirst(enter)
                     }
@@ -111,6 +111,10 @@ class Simulator(val state: SimState, val dice: Dice) {
             if (faint()) return
             fx.update()
             if (faint()) return
+            for (side in 0..1) state.sides[side].let { s ->
+                if (s.active.ejecting && s.active.alive && fx.item(s.active) == "ejectpack" && s.canSwitch()) { fx.useItem(s.active); leaving[side] = "ejectpack" }
+                s.active.ejecting = false
+            }
             // Once nothing is left to do this turn, whoever fainted is replaced.
             if (queue.isEmpty()) for (side in 0..1) if (state.sides[side].active.fainted) leaving[side] = ""
             var asked = false
@@ -165,6 +169,16 @@ class Simulator(val state: SimState, val dice: Dice) {
         queue.firstOrNull { it.kind == Kind.MOVE && it.side == side && it.monId == state.sides[side].active.id }?.move
 
     // ---- Switching ----------------------------------------------------------
+
+    /** Pursuit strikes first, at double power, when its target chooses to leave. True if that knocks it out. */
+    private fun pursued(action: SimAction): Boolean {
+        val s = state.sides[action.side]
+        if (s.switchReason.isNotEmpty() || !s.active.alive) return false
+        val chase = queue.firstOrNull { it.kind == Kind.MOVE && it.side != action.side && it.move?.id == "pursuit" } ?: return false
+        queue.remove(chase)
+        runMove(chase.side, chase.move!!.copy(power = 2 * chase.move.power, accuracy = -1.0))
+        return s.active.hp <= 0
+    }
 
     internal fun switchIn(side: Int, id: String, reason: String): Boolean {
         val s = state.sides[side]
@@ -344,6 +358,9 @@ class Simulator(val state: SimState, val dice: Dice) {
         val target = state.sides[foeSide].active
         val data = picked.data
         val flags = data.set("flags")
+        if (fx.ability(user) == "stancechange" && !user.transformed) {
+            if (!picked.status) fx.reshape(user, "aegislashblade") else if (picked.id == "kingsshield") fx.reshape(user, "aegislash")
+        }
         val move = rules.adjust(side, picked)
         val aimed = data["target"] !in SELF_TARGETS && !(move.id == "curse" && !user.hasType("ghost"))
 
@@ -436,6 +453,7 @@ class Simulator(val state: SimState, val dice: Dice) {
         val data = move.data
         val preview = strike.preview
         rules.beforeHit(side, move)
+        if (Mechanics.item(fx.item(user))["gem"] == preview.type && "pledgecombo" !in flags) fx.useItem(user)
         if (move.id == "surf" && fx.ability(user) == "gulpmissile" && user.species == "cramorant" && !user.transformed) user.species = if (user.hp <= user.maxHp / 2) "cramorantgorging" else "cramorantgulping"
         var hits = when {
             answer > 0 -> 1

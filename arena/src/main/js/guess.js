@@ -3,6 +3,9 @@
  * Fills in the parts of a Pokemon a player has not seen with a plausible guess,
  * from what anyone could look up about its species. It deliberately uses nothing
  * from the random battle generator: the arena's opponents come from there.
+ *
+ * Given real teams to learn from, it draws on those first: a team that resembles what has
+ * been seen supplies the Pokemon still hidden and the likeliest sets.
  */
 
 /** Attacks nobody would guess: they only work under a condition, or land late. */
@@ -93,7 +96,53 @@ module.exports = Dex => {
 		return moves;
 	}
 
-	function guessSet({species: id, level, gender, moves: revealed, ability, item}, random) {
+	/** Draws from a list in proportion to a weight. */
+	function draw(list, weight, random) {
+		const weights = list.map(weight);
+		let left = random() * weights.reduce((a, b) => a + b, 0);
+		return list.find((_, i) => (left -= weights[i]) < 0) || list[list.length - 1];
+	}
+
+	/** Hidden Power is announced without its type. */
+	const shownAs = move => move.startsWith('hiddenpower') ? 'hiddenpower' : move;
+
+	/** How well a real set explains what is known: each thing it gets wrong makes it far less likely. */
+	const fit = (set, {moves = [], ability, item}) => 0.05 ** (moves.filter(m => !set.moves.map(shownAs).includes(m)).length +
+		(ability !== undefined && set.ability !== ability) + (item ? set.item !== item : 0));
+
+	/**
+	 * Picks a real team the opponent might be using. Every Pokemon in common makes a team likelier.
+	 * With `style` only teams of that style count, which no player could be sure of.
+	 */
+	function imagine(pool, style, seen, random) {
+		const teams = style ? pool.filter(t => t.style === style) : pool;
+		const team = draw(teams, t => seen.reduce((w, mon) => {
+			const set = t.sets.find(s => s.species === mon.species);
+			return set ? w * (1 + 20 * fit(set, mon)) : w;
+		}, 1), random);
+		const met = new Set(seen.map(mon => mon.species));
+		return {pool, team, spare: team.sets.filter(s => !met.has(s.species))};
+	}
+
+	/** A real set for this species that fits what is known, preferably from the imagined team. */
+	function recall({pool, team}, id, known, random) {
+		const own = team.sets.find(s => s.species === id);
+		const sets = pool.flatMap(t => t.sets).filter(s => s.species === id);
+		return sets.length ? draw(sets, s => (s === own ? sets.length : 1) * fit(s, known), random) : null;
+	}
+
+	function guessSet({species: id, level, gender, moves: revealed, ability, item}, random, imagined, unseen) {
+		const real = imagined && (unseen ? imagined.spare.splice(Math.floor(random() * imagined.spare.length), 1)[0] :
+			recall(imagined, id, {moves: revealed, ability, item}, random));
+		if (real) {
+			const shown = real.moves.filter(m => revealed.includes(shownAs(m)));
+			const others = revealed.filter(m => !real.moves.map(shownAs).includes(m));
+			const moves = [...new Set([...shown, ...others, ...real.moves])].slice(0, Math.max(4, revealed.length));
+			return withPp({
+				...real, evs: {...real.evs}, ivs: {...real.ivs}, name: Dex.species.get(real.species).name, level, moves,
+				gender: gender !== undefined ? gender : real.gender, ability: ability !== undefined ? ability : real.ability, item: item !== undefined ? item : real.item,
+			});
+		}
 		const known = facts(id);
 		const {species} = known;
 		const set = {
@@ -104,6 +153,10 @@ module.exports = Dex => {
 			nature: 'Serious', evs: stats(84), ivs: stats(31),
 		};
 		set.moves = guessMoves(known, revealed, random);
+		return withPp(set);
+	}
+
+	function withPp(set) {
 		set.movesInfo = set.moves.map(m => {
 			const move = Dex.moves.get(m);
 			const pp = move.noPPBoosts ? move.pp : Math.floor(move.pp * 8 / 5);
@@ -122,5 +175,5 @@ module.exports = Dex => {
 		return pick(fullyEvolved, random);
 	}
 
-	return {guessSet, randomSpecies};
+	return {guessSet, randomSpecies, imagine};
 };

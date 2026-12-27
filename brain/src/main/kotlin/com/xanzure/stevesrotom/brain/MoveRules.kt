@@ -416,7 +416,7 @@ internal class MoveRules(private val sim: Simulator) {
         }
         val self = data["target"] in Simulator.SELF_TARGETS
         val receiver = if (self) side else other
-        if (data.has("boosts")) did(fx.boost(receiver, data.stages("boosts"), side, move = if (self) null else move))
+        if (data.has("boosts")) did(fx.boost(receiver, data.stages("boosts").let { b -> if (move.id == "growth" && fx.weatherOn(user) in Matchup.SUN) b.mapValues { it.value * 2 } else b }, side, move = if (self) null else move))
         data["status"]?.let { did(fx.setStatus(receiver, it, side, move)) }
         if (data.has("selfBoosts")) did(fx.boost(side, data.stages("selfBoosts"), side))
         data["weather"]?.let { did(fx.bringWeather(user, if (it == "snowscape") "snow" else it)) }

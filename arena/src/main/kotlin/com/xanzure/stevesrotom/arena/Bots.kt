@@ -98,7 +98,7 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
     private val depth = settings.getValue("depth").toInt()
     private val lines = settings.getValue("lines").toInt()
     private val guesses = settings.getValue("guesses").toInt()
-    private val mode = listOf("guess", "cheat", "peek-species", "peek-moves", "peek-items", "peek-all", "peek-seen")[settings.getValue("cheat").toInt()]
+    private val mode = listOf("guess", "cheat", "peek-species", "peek-moves", "peek-items", "peek-all", "peek-seen", "real", "real-style")[settings.getValue("cheat").toInt()]
     private val explore = settings.getValue("explore")
     private val foeExplore = settings.getValue("foeexplore")
     private val scale = settings.getValue("scale")
@@ -127,6 +127,7 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
          * opponent's team. cheat: 1 sees the real team instead, 2 only unseen
          * species, 3 only moves, 4 only items and abilities, 5 all three, 6 all
          * three but only for Pokémon already seen. Never a result to quote.
+         * 7 is no cheat: it guesses from community teams (see teams.js). 8 does too, but is told the opponent's true style.
          * surprises: 1 lets the search expect switches
          * to Pokémon not seen yet, which are pure invention.
          * explore: how much to try choices that look worse.

@@ -2,7 +2,7 @@
 /*
  * Plays random battles in the real engine and prints every decision point: the state
  * before, both choices, and the state after. The Kotlin simulator is checked against it.
- * Usage: node turn-cases.js <showdown dir> <first seed> <battles>. One JSON object per line.
+ * Usage: node turn-cases.js <showdown dir> <first seed> <battles> [split]. One JSON object per line.
  *
  * Luck is made comparable by answering every random draw of a case with the same number.
  * Anything that happens with chance p then happens exactly when that number is below p,
@@ -13,25 +13,14 @@ const root = path.resolve(process.argv[2]);
 const {Battle} = require(path.join(root, 'sim/battle'));
 const {State} = require(path.join(root, 'sim/state'));
 const {Dex} = require(path.join(root, 'sim/dex'));
-const {Teams} = require(path.join(root, 'sim/teams'));
 const {PRNG} = require(path.join(root, 'sim/prng'));
 const {dump, legal} = require('./dump');
+const {makeTeam} = require('./make-team')(root);
+/** Optional fifth argument: which split of the community teams to use. */
+const split = process.argv[5];
 
 const FORMAT = {mod: 'cobblemon', gameType: 'singles', gen: 9, effectType: 'Format', ruleset: ['Obtainable', '+Past', '+Unobtainable']};
 const FORMAT_ID = 'arenaturns';
-
-function makeTeam(seed, prefix) {
-	const team = Teams.getGenerator('gen9randombattle', seed).getTeam();
-	team.forEach((set, i) => {
-		set.uuid = prefix + i;
-		set.movesInfo = set.moves.map(id => {
-			const move = Dex.moves.get(id);
-			const pp = move.noPPBoosts ? move.pp : Math.floor(move.pp * 8 / 5);
-			return {pp, maxPp: pp};
-		});
-	});
-	return team;
-}
 
 /** Makes every draw come out as the same fraction of its range. */
 function fix(battle, u) {
@@ -45,7 +34,7 @@ function play(seed) {
 	const rng = new PRNG([seed & 0xffff, (seed >>> 16) + 1, 11, 3]);
 	const battle = new Battle({
 		format: FORMAT, seed: [seed & 0xffff, 3, 0, 0],
-		p1: {name: 'p1', team: makeTeam([seed & 0xffff, 1, 0, 0], 'a')}, p2: {name: 'p2', team: makeTeam([seed & 0xffff, 2, 0, 0], 'b')},
+		p1: {name: 'p1', team: makeTeam([seed & 0xffff, 1, 0, 0], 'a', split)}, p2: {name: 'p2', team: makeTeam([seed & 0xffff, 2, 0, 0], 'b', split)},
 	});
 	battle.format = Object.assign(battle.format, {});
 	if (!Dex.formats.rulesetCache.has(FORMAT_ID)) Dex.formats.rulesetCache.set(FORMAT_ID, battle.format);
