@@ -49,7 +49,7 @@ class ArenaTest {
         assertTrue(rows.sumOf { it.points } / rows.size in 0.42..0.58)
     }
 
-    /** Known gaps: Beat Up, Terapagos' extra HP, and Illusion, which is skipped. */
+    /** Illusion and speed ties are skipped. */
     @Test
     fun `whole turns play out as in the engine`() {
         val report = TurnCheck.run(firstSeed = 90_001, battles = 60, workers = 4)

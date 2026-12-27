@@ -98,11 +98,11 @@ class Search(
 /** Judges a position without playing on. */
 object Position {
     /** A side ahead by this many points is judged about 73% likely to win. A healthy Pokémon is 130. */
-    private const val SCALE = 130.0
+    const val SCALE = 130.0
 
     /** How likely [side] is to win from here, 0 to 1. [extra] is points in its favour from elsewhere. */
-    fun winChance(state: SimState, side: Int, extra: Double = 0.0): Double = when (state.winner) {
-        null -> 1 / (1 + exp((points(state.sides[1 - side]) - points(state.sides[side]) - extra) / SCALE))
+    fun winChance(state: SimState, side: Int, extra: Double = 0.0, scale: Double = SCALE): Double = when (state.winner) {
+        null -> 1 / (1 + exp((points(state.sides[1 - side]) - points(state.sides[side]) - extra) / scale))
         side -> 1.0
         SimState.TIE -> 0.5
         else -> 0.0

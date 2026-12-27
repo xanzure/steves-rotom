@@ -31,6 +31,13 @@ internal class MoveRules(private val sim: Simulator) {
         return if (times == 1) move else move.copy(power = move.power * times)
     }
 
+    /** Beat Up hits once for every healthy team member, as hard as that one's species is strong. */
+    fun beatUp(side: Int): List<Double> {
+        val us = state.sides[side]
+        return us.mons.filter { it === us.active || (!it.fainted && it.status == null) }
+            .map { 5.0 + (Mechanics.species(it.species).stages("stats")[StatId.ATK] ?: 80) / 10 }
+    }
+
     /** Moves that take a turn to prepare. Returns whether it goes off now. */
     fun charge(side: Int, move: MoveInfo): Boolean {
         val user = mon(side)

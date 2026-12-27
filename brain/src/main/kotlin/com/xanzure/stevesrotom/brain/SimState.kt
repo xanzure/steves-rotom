@@ -89,7 +89,9 @@ class SimMon private constructor(val sheet: Sheet) {
     }
 
     val id get() = sheet.id
-    val maxHp get() = sheet.maxHp
+    /** Only Terapagos changes this in battle. */
+    var maxHp = sheet.maxHp
+        set(v) { field = v; cached = null }
     val alive get() = hp > 0 && !fainted
     fun has(volatile: String) = volatiles.isNotEmpty() && volatile in volatiles
     fun hasType(type: String) = type in types
@@ -106,7 +108,7 @@ class SimMon private constructor(val sheet: Sheet) {
     }
 
     fun copy() = SimMon(sheet).also {
-        it.hp = hp; it.status = status; it.statusCount = statusCount
+        it.maxHp = maxHp; it.hp = hp; it.status = status; it.statusCount = statusCount
         it.baseSpecies = baseSpecies; it.species = species; it.baseTypes = baseTypes; it.types = types
         it.baseAbility = baseAbility; it.ability = ability; it.item = item; it.lastItem = lastItem
         it.stats = stats; it.boosts = boosts; it.volatiles = volatiles

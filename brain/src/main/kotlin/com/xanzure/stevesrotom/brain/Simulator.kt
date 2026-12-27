@@ -412,12 +412,13 @@ class Simulator(val state: SimState, val dice: Dice) {
     internal inner class Strike(private val side: Int, private val move: MoveInfo, private val facts: TurnFacts) {
         private val us = state.sides[side]
         private val them = state.sides[1 - side]
+        val team = if (move.id == "beatup") rules.beatUp(side) else emptyList()
         /** The first hit, which also says what the move is up against. */
         val preview = hit(1)
 
         /** One hit with its own luck. Only [Damage.Result.rolls]'s first entry is there. */
         fun hit(number: Int): Damage.Result =
-            Damage.hit(move, us.active.fighter(us), them.active.fighter(them), state.field, if (number == 1) facts else facts.copy(hit = number), dice)
+            Damage.hit(if (team.isEmpty()) move else move.copy(power = team[number - 1]), us.active.fighter(us), them.active.fighter(them), state.field, if (number == 1) facts else facts.copy(hit = number), dice)
     }
 
     private fun accurate(side: Int, move: MoveInfo, flags: Set<String>): Boolean {
@@ -438,6 +439,7 @@ class Simulator(val state: SimState, val dice: Dice) {
         if (move.id == "surf" && fx.ability(user) == "gulpmissile" && user.species == "cramorant" && !user.transformed) user.species = if (user.hp <= user.maxHp / 2) "cramorantgorging" else "cramorantgulping"
         var hits = when {
             answer > 0 -> 1
+            strike.team.isNotEmpty() -> strike.team.size
             preview.minHits == preview.maxHits -> preview.maxHits
             data["hits"] == "2-5" && preview.minHits == 4 -> HIT_TABLE[dice.next(20)].let { if (it < 4) 5 - dice.next(2) else it }
             data["hits"] == "2-5" -> HIT_TABLE[dice.next(20)]

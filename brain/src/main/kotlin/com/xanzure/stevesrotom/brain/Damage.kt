@@ -44,7 +44,7 @@ object Damage {
 
     /** Moves whose real strength depends on something nobody can know in advance. */
     val UNPREDICTABLE = setOf(
-        "counter", "mirrorcoat", "metalburst", "comeuppance", "bide", "present", "magnitude", "psywave", "skydrop", "beatup"
+        "counter", "mirrorcoat", "metalburst", "comeuppance", "bide", "present", "magnitude", "psywave", "skydrop"
     )
 
     fun of(

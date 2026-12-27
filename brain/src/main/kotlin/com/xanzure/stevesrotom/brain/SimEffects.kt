@@ -467,9 +467,11 @@ internal class SimEffects(private val sim: Simulator) {
             "imposter" -> if (transform(side) && mon.ability != "imposter") start(side)
             "screencleaner" -> for (s in state.sides) dropConditions(s, SCREENS)
             "shieldsdown" -> shieldsDown(mon)
-            // shortcut: its maximum HP should also go up by 2 to 3%, but that is fixed on the Sheet.
             "terashift" -> if (mon.species == "terapagos") {
                 mon.baseSpecies = "terapagosterastal"
+                val gain = 2 * (Mechanics.species("terapagosterastal").stages("stats").getValue("hp") - Mechanics.species("terapagos").stages("stats").getValue("hp")) * mon.sheet.level / 100
+                mon.maxHp += gain
+                mon.hp += gain
                 mon.baseAbility = "terashell"
                 mon.ability = "terashell"
                 reshape(mon)
