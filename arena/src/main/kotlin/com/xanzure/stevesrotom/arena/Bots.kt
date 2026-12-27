@@ -21,6 +21,8 @@ val BOTS: Map<String, (MoveDex, Int) -> Bot> = mapOf(
     "advisor" to { dex, _ -> AdvisorBot(dex) },
     "advisor-stay" to { dex, _ -> AdvisorBot(dex, followSwitches = false) },
     "search" to { _, _ -> SearchBot("guess") },
+    // Four times the lines of "search", to measure what more thinking is worth.
+    "search-4x" to { _, _ -> SearchBot("guess", 4) },
     // Sees the opponent's real team. Only an upper limit, never a result to quote.
     "search-cheat" to { _, _ -> SearchBot("cheat") }
 )
@@ -65,8 +67,8 @@ class MaxDamageBot : Bot {
  * @param mode "guess" plays fair. "cheat" sees the opponent's real team: it is only
  * an upper limit, never a result to quote.
  */
-class SearchBot(private val mode: String) : Bot {
-    override fun choose(turn: Turn) = "search $searchIterations $searchDepth $mode"
+class SearchBot(private val mode: String, private val effort: Int = 1) : Bot {
+    override fun choose(turn: Turn) = "search ${searchIterations * effort} $searchDepth $mode"
 }
 
 /**
