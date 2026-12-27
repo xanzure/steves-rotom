@@ -70,10 +70,15 @@ for (const i of Dex.items.all().filter(i => i.exists && i.isNonstandard !== 'CAP
 		boosts: boostedType(i), weakens: weakens && toID(weakens[1]), gem: i.isGem && toID(i.id.slice(0, -3)),
 		plate: i.onPlate && toID(i.onPlate), memory: i.onMemory && toID(i.onMemory), drive: i.onDrive && toID(i.onDrive),
 		fling: i.fling && i.fling.basePower, gift: i.naturalGift && toID(i.naturalGift.type) + ':' + i.naturalGift.basePower,
-		fixed: i.onTakeItem === false, fixedFor: i.itemUser && i.itemUser.map(toID).join(','),
+		fixed: i.onTakeItem === false, fixedFor: i.onTakeItem && i.itemUser && i.itemUser.map(toID).join(','),
 		ignoresKlutz: i.ignoreKlutz, berry: i.isBerry,
 	});
 }
 for (const s of Dex.species.all().filter(s => s.exists && s.nfe && s.isNonstandard !== 'CAP').sort(byId)) record('unevolved', s.id, {});
+
+/** Base stats, for Pokémon that change form in the middle of a battle. */
+for (const s of Dex.species.all().filter(s => s.exists && s.isNonstandard !== 'CAP').sort(byId)) {
+	record('species', s.id, {types: s.types.map(toID).join(','), stats: stats(s.baseStats)});
+}
 
 fs.writeFileSync(process.argv[3], lines.join('\n') + '\n');

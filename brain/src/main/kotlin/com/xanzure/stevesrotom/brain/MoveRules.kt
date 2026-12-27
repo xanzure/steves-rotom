@@ -66,20 +66,27 @@ internal class MoveRules(private val sim: Simulator) {
         if (data.has("selfBoosts") && move.id !in BOOST_LAST) fx.boost(side, data.stages("selfBoosts"), side)
         if (data.has("recharges")) user.volatiles = user.volatiles + ("mustrecharge" to 2)
         when (move.id) {
-            in RAMPAGES -> {
+            in RAMPAGES -> if (!sim.copying) {
                 val now = user.volatiles["lockedmove"]
                 if (now == null) { user.volatiles = user.volatiles + ("lockedmove" to (2 + dice.next(2)) * 10 + 2); user.lockedMove = move.id }
                 else if (now / 10 >= 2) user.volatiles = user.volatiles + ("lockedmove" to now / 10 * 10 + 2)
             }
             "glaiverush" -> user.volatiles = user.volatiles + ("glaiverush" to 1)
             "diamondstorm" -> if (dice.next(100) < 50) fx.boost(side, mapOf(StatId.DEF to 2), side)
-            "burnup" -> user.types = user.types - "fire"
-            "doubleshock" -> user.types = user.types - "electric"
+            "burnup" -> user.types = user.types.map { if (it == "fire") "" else it }
+            "doubleshock" -> user.types = user.types.map { if (it == "electric") "" else it }
         }
-        if (user.has("charge") && move.type == "electric") user.volatiles = user.volatiles - "charge"
     }
 
-    fun secondaries(side: Int, move: MoveInfo, result: Damage.Result) {
+    /** Damage for a move that answers a hit: 0 when there was none. */
+    fun answer(user: SimMon, move: MoveInfo): Int = when (move.id) {
+        "counter" -> user.physicalHit * 2
+        "mirrorcoat" -> user.specialHit * 2
+        else -> maxOf(user.physicalHit, user.specialHit) * 3 / 2
+    }
+
+    /** Side effects by chance. A substitute keeps out all but what the user does to itself. */
+    fun secondaries(side: Int, move: MoveInfo, onlySelf: Boolean) {
         val extras = extras(move)
         if (extras.isEmpty()) return
         val user = mon(side)
@@ -90,7 +97,7 @@ internal class MoveRules(private val sim: Simulator) {
         val luck = if (fx.ability(user) == "serenegrace") 2 else 1
         for (extra in extras) {
             val selfish = extra.kind == "self"
-            if (guarded && !selfish) continue
+            if ((guarded || onlySelf) && !selfish) continue
             if (dice.next(100) >= extra.chance * luck) continue
             if (selfish) { fx.boost(side, extra.stages, side); continue }
             if (target.hp <= 0) continue
@@ -202,8 +209,7 @@ internal class MoveRules(private val sim: Simulator) {
             "sleeptalk" -> user.status == BattleMath.SLEEP || user.ability == "comatose"
             "noretreat" -> !user.has("noretreat")
             "auroraveil" -> fx.weather() in Matchup.SNOW
-            "destinybond" -> !user.has("destinybond")
-            "futuresight", "doomdesire" -> true
+            "destinybond" -> if (user.has("destinybond")) { user.volatiles = user.volatiles - "destinybond"; false } else true
             else -> true
         }
     }
@@ -248,7 +254,9 @@ internal class MoveRules(private val sim: Simulator) {
             "sleeptalk" -> {
                 val open = user.moves.filter { m -> m.data.set("flags").let { "nosleeptalk" !in it && "charge" !in it } }
                 if (open.isEmpty()) return false
-                sim.useMove(side, open[dice.next(open.size)])
+                val called = open[dice.next(open.size)]
+                sim.payForCalled(side, "sleeptalk", called)
+                sim.useMove(side, called)
                 return true
             }
             "substitute" -> {
@@ -378,7 +386,9 @@ internal class MoveRules(private val sim: Simulator) {
             "transform" -> return fx.transform(side)
             "roost" -> {
                 if (!fx.heal(user, Math.round(user.maxHp / 2.0).toInt())) return false
-                if (user.hasType("flying")) { user.volatiles = user.volatiles + ("roost" to 1); user.types = (user.types - "flying").ifEmpty { listOf("normal") } }
+                user.volatiles = user.volatiles + ("roost" to 1)
+                user.typesBeforeRoost = user.types
+                if (user.hasType("flying")) { user.types = (user.types - "flying").ifEmpty { listOf("normal") } }
                 return true
             }
             "noretreat" -> {
@@ -388,7 +398,7 @@ internal class MoveRules(private val sim: Simulator) {
             }
             "teleport" -> return us.canSwitch()
             "chillyreception" -> { fx.bringWeather(user, "snow"); return true }
-            "partingshot" -> return fx.boost(other, data.stages("boosts"), side, move = move)
+            "partingshot" -> return fx.boost(other, mapOf(StatId.ATK to -1, StatId.SPA to -1), side, move = move)
             "stockpile", "swallow" -> return false
         }
 

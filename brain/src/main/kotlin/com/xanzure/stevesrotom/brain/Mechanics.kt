@@ -38,6 +38,7 @@ object Mechanics {
     fun move(id: String): Entry = records.getValue("move")[id] ?: NONE
     fun ability(id: String?): Entry = records.getValue("ability")[id] ?: NONE
     fun item(id: String?): Entry = records.getValue("item")[id] ?: NONE
+    fun species(id: String?): Entry = records.getValue("species")[id] ?: NONE
     fun canStillEvolve(species: String): Boolean = species in records.getValue("unevolved")
 
     private val infos = java.util.concurrent.ConcurrentHashMap<String, MoveInfo>()

@@ -56,7 +56,11 @@ internal class SimResidual(private val sim: Simulator) {
         val source = state.sides[1 - side].mons.firstOrNull { it.id == s.futureSource } ?: return
         if (target.hp <= 0) return
         val move = Mechanics.info(s.futureMove)
-        val result = Damage.of(move, source.fighter(state.sides[1 - side]), target.fighter(s), state.field)
+        // Unlike when it is used, it now respects immunity: Psychic does nothing to Dark types.
+        if (TypeChart.against(move.type, target.types) == 0.0) return
+        val from = source.fighter(state.sides[1 - side])
+        val crit = sim.dice.chance(1, Damage.critOdds(move, from, target.fighter(s), state.field))
+        val result = Damage.of(move, from, target.fighter(s), state.field, crit = crit)
         if (result.blocked != null || !sim.dice.chance(move.accuracy.toInt(), 100)) return
         fx.hurtDirectly(target, result.rolls[15 - sim.dice.next(16)])
     }
@@ -79,6 +83,8 @@ internal class SimResidual(private val sim: Simulator) {
         }
         if (state.terrainTurns > 0 && --state.terrainTurns == 0) fx.setTerrain("", 0)
     }
+
+    private fun sideOf(mon: SimMon) = if (state.sides[0].active === mon) 0 else 1
 
     /** Counts a condition down and says whether it just ended. */
     private fun expires(mon: SimMon, id: String): Boolean {
@@ -127,7 +133,9 @@ internal class SimResidual(private val sim: Simulator) {
             { _, mon -> if (mon.has("nightmare") && mon.status == BattleMath.SLEEP) fx.hurt(mon, mon.maxHp / 4) },
             { _, mon -> if (mon.has("curse")) fx.hurt(mon, mon.maxHp / 4) },
             { _, mon ->
-                if (mon.has("partiallytrapped")) { if (!expires(mon, "partiallytrapped")) fx.hurt(mon, mon.maxHp / 8) }
+                // It only holds while whoever did it is still standing.
+                if (state.sides[1 - sideOf(mon)].active.hp <= 0) mon.volatiles = mon.volatiles - "partiallytrapped"
+                else if (mon.has("partiallytrapped")) { if (!expires(mon, "partiallytrapped")) fx.hurt(mon, mon.maxHp / 8) }
             },
             { _, mon -> if (mon.has("saltcure")) fx.hurt(mon, mon.maxHp / if (mon.hasType("water") || mon.hasType("steel")) 4 else 8) },
             { side, mon -> if (mon.has("syrupbomb")) { if (!expires(mon, "syrupbomb")) fx.boost(side, mapOf(StatId.SPE to -1), side) } },
@@ -179,7 +187,7 @@ internal class SimResidual(private val sim: Simulator) {
         if (mon.volatiles.isEmpty()) return
         for (id in ONE_TURN) if (mon.has(id)) {
             mon.volatiles = mon.volatiles - id
-            if (id == "roost") mon.types = mon.baseTypes
+            if (id == "roost") mon.types = mon.typesBeforeRoost
         }
         mon.volatiles["stall"]?.let { v -> mon.volatiles = if (v % 10 > 1) mon.volatiles + ("stall" to v - 1) else mon.volatiles - "stall" }
         mon.volatiles["mustrecharge"]?.let { expires(mon, "mustrecharge") }

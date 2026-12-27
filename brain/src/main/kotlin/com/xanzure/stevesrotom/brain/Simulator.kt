@@ -60,12 +60,13 @@ class Simulator(val state: SimState, val dice: Dice) {
             else {
                 val mon = s.active
                 val move = if (pick == "recharge") RECHARGE else Mechanics.info(pick)
-                queue += SimAction(Kind.MOVE, side, mon.id, move)
+                queue += SimAction(Kind.MOVE, side, mon.id, move, early = fx.actsEarly(side, move))
             }
         }
         // Whoever is faster leaves first; replacements come in together and then act.
         if (switches.size == 2 && fx.speed(1) > fx.speed(0)) switches.reverse()
         if (wasTurn) {
+            for (a in queue) if (a.move?.id == "beakblast") state.sides[a.side].active.let { it.volatiles = it.volatiles + ("beakblast" to 1) }
             sortMoves()
             queue.addLast(SimAction(Kind.RESIDUAL, 0))
             for (a in switches.asReversed()) queue.addFirst(a)
@@ -135,6 +136,7 @@ class Simulator(val state: SimState, val dice: Dice) {
         for (s in state.sides) {
             s.request = Request.MOVE
             for (mon in s.mons) if (mon.hurtThisTurn) mon.hurtThisTurn = false
+            s.active.physicalHit = 0; s.active.specialHit = 0
             val mon = s.active
             mon.activeTurns++
             mon.newlySwitched = false
@@ -233,10 +235,10 @@ class Simulator(val state: SimState, val dice: Dice) {
         val s = state.sides[side]
         val mon = s.active
         if (mon.fainted) return
-        if (s.healingWish.isNotEmpty() && (mon.hp < mon.maxHp || mon.status != null)) {
+        if (s.healingWish.isNotEmpty() && (mon.hp < mon.maxHp || mon.status != null || (s.healingWish == "lunardance" && mon.pp.indices.any { mon.pp[it] < fx.maxPp(mon.moves[it]) }))) {
             mon.hp = mon.maxHp
             mon.status = null
-            if (s.healingWish == "lunardance") mon.pp = IntArray(mon.pp.size) { fx.maxPp(mon.moves[it]) }
+            if (s.healingWish == "lunardance") mon.pp = IntArray(mon.pp.size) { fx.maxPp(mon.moves[it]) }.also { mon.basePp = it }
             s.healingWish = ""
         }
         fx.entryHazards(side)
@@ -276,32 +278,57 @@ class Simulator(val state: SimState, val dice: Dice) {
     private fun runMove(side: Int, picked: MoveInfo) {
         val user = state.sides[side].active
         user.moveActions++
-        if (picked === RECHARGE) { user.volatiles = user.volatiles - "mustrecharge"; return }
+        if (picked === RECHARGE) { user.volatiles = user.volatiles - "mustrecharge" - "truant"; return }
+        user.volatiles.let { if ("beakblast" in it) user.volatiles = it - "beakblast" }
         var move = picked
         if (user.encoreMove.isNotEmpty() && move.id != user.encoreMove && move.id != "struggle" && user.has("encore")) move = Mechanics.info(user.encoreMove)
         if (!fx.beforeMove(side, move)) {
             if (user.has("charging")) { user.volatiles = user.volatiles - "charging" - "semiinvulnerable"; user.lockedMove = "" }
+            if (move.type == "electric" && user.has("charge")) user.volatiles = user.volatiles - "charge"
             user.lastMoveFailed = true
             return
         }
         val locked = user.lockedMove == move.id
+        if (move.id == "focuspunch" && user.physicalHit + user.specialHit > 0) { user.lastMoveFailed = true; return }
         if (!locked && move.id != "struggle") {
             val slot = user.moves.indexOfFirst { it.id == move.id }
             if (slot >= 0) {
-                val cost = if (fx.ability(state.sides[1 - side].active) == "pressure" && move.data["target"] !in SELF_TARGETS) 2 else 1
-                spendPp(user, slot, cost)
+                spendPp(user, slot, 1 + pressure(side, move))
             }
         }
         user.lastMove = move.id
+        if (user.choiceMove.isEmpty() && move.id != "struggle" && (fx.item(user) in CHOICE || user.ability == "gorillatactics")) user.choiceMove = move.id
+        val charged = user.has("charge")
         user.lastMoveFailed = !useMove(side, move)
+        if (charged && move.type == "electric" && user.has("charge")) user.volatiles = user.volatiles - "charge"
         rules.finish(side)
         // Dancer copies the move straight after it.
         val other = state.sides[1 - side].active
         if (!user.lastMoveFailed && "dance" in move.data.set("flags") && other.hp > 0 && fx.ability(other) == "dancer" && state.sides[side].active.hp > 0) {
+            copying = true
             if (fx.beforeMove(1 - side, move)) useMove(1 - side, move)
+            copying = false
         }
-        if (fx.item(user) in CHOICE && user.choiceMove.isEmpty() && move.id != "struggle" && user.hp > 0) user.choiceMove = move.id
-        if (user.ability == "gorillatactics" && user.choiceMove.isEmpty() && move.id != "struggle") user.choiceMove = move.id
+    }
+    /** Dancer is repeating someone else's move. */
+    internal var copying = false
+
+    /** Extra PP that the target's Pressure takes. */
+    private fun pressure(side: Int, move: MoveInfo): Int {
+        val foe = state.sides[1 - side].active
+        if (!foe.alive || fx.ability(foe) != "pressure") return 0
+        val target = move.data["target"]
+        val reaches = target == "all" || "mustpressure" in move.data.set("flags") ||
+            (target !in SELF_TARGETS && !(move.id == "curse" && !state.sides[side].active.hasType("ghost")))
+        return if (reaches) 1 else 0
+    }
+
+    /** Sleep Talk pays for what it calls when that runs into Pressure. */
+    internal fun payForCalled(side: Int, caller: String, called: MoveInfo) {
+        val user = state.sides[side].active
+        val slot = user.moves.indexOfFirst { it.id == caller }
+        val extra = pressure(side, called)
+        if (slot >= 0 && extra > 0) spendPp(user, slot, extra)
     }
 
     private fun spendPp(mon: SimMon, slot: Int, by: Int) {
@@ -321,9 +348,21 @@ class Simulator(val state: SimState, val dice: Dice) {
         val aimed = data["target"] !in SELF_TARGETS && !(move.id == "curse" && !user.hasType("ghost"))
 
         if ("charge" in flags && !rules.charge(side, move)) return true
+        // Magic Bounce also turns hazards around, which are aimed at a side and not at a Pokémon.
+        if (!bounced && data["target"] == "foeSide" && "reflectable" in flags && target.alive && fx.targetAbility(user, target, move) == "magicbounce") {
+            useMove(foeSide, move, bounced = true)
+            return false
+        }
         if (move.status) {
             if (!rules.tryStatus(side, move)) return false
         }
+        if ("futuremove" in flags) {
+            val them = state.sides[foeSide]
+            if (them.futureTurns > 0) return false
+            them.futureTurns = 3; them.futureMove = move.id; them.futureSource = user.id
+            return true
+        }
+        val answer = if (move.id in ANSWERS) rules.answer(user, move).also { if (it <= 0) return false } else 0
         val boom = data["selfKo"] == "always"
         if (aimed && !target.alive) { if (boom) user.hp = 0; return false }
 
@@ -336,32 +375,37 @@ class Simulator(val state: SimState, val dice: Dice) {
             Strike(side, move, facts)
         }
         // A move that fails by its own conditions stops before anything else.
-        if (hit != null && hit.preview.blocked == Damage.FAILS) return false
+        if (hit != null && answer == 0 && hit.preview.blocked == Damage.FAILS) return false
         val type = hit?.preview?.type ?: move.type
         fx.shiftType(user, type, bounced)
         if (boom) { user.hp = 0; lastToFaint = side }
 
         if (aimed) {
-            if (target.has("semiinvulnerable") && !fx.neverMisses(side) && !(move.id == "toxic" && user.hasType("poison"))) return false
-            if (fx.protected(side, move, flags)) return false
+            if (target.has("semiinvulnerable") && !fx.neverMisses(side) && !(move.id == "toxic" && user.hasType("poison"))) return crash(user, move)
+            if (fx.protected(side, move, flags)) return crash(user, move)
             if (!bounced && move.status && "reflectable" in flags && fx.targetAbility(user, target, move) == "magicbounce") {
                 useMove(foeSide, move, bounced = true)
                 return false
             }
-            if (fx.absorbs(side, move, type, flags, hit?.preview)) return false
-            if (hit != null && hit.preview.blocked != null) return false
+            if (fx.absorbs(side, move, type, flags, hit?.preview)) return crash(user, move)
+            if (hit != null && answer == 0 && hit.preview.blocked != null) return crash(user, move)
+            if (answer > 0 && TypeChart.against(move.type, target.types) == 0.0) return false
             if (move.status && !rules.statusReaches(side, move, flags)) return false
-            if (!accurate(side, move, flags)) {
-                if (data.has("crash") && fx.ability(user) != "magicguard") user.hp = (user.hp - user.maxHp / 2).coerceAtLeast(0)
-                return false
-            }
+            if (!accurate(side, move, flags)) return crash(user, move)
         }
         if (move.status) {
             val worked = rules.status(side, move, bounced)
             if (worked && data.has("pivot") && user.hp > 0) leaving[side] = move.id
+            if (worked && "sound" in flags && fx.item(user) == "throatspray") { fx.useItem(user); fx.boost(side, mapOf(StatId.SPA to 1), side) }
             return worked
         }
-        return attack(side, move, flags, hit!!)
+        return attack(side, move, flags, hit!!, answer)
+    }
+
+    /** High Jump Kick and the like hurt their user when they come to nothing. Always false: the move failed. */
+    private fun crash(user: SimMon, move: MoveInfo): Boolean {
+        if (move.data.has("crash") && fx.ability(user) != "magicguard") user.hp = (user.hp - user.maxHp / 2).coerceAtLeast(0)
+        return false
     }
 
     /** The damage of one move, worked out again for each hit since things change in between. */
@@ -371,16 +415,16 @@ class Simulator(val state: SimState, val dice: Dice) {
         /** What it would do without a critical hit. */
         val preview = Damage.of(move, us.active.fighter(us), them.active.fighter(them), state.field, facts, false)
 
-        fun roll(first: Boolean): Damage.Result {
+        fun roll(number: Int): Damage.Result {
             val user = us.active.fighter(us)
             val target = them.active.fighter(them)
             val odds = Damage.critOdds(move, user, target, state.field)
             val crit = odds == 1 || dice.chance(1, odds)
-            return if (!crit && first) preview else Damage.of(move, user, target, state.field, facts, crit)
+            return if (!crit && number == 1) preview else Damage.of(move, user, target, state.field, facts.copy(hit = number), crit)
         }
     }
 
-    internal fun accurate(side: Int, move: MoveInfo, flags: Set<String>): Boolean {
+    private fun accurate(side: Int, move: MoveInfo, flags: Set<String>): Boolean {
         val user = state.sides[side].active
         val target = state.sides[1 - side].active
         val percent = fx.accuracy(side, move, flags)
@@ -389,13 +433,15 @@ class Simulator(val state: SimState, val dice: Dice) {
         } || !target.alive
     }
 
-    private fun attack(side: Int, move: MoveInfo, flags: Set<String>, strike: Strike): Boolean {
+    private fun attack(side: Int, move: MoveInfo, flags: Set<String>, strike: Strike, answer: Int): Boolean {
         val user = state.sides[side].active
         val target = state.sides[1 - side].active
         val data = move.data
         val preview = strike.preview
         rules.beforeHit(side, move)
+        if (move.id == "surf" && fx.ability(user) == "gulpmissile" && user.species == "cramorant") user.species = if (user.hp <= user.maxHp / 2) "cramorantgorging" else "cramorantgulping"
         var hits = when {
+            answer > 0 -> 1
             preview.minHits == preview.maxHits -> preview.maxHits
             data["hits"] == "2-5" && preview.minHits == 4 -> HIT_TABLE[dice.next(20)].let { if (it < 4) 5 - dice.next(2) else it }
             data["hits"] == "2-5" -> HIT_TABLE[dice.next(20)]
@@ -405,16 +451,17 @@ class Simulator(val state: SimState, val dice: Dice) {
         var total = 0
         var done = 0
         var touched = false
+        var hpAfter = 0
         val eachRolls = data.has("eachHitRolls") && fx.ability(user) != "skilllink" && fx.item(user) != "loadeddice"
         val startHp = target.hp
         while (done < hits && target.hp > 0) {
             if (done > 0 && (user.status == BattleMath.SLEEP && move.id != "snore" || user.hp <= 0)) break
             if (done > 0 && eachRolls && !accurate(side, move, flags)) break
-            val result = strike.roll(done == 0)
-            if (result.blocked != null) break
+            val result = if (answer > 0) preview else strike.roll(done + 1)
+            if (result.blocked != null && answer == 0) break
             // The engine works out damage before it rolls, highest first.
-            val perHit = result.rolls[15 - dice.next(16)]
-            val scale = preview.hitScale.getOrNull(done) ?: 1.0
+            val perHit = if (answer > 0) answer else result.rolls[15 - dice.next(16)]
+            val scale = if (eachRolls || data.has("eachHitRolls")) 1.0 else preview.hitScale.getOrNull(done) ?: 1.0
             val amount = if (scale == 1.0) perHit else (perHit * scale).toInt()
             done++
             val sub = target.volatiles["substitute"]
@@ -423,17 +470,19 @@ class Simulator(val state: SimState, val dice: Dice) {
                 val dealt = amount.coerceAtMost(sub)
                 if (sub - dealt <= 0) target.volatiles = target.volatiles - "substitute" else target.volatiles = target.volatiles + ("substitute" to sub - dealt)
                 fx.drainAndRecoil(side, move, dealt)
-                total += 0
                 subDamage += dealt
                 rules.selfEffects(side, move)
+                rules.secondaries(side, move, onlySelf = true)
                 rules.afterHit(side, move, true)
             } else {
                 val dealt = fx.damageFromMove(side, move, amount, result, done == 1)
                 total += dealt
+                hpAfter = target.hp
                 touched = true
                 user.let { if (data.has("drain")) fx.drain(side, move, dealt) }
                 rules.selfEffects(side, move)
-                rules.secondaries(side, move, result)
+                if (move.physical) target.physicalHit = dealt else target.specialHit = dealt
+                rules.secondaries(side, move, onlySelf = false)
                 if (data.has("phaze") && target.hp > 0 && user.hp > 0 && fx.canDrag(1 - side, move)) dragged[1 - side] = true
                 fx.damagingHit(side, move, result.type, result, dealt, "contact" in flags && fx.makesContact(user, move))
                 rules.afterHit(side, move, false)
@@ -450,11 +499,11 @@ class Simulator(val state: SimState, val dice: Dice) {
         if (worked) {
             val sheer = fx.ability(user) == "sheerforce" && data.has("sheerForce")
             fx.update()
-            if (!sheer && touched) fx.afterMoveTarget(side, move, preview.type, total)
+            if (!sheer && touched) fx.afterMoveTarget(side, move, preview.type, total, hpAfter)
             rules.afterMove(side, move)
             if (data.has("pivot") && user.hp > 0) leaving[side] = move.id
             if (!sheer) fx.afterMoveUser(side, move, total, target)
-            if (user.hp <= 0 && lastToFaint == null) lastToFaint = side
+            if (user.hp <= 0 && data["selfKo"] != "always") lastToFaint = side
         }
         return worked
     }
@@ -465,6 +514,8 @@ class Simulator(val state: SimState, val dice: Dice) {
         val CHOICE = setOf("choiceband", "choicespecs", "choicescarf")
         val SELF_TARGETS = setOf("self", "allySide", "allyTeam", "allies", "adjacentAllyOrSelf", "all", "foeSide", "scripted", "adjacentAlly")
         val HIT_TABLE = intArrayOf(2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5)
+        /** These send back damage taken this turn. */
+        val ANSWERS = setOf("counter", "mirrorcoat", "metalburst", "comeuppance")
         val LINKED = setOf("partiallytrapped", "trapped", "attract")
     }
 }

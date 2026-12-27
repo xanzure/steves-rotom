@@ -49,6 +49,15 @@ class ArenaTest {
         assertTrue(rows.sumOf { it.points } / rows.size in 0.42..0.58)
     }
 
+    /** Known gaps: Beat Up, Terapagos' extra HP, and Illusion, which is skipped. */
+    @Test
+    fun `whole turns play out as in the engine`() {
+        val report = TurnCheck.run(firstSeed = 90_001, battles = 60, workers = 4)
+        assertTrue(report.broken.isEmpty(), report.broken.firstOrNull())
+        assertTrue(report.turns > 2_000)
+        assertTrue(report.mismatches.size <= report.turns / 200, "${report.mismatches.size} of ${report.turns}: ${report.mismatches.take(5).map { it.what }}")
+    }
+
     /** The few that remain are rare moves at tiny numbers; see MechanicsCheck for how situations are made. */
     @Test
     fun `our calculations match the engine`() {

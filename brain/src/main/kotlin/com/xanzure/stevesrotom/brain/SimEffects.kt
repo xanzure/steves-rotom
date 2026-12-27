@@ -59,9 +59,20 @@ internal class SimEffects(private val sim: Simulator) {
             ability(mon) == "myceliummight" && move.status -> -0.1
             ability(mon) == "stall" -> -0.1
             item(mon) == "laggingtail" || item(mon) == "fullincense" -> -0.1
-            else -> 0.0
+            else -> if (action.early) 0.1 else 0.0
         }
         return base + within
+    }
+
+    /** Custap Berry, Quick Claw and Quick Draw, decided once when the turn begins. */
+    fun actsEarly(side: Int, move: MoveInfo): Boolean {
+        val mon = mon(side)
+        val item = item(mon)
+        if (item != "custapberry" && item != "quickclaw" && ability(mon) != "quickdraw") return false
+        if (Damage.priority(move, mon.fighter(state.sides[side]), state.field) > 0) return false
+        if (item == "custapberry" && ability(mon(1 - side)) !in NERVE && (mon.hp <= mon.maxHp / 4.0 || (ability(mon) == "gluttony" && mon.hp <= mon.maxHp / 2.0))) { eat(side, item); return true }
+        if (item == "quickclaw") return dice.chance(1, 5)
+        return ability(mon) == "quickdraw" && !move.status && dice.chance(3, 10)
     }
 
     fun maxPp(move: MoveInfo): Int = move.data.int("pp")
@@ -320,6 +331,7 @@ internal class SimEffects(private val sim: Simulator) {
 
     private fun wantsToEat(mon: SimMon, berry: String): Boolean {
         val quarter = mon.hp <= mon.maxHp / 4.0 || (mon.hp <= mon.maxHp / 2.0 && ability(mon) == "gluttony")
+        if (berry in FILLING && mon.has("healblock")) return false
         return when (berry) {
             "sitrusberry", "oranberry" -> mon.hp <= mon.maxHp / 2.0
             "figyberry", "wikiberry", "magoberry", "aguavberry", "iapapaberry" -> quarter
@@ -356,6 +368,8 @@ internal class SimEffects(private val sim: Simulator) {
                     BattleMath.FROZEN -> if (ability == "magmaarmor") cure(mon)
                 }
             }
+            // Trace keeps waiting until there is something it can copy.
+            if (mon.ability == "trace" && ability(mon) == "trace" && item(mon) != "abilityshield" && mon(1 - side).let { it.hp > 0 && it.ability !in UNTRACEABLE }) { mon.ability = mon(1 - side).ability; start(side) }
             if (mon.ability == "protosynthesis" || mon.ability == "quarkdrive") paradox(mon)
             if (mon.has("disguisebroke")) {
                 mon.volatiles = mon.volatiles - "disguisebroke"
@@ -450,24 +464,49 @@ internal class SimEffects(private val sim: Simulator) {
             "intrepidsword" -> if (!mon.abilityUsed) { mon.abilityUsed = true; boost(side, mapOf(StatId.ATK to 1), side) }
             "dauntlessshield" -> if (!mon.abilityUsed) { mon.abilityUsed = true; boost(side, mapOf(StatId.DEF to 1), side) }
             "slowstart" -> mon.volatiles = mon.volatiles + ("slowstart" to 5)
-            "trace" -> if (foe.hp > 0 && foe.ability !in UNTRACEABLE) { mon.ability = foe.ability; start(side) }
-            "imposter" -> transform(side)
+            "imposter" -> if (transform(side) && mon.ability != "imposter") start(side)
             "screencleaner" -> for (s in state.sides) dropConditions(s, SCREENS)
             "shieldsdown" -> shieldsDown(mon)
+            // shortcut: its maximum HP should also go up by 2 to 3%, but that is fixed on the Sheet.
+            "terashift" -> if (mon.species == "terapagos") {
+                mon.baseSpecies = "terapagosterastal"
+                mon.baseAbility = "terashell"
+                mon.ability = "terashell"
+                reshape(mon)
+            }
             "windrider" -> if ("tailwind" in state.sides[side].conditions) boost(side, mapOf(StatId.ATK to 1), side)
         }
     }
 
     fun shieldsDown(mon: SimMon) {
-        if (!mon.species.startsWith("minior")) return
-        mon.species = if (mon.hp > mon.maxHp / 2) "miniormeteor" else mon.baseSpecies
+        if (!mon.species.startsWith("minior") || mon.transformed) return
+        val whole = mon.hp > mon.maxHp / 2
+        if (whole != (mon.species == "miniormeteor")) reshape(mon, if (whole) "miniormeteor" else "minior")
     }
 
     /**
-     * shortcut: a form's new name counts, but not its new stats, because the brain has no table
-     * of base stats. Matters for Palafin, Eiscue, Minior and Darmanitan. Fix: export base stats too.
+     * Changes form, with the new types and stats.
+     * shortcut: EVs and IVs are worked back from the old stat, so a stat can be off by one.
+     * Exact would need the spread itself, which nobody knows for an opponent anyway.
      */
-    fun reshape(mon: SimMon) { mon.species = mon.baseSpecies }
+    fun reshape(mon: SimMon, form: String = mon.baseSpecies) {
+        if (mon.species == form) return
+        // Minior's colours have no entry of their own.
+        val old = Mechanics.species(if (mon.species.startsWith("minior") && mon.species != "miniormeteor") "minior" else mon.species).stages("stats")
+        val new = Mechanics.species(form)
+        mon.species = form
+        if (!new.has("stats")) return
+        mon.types = new["types"]!!.split(',')
+        val base = new.stages("stats")
+        val level = mon.sheet.level
+        mon.stats = mon.stats.mapValues { (stat, value) ->
+            val was = old[stat] ?: return@mapValues value
+            fun plain(b: Int, extra: Int) = (2 * b + extra) * level / 100 + 5
+            // Same EVs and IVs in the new form; what is left over is the nature.
+            val extra = (94 downTo 0).firstOrNull { plain(was, it) <= value } ?: 0
+            plain(base.getValue(stat), extra) * value / plain(was, extra).coerceAtLeast(1)
+        }
+    }
 
     fun transform(side: Int): Boolean {
         val mon = mon(side)
@@ -479,7 +518,7 @@ internal class SimEffects(private val sim: Simulator) {
         mon.boosts = foe.boosts
         mon.ability = foe.ability
         mon.moves = foe.moves
-        mon.pp = IntArray(foe.moves.size) { 5 }
+        mon.pp = IntArray(foe.moves.size) { maxPp(foe.moves[it]).coerceAtMost(5) }
         mon.transformed = true
         return true
     }
@@ -636,6 +675,7 @@ internal class SimEffects(private val sim: Simulator) {
         val target = mon(other)
         fun self(stat: String, by: Int = 1) = boost(other, mapOf(stat to by), other)
         if (target.status == BattleMath.FROZEN && type == "fire") cure(target)
+        if (contact && target.has("beakblast")) setStatus(side, BattleMath.BURN, other, null)
         when (ability(target)) {
             "roughskin", "ironbarbs" -> if (contact) hurt(user, user.maxHp / 8)
             "static" -> if (contact && dice.chance(3, 10)) setStatus(side, BattleMath.PARALYSIS, other, null)
@@ -650,6 +690,11 @@ internal class SimEffects(private val sim: Simulator) {
             "gooey", "tanglinghair" -> if (contact) boost(side, mapOf(StatId.SPE to -1), other)
             "cottondown" -> boost(side, mapOf(StatId.SPE to -1), other)
             "aftermath" -> if (contact && target.hp <= 0 && ability(user) != "damp") hurt(user, user.maxHp / 4)
+            "gulpmissile" -> if (target.species != "cramorant" && target.species.startsWith("cramorant") && user.hp > 0) {
+                hurt(user, user.maxHp / 4)
+                if (target.species == "cramorantgulping") boost(side, mapOf(StatId.DEF to -1), other) else setStatus(side, BattleMath.PARALYSIS, other, null)
+                target.species = "cramorant"
+            }
             "innardsout" -> if (target.hp <= 0) hurt(user, dealt)
             "cursedbody" -> if (!user.has("disable") && move.id != "struggle" && dice.chance(3, 10)) disable(side, 4)
             "weakarmor" -> if (result.physical) boost(other, mapOf(StatId.DEF to -1, StatId.SPE to 2), other)
@@ -705,13 +750,14 @@ internal class SimEffects(private val sim: Simulator) {
 
     // ---- After hitting --------------------------------------------------------------------
 
-    fun drain(side: Int, move: MoveInfo, dealt: Int) {
+    fun drain(side: Int, move: MoveInfo, dealt: Int, fromSubstitute: Boolean = false) {
         if (dealt <= 0) return
-        sip(mon(side), mon(1 - side), Math.round(dealt * move.data.fraction("drain")).toInt())
+        val share = dealt * move.data.fraction("drain")
+        sip(mon(side), mon(1 - side), if (fromSubstitute) Math.ceil(share).toInt() else Math.round(share).toInt())
     }
 
     /** Hitting a substitute still drains and hurts the attacker. */
-    fun drainAndRecoil(side: Int, move: MoveInfo, dealt: Int) { if (move.data.has("drain")) drain(side, move, dealt) }
+    fun drainAndRecoil(side: Int, move: MoveInfo, dealt: Int) { if (move.data.has("drain")) drain(side, move, dealt, fromSubstitute = true) }
 
     fun halfHpCost(user: SimMon, move: MoveInfo) {
         if (move.id == "chloroblast" && ability(user) == "rockhead") return
@@ -739,12 +785,12 @@ internal class SimEffects(private val sim: Simulator) {
     }
 
     /** The target's side of what follows a whole move. */
-    fun afterMoveTarget(side: Int, move: MoveInfo, type: String, total: Int) {
+    fun afterMoveTarget(side: Int, move: MoveInfo, type: String, total: Int, hpAfter: Int) {
         val other = 1 - side
         val target = mon(other)
         val user = mon(side)
         if (target.hp <= 0) return
-        val crossedHalf = target.hp <= target.maxHp / 2 && target.hp + total > target.maxHp / 2
+        val crossedHalf = hpAfter <= target.maxHp / 2 && hpAfter + total > target.maxHp / 2
         when (ability(target)) {
             "berserk" -> if (crossedHalf) boost(other, mapOf(StatId.SPA to 1), other)
             "angershell" -> if (crossedHalf) boost(other, mapOf(StatId.ATK to 1, StatId.SPA to 1, StatId.SPE to 1, StatId.DEF to -1, StatId.SPD to -1), other)
@@ -771,7 +817,7 @@ internal class SimEffects(private val sim: Simulator) {
             "shellbell" -> if (total > 0) heal(user, total / 8)
             "throatspray" -> if ("sound" in move.data.set("flags")) { useItem(user); boost(side, mapOf(StatId.SPA to 1), side) }
         }
-        if (ability(user) == "magician" && user.item.isEmpty() && target.item.isNotEmpty() && canTake(target)) {
+        if (ability(user) == "magician" && target.hp > 0 && user.item.isEmpty() && target.item.isNotEmpty() && canTake(target)) {
             val stolen = target.item
             loseItem(target)
             gainItem(user, stolen)
@@ -788,6 +834,7 @@ internal class SimEffects(private val sim: Simulator) {
         private val BURN_PROOF = setOf("waterveil", "waterbubble", "thermalexchange")
         private val SLEEPLESS = setOf("insomnia", "vitalspirit", "sweetveil")
         private val NERVE = setOf("unnerve", "asoneglastrier", "asonespectrier")
+        private val FILLING = setOf("sitrusberry", "oranberry", "figyberry", "wikiberry", "magoberry", "aguavberry", "iapapaberry")
         private val SPIKES = intArrayOf(0, 3, 4, 6)
         private val SHIELDS = listOf("protect", "banefulbunker", "burningbulwark", "kingsshield", "obstruct", "silktrap", "spikyshield")
         private val ATTACKS_ONLY = setOf("kingsshield", "obstruct", "silktrap", "burningbulwark")

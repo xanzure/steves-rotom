@@ -51,7 +51,9 @@ data class TurnFacts(
     val targetJustArrived: Boolean = false,
     val pp: Int = 5,
     /** The move's priority after abilities, or null to work it out. */
-    val priority: Int? = null
+    val priority: Int? = null,
+    /** Which hit of the move this is. Triple Axel gets stronger with each. */
+    val hit: Int = 1
 )
 
 /** Which abilities and items are actually working for a pair of fighters. */

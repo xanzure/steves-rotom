@@ -439,8 +439,8 @@ object Damage {
                 "fling" -> Mechanics.item(m.userItem).int("fling")
                 "naturalgift" -> Mechanics.item(m.userItem)["gift"]?.substringAfter(':')?.toInt() ?: 0
                 "spitup" -> 100
-                "tripleaxel" -> 20
-                "triplekick" -> 10
+                "tripleaxel" -> 20 * turn.hit
+                "triplekick" -> 10 * turn.hit
                 else -> power
             }
         }

@@ -50,6 +50,28 @@ object TurnCheck {
         return Report(turns.get(), skipped.get(), broken, bad, seen)
     }
 
+    /** Turns per second on one thread, each on a fresh copy of the battle, as a search would play them. */
+    fun speed(firstSeed: Int): Int {
+        val process = ProcessBuilder(
+            "node", File(System.getProperty("worker")).resolveSibling("turn-cases.js").path, System.getProperty("showdown"), "$firstSeed", "20"
+        ).redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        val states = process.inputStream.bufferedReader().readLines().map { JsonParser.parseString(it).asJsonObject }
+            .filter { it.has("before") }.map { load(it.getAsJsonObject("before")) }
+        val random = java.util.SplittableRandom(1)
+        fun play(seconds: Double): Int {
+            val end = System.nanoTime() + (seconds * 1e9).toLong()
+            var n = 0
+            while (System.nanoTime() < end) {
+                val sim = Simulator(states[n++ % states.size].copy()) { random.nextInt(it) }
+                val picks = (0..1).map { side -> sim.choices(side).let { if (it.isEmpty()) null else it[random.nextInt(it.size)] } }
+                sim.play(picks[0], picks[1])
+            }
+            return n
+        }
+        play(4.0)
+        return (play(4.0) / 4.0).toInt()
+    }
+
     /** What differs after the turn, or null when the two cannot be compared. */
     private fun compare(case: JsonObject): List<String>? {
         val before = case.getAsJsonObject("before")
@@ -120,13 +142,11 @@ object TurnCheck {
         state.terrainTurns = field.int("terrainTurns")
         state.roomTurns = rooms
         if (json["ended"].asBoolean) state.winner = when (json.text("winner")) { "p1" -> 0; "p2" -> 1; else -> SimState.TIE }
-        val midTurn = state.sides.any { it.request == Request.SWITCH } && state.sides.none { it.active.fainted && it.request == Request.SWITCH }
         val moves = json.getAsJsonArray("queue").map { it.asJsonObject }.map { a ->
             SimAction(SimAction.Kind.MOVE, state.sides.indexOfFirst { s -> s.mons.any { it.id == a.text("id") } }, a.text("id"), Mechanics.info(a.text("move")))
         }
         // When someone fainted at the end of the turn there is nothing left to do but replace it.
         state.queue = moves + if (json["residualLeft"].asBoolean) listOf(SimAction(SimAction.Kind.RESIDUAL, 0)) else emptyList()
-        check(!midTurn || state.queue.isNotEmpty() || true)
         return state
     }
 
@@ -159,6 +179,7 @@ object TurnCheck {
         mon.statusCount = if (mon.status == "slp") json.int("time") else if (mon.status == "tox") json.int("stage") else 0
         mon.species = json.text("species")
         mon.types = types("types")
+        mon.typesBeforeRoost = mon.baseTypes
         mon.ability = json.text("ability")
         mon.lastItem = json.text("lastItem")
         mon.stats = json.ints("stats")
@@ -222,7 +243,7 @@ object TurnCheck {
 fun turnCheck(args: List<String>) {
     val options = args.chunked(2).associate { (key, value) -> key.removePrefix("--") to value }
     val started = System.nanoTime()
-    val report = TurnCheck.run(options["seed"]?.toInt() ?: 1, options["battles"]?.toInt() ?: 700, options["workers"]?.toInt() ?: 7)
+    val report = TurnCheck.run(options["seed"]?.toInt() ?: 1, options["battles"]?.toInt() ?: 350, options["workers"]?.toInt() ?: 7)
     val n = report.turns
     println("$n turns compared, ${report.skipped} skipped, ${report.broken.size} the engine could not run, %.0fs".format((System.nanoTime() - started) / 1e9))
     report.broken.take(2).forEach { println("  ${it.take(300)}") }
@@ -233,6 +254,7 @@ fun turnCheck(args: List<String>) {
     println("Most suspicious (wrong/seen):")
     blamed.entries.filter { it.value >= 2 }.sortedByDescending { it.value - 2 * average * report.seen.getValue(it.key) }
         .take(options["show"]?.toInt() ?: 40).forEach { println("  %-28s %d/%d".format(it.key, it.value, report.seen[it.key])) }
+    println("Speed: ${TurnCheck.speed(1)} turns a second on one thread")
     options["dump"]?.let { path ->
         File(path).bufferedWriter().use { out ->
             for (m in report.mismatches) {

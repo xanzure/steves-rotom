@@ -84,7 +84,7 @@ function legal(side) {
 	const found = [];
 	const reviving = request.forceSwitch && side.slotConditions[0].revivalblessing;
 	if (!request.forceSwitch) request.active[0].moves.forEach((m, i) => { if (!m.disabled && m.pp !== 0) found.push([`move ${i + 1}`, m.id]); });
-	if (request.forceSwitch || !request.active[0].trapped && !request.active[0].maybeTrapped) {
+	if (request.forceSwitch || !side.active[0].trapped) {
 		side.pokemon.forEach((p, i) => { if (!p.isActive && i && (reviving ? p.fainted : !p.fainted)) found.push([`switch ${i + 1}`, '>' + p.uuid]); });
 	}
 	return found;

@@ -39,7 +39,12 @@ class SimMon private constructor(val sheet: Sheet) {
         set(v) { field = v; cached = null }
     var boosts: Map<String, Int> = emptyMap()
         set(v) { field = v; cached = null }
-    /** Temporary conditions. What the number means depends on the condition: see [Volatile]. */
+    /**
+     * Temporary conditions.
+     * What the number means depends on the condition. Mostly it is turns left, or 1 if it has no end.
+     * Substitute: its HP. Confusion: moves left. Stockpile: layers. Protosynthesis and Quark Drive: 2 when
+     * from Booster Energy. Two numbers in one: stall is counter * 10 + turns, lockedmove is real turns * 10 + turns.
+     */
     var volatiles: Map<String, Int> = emptyMap()
         set(v) { field = v; cached = null }
     var moves: List<MoveInfo> = sheet.moves
@@ -60,6 +65,11 @@ class SimMon private constructor(val sheet: Sheet) {
     var raisedThisTurn = false
     var loweredThisTurn = false
     var lastMoveFailed = false
+    /** Damage of the last physical and special hit this turn, for Counter and Mirror Coat. */
+    var physicalHit = 0
+    var specialHit = 0
+    /** Its types from before Roost took Flying away. */
+    var typesBeforeRoost: List<String> = emptyList()
     var timesAttacked = 0
     /** Intrepid Sword and Dauntless Shield work once per battle. */
     var abilityUsed = false
@@ -104,6 +114,7 @@ class SimMon private constructor(val sheet: Sheet) {
         it.choiceMove = choiceMove; it.lockedMove = lockedMove; it.encoreMove = encoreMove; it.disabledMove = disabledMove; it.lastMove = lastMove
         it.moveActions = moveActions; it.activeTurns = activeTurns; it.newlySwitched = newlySwitched; it.fainted = fainted
         it.hurtThisTurn = hurtThisTurn; it.raisedThisTurn = raisedThisTurn; it.loweredThisTurn = loweredThisTurn
+        it.physicalHit = physicalHit; it.specialHit = specialHit; it.typesBeforeRoost = typesBeforeRoost
         it.lastMoveFailed = lastMoveFailed; it.timesAttacked = timesAttacked; it.abilityUsed = abilityUsed; it.transformed = transformed
         it.cached = cached; it.cachedSide = cachedSide; it.cachedFallen = cachedFallen
     }
@@ -143,7 +154,9 @@ class SimSide(val mons: Array<SimMon>) {
 enum class Request { MOVE, SWITCH, WAIT }
 
 /** Something still to happen this turn. */
-class SimAction(val kind: Kind, val side: Int, val monId: String = "", val move: MoveInfo? = null, val slot: Int = -1) {
+class SimAction(val kind: Kind, val side: Int, val monId: String = "", val move: MoveInfo? = null,
+    /** Custap Berry or Quick Claw lets it act first within its priority. */
+    val early: Boolean = false) {
     enum class Kind { SWITCH, MOVE, RESIDUAL, ENTER }
 }
 
