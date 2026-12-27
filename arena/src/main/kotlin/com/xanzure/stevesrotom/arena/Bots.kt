@@ -28,7 +28,9 @@ val BOTS: Map<String, (MoveDex, Int) -> Bot> = mapOf(
     // Four times the lines of "search", to measure what more thinking is worth.
     "search-4x" to { _, _ -> SearchBot("guess", 4) },
     // Sees the opponent's real team. Only an upper limit, never a result to quote.
-    "search-cheat" to { _, _ -> SearchBot("cheat") }
+    "search-cheat" to { _, _ -> SearchBot("cheat") },
+    // Claude Haiku as a stand-in for a person. Slow, and uses up a Claude plan.
+    "haiku" to { _, _ -> HaikuBot() }
 )
 
 /** How much the search bots look ahead. Set by --iterations and --depth. */

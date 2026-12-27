@@ -27,7 +27,15 @@ fun playMatch(a: String, b: String, pairs: Int, firstSeed: Int, workers: Int): L
                         val seed = next.getAndIncrement()
                         if (seed >= firstSeed + pairs) break
                         val games = listOf(false, true).map { swap ->
-                            engine.play(seed, swap, botA(engine.dex, seed * 2), botB(engine.dex, seed * 2 + 1))
+                            val players = listOf(botA(engine.dex, seed * 2), botB(engine.dex, seed * 2 + 1))
+                            try {
+                                engine.play(seed, swap, players[0], players[1]).also {
+                                    // Slow games are reported one by one, so that a match cut short still says something.
+                                    if (players.any { it is HaikuBot }) System.err.println("game seed=$seed swap=$swap winner=${it.winner} turns=${it.turns}")
+                                }
+                            } finally {
+                                players.forEach { (it as? AutoCloseable)?.close() }
+                            }
                         }
                         rows += PairResult(
                             seed,
@@ -78,4 +86,5 @@ fun main(args: Array<String>) {
             )
         )
     }
+    if (HaikuBot.decisions.get() > 0) println("Haiku made ${HaikuBot.decisions.get()} choices, with ${HaikuBot.unreadable.get()} unreadable answers asked again")
 }
