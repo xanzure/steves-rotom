@@ -13,7 +13,8 @@ object Mechanics {
         operator fun get(key: String): String? = fields[key]
         fun has(key: String) = key in fields
         fun int(key: String): Int = fields[key]?.toInt() ?: 0
-        fun set(key: String): Set<String> = sets.getOrPut(key) { fields[key]?.split(',')?.toSet() ?: emptySet() }
+        private val flags = fields["flags"]?.split(',')?.toSet() ?: emptySet()
+        fun set(key: String): Set<String> = if (key == "flags") flags else sets.getOrPut(key) { fields[key]?.split(',')?.toSet() ?: emptySet() }
         /** "1/2" as a fraction, or 0. */
         fun fraction(key: String): Double =
             fields[key]?.split('/')?.let { (n, d) -> n.toDouble() / d.toDouble() } ?: 0.0

@@ -31,7 +31,9 @@ data class MoveInfo(
     val status: Boolean = Mechanics.move(id)["cat"].let { if (it == null) power <= 0.0 else it == "status" }
 ) {
     /** Everything else the engine says about this move. Empty for moves it does not have. */
-    val data: Mechanics.Entry get() = Mechanics.move(id)
+    val data: Mechanics.Entry get() = entry ?: Mechanics.move(id).also { entry = it }
+    /** Looked up once, because simulating battles asks for it all the time. */
+    @Transient private var entry: Mechanics.Entry? = null
 }
 
 /** One of the four buttons on the move screen. */

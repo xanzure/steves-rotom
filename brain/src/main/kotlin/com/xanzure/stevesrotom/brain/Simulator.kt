@@ -412,16 +412,12 @@ class Simulator(val state: SimState, val dice: Dice) {
     internal inner class Strike(private val side: Int, private val move: MoveInfo, private val facts: TurnFacts) {
         private val us = state.sides[side]
         private val them = state.sides[1 - side]
-        /** What it would do without a critical hit. */
-        val preview = Damage.of(move, us.active.fighter(us), them.active.fighter(them), state.field, facts, false)
+        /** The first hit, which also says what the move is up against. */
+        val preview = hit(1)
 
-        fun roll(number: Int): Damage.Result {
-            val user = us.active.fighter(us)
-            val target = them.active.fighter(them)
-            val odds = Damage.critOdds(move, user, target, state.field)
-            val crit = odds == 1 || dice.chance(1, odds)
-            return if (!crit && number == 1) preview else Damage.of(move, user, target, state.field, facts.copy(hit = number), crit)
-        }
+        /** One hit with its own luck. Only [Damage.Result.rolls]'s first entry is there. */
+        fun hit(number: Int): Damage.Result =
+            Damage.hit(move, us.active.fighter(us), them.active.fighter(them), state.field, if (number == 1) facts else facts.copy(hit = number), dice)
     }
 
     private fun accurate(side: Int, move: MoveInfo, flags: Set<String>): Boolean {
@@ -439,7 +435,7 @@ class Simulator(val state: SimState, val dice: Dice) {
         val data = move.data
         val preview = strike.preview
         rules.beforeHit(side, move)
-        if (move.id == "surf" && fx.ability(user) == "gulpmissile" && user.species == "cramorant") user.species = if (user.hp <= user.maxHp / 2) "cramorantgorging" else "cramorantgulping"
+        if (move.id == "surf" && fx.ability(user) == "gulpmissile" && user.species == "cramorant" && !user.transformed) user.species = if (user.hp <= user.maxHp / 2) "cramorantgorging" else "cramorantgulping"
         var hits = when {
             answer > 0 -> 1
             preview.minHits == preview.maxHits -> preview.maxHits
@@ -457,10 +453,9 @@ class Simulator(val state: SimState, val dice: Dice) {
         while (done < hits && target.hp > 0) {
             if (done > 0 && (user.status == BattleMath.SLEEP && move.id != "snore" || user.hp <= 0)) break
             if (done > 0 && eachRolls && !accurate(side, move, flags)) break
-            val result = if (answer > 0) preview else strike.roll(done + 1)
+            val result = if (answer > 0 || done == 0) preview else strike.hit(done + 1)
             if (result.blocked != null && answer == 0) break
-            // The engine works out damage before it rolls, highest first.
-            val perHit = if (answer > 0) answer else result.rolls[15 - dice.next(16)]
+            val perHit = if (answer > 0) answer else result.rolls[0]
             val scale = if (eachRolls || data.has("eachHitRolls")) 1.0 else preview.hitScale.getOrNull(done) ?: 1.0
             val amount = if (scale == 1.0) perHit else (perHit * scale).toInt()
             done++

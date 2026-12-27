@@ -9,7 +9,7 @@
  * is guessed afresh on every visit, so a move has to do well against many possible teams.
  *
  * Mode 'cheat' skips the guessing and uses the opponent's real team. It only exists to
- * measure how much the missing information costs.
+ * measure how much the missing information costs. So do the 'peek-' modes, one kind at a time.
  */
 const path = require('path');
 const {dump} = require('./dump');
@@ -83,21 +83,28 @@ module.exports = root => {
 	const {Dex} = require(path.join(root, 'sim/dex'));
 	let guesser = null;
 
+	/** Reveals one kind of secret, only to measure which guess costs the most. */
+	function peek(facts, mon, mode) {
+		if (['peek-moves', 'peek-all', 'peek-seen'].includes(mode)) facts.moves = mon.baseMoveSlots.map(slot => slot.id);
+		if (['peek-items', 'peek-all', 'peek-seen'].includes(mode)) Object.assign(facts, {item: mon.item, ability: mon.ability});
+		return facts;
+	}
+
 	/** Fills in everything about the opponent that `side` has not been shown. */
-	function hideAndGuess(battle, side, known, random) {
+	function hideAndGuess(battle, side, known, random, mode) {
 		guesser = guesser || require('./guess')(Dex);
 		const foe = side.foe;
 		foe.pokemon.forEach((mon, i) => {
 			const disguise = mon.illusion;
 			const uuid = (disguise || mon).uuid;
-			const facts = known[uuid] || {};
+			const facts = peek({...known[uuid]}, disguise || mon, mode);
 			const seen = facts.seen || mon.isActive;
 			const base = disguise || mon;
 			const set = guesser.guessSet({
-				species: seen ? (mon.transformed && !disguise ? mon.baseSpecies : base.species).id : guesser.randomSpecies(random),
-				level: seen ? base.level : side.active[0].level,
+				species: seen ? (mon.transformed && !disguise ? mon.baseSpecies : base.species).id : mode === 'peek-species' || mode === 'peek-all' ? mon.baseSpecies.id : guesser.randomSpecies(random),
+				level: seen || mode === 'peek-species' || mode === 'peek-all' ? base.level : side.active[0].level,
 				gender: seen ? base.gender || 'N' : undefined,
-				moves: seen ? facts.moves || [] : [], ability: facts.ability, item: facts.item,
+				moves: seen || mode === 'peek-all' ? facts.moves || [] : [], ...(seen || mode !== 'peek-seen' ? {ability: facts.ability, item: facts.item} : {}),
 			}, random);
 			set.uuid = mon.uuid;
 			const guess = new Pokemon(set, foe);
@@ -163,7 +170,7 @@ module.exports = root => {
 		battle.prng = new PRNG([0, 0, 0, 0].map(() => Math.floor(random() * 0x10000)));
 		const side = battle.sides.find(s => s.id === sideId);
 		for (const s of battle.sides) s.clearChoice();
-		if (mode !== 'cheat') hideAndGuess(battle, side, known, random);
+		if (mode !== 'cheat') hideAndGuess(battle, side, known, random, mode);
 		rerollTimers(battle, random);
 		battle.getRequests(battle.requestState).forEach((request, i) => { battle.sides[i].activeRequest = request; });
 		return side;

@@ -52,9 +52,20 @@ object Damage {
         field: Field = Field(), turn: TurnFacts = TurnFacts(), crit: Boolean = false
     ): Result = Calculation(move, user, target, field, turn, crit).run()
 
+    /** One hit with its own luck. [Result.rolls] holds only the damage it does. */
+    internal fun hit(move: MoveInfo, user: Fighter, target: Fighter, field: Field, turn: TurnFacts, dice: Dice): Result {
+        val calculation = Calculation(move, user, target, field, turn, false)
+        val odds = odds(calculation.critStage())
+        calculation.wantCrit = odds == 1 || dice.chance(1, odds)
+        calculation.onlyRoll = 100 - dice.next(16)
+        return calculation.run()
+    }
+
     /** How likely a critical hit is, as one in this many. 1 is certain. */
     fun critOdds(move: MoveInfo, user: Fighter, target: Fighter, field: Field): Int =
-        when (Calculation(move, user, target, field, TurnFacts(), false).critStage()) { 0 -> 24; 1 -> 8; 2 -> 2; else -> 1 }
+        odds(Calculation(move, user, target, field, TurnFacts(), false).critStage())
+
+    private fun odds(critStage: Int) = when (critStage) { 0 -> 24; 1 -> 8; 2 -> 2; else -> 1 }
 
     /** Whether an item can be knocked off or swapped away from this species. */
     fun removable(f: Fighter): Boolean {
@@ -98,12 +109,14 @@ object Damage {
     /** Adds the move's own dynamic type and power, then its hits. */
     private class Calculation(
         val move: MoveInfo, val user: Fighter, val target: Fighter,
-        val field: Field, val turn: TurnFacts, val wantCrit: Boolean
+        val field: Field, val turn: TurnFacts, var wantCrit: Boolean
     ) {
+        /** Set to 85 to 100 to work out just that roll. */
+        var onlyRoll = 0
         val data = move.data
         val id = move.id
         val m = Matchup(user, target, field, data.has("ignoreAbility"))
-        val flags = data.set("flags").toMutableSet()
+        var flags = data.set("flags")
         val terrain = field.terrain
         var type = move.type
         var physical = move.physical
@@ -115,7 +128,7 @@ object Damage {
         val gone = data["selfKo"] == "always"
         val userHp = if (gone) 0 else user.hp
         val sheerForce = m.userAbility == "sheerforce" && data.has("sheerForce")
-        val priority = turn.priority ?: priority(move, user, field)
+        val priority get() = turn.priority ?: priority(move, user, field)
 
         fun run(): Result {
             if (move.status) return blocked(STATUS)
@@ -137,6 +150,7 @@ object Damage {
             val attack = attack(crit)
             val defence = defence(crit).coerceAtLeast(1)
             val base = ((2 * user.level / 5 + 2).toLong() * finalPower * attack / defence / 50).toInt()
+            if (onlyRoll > 0) return result(intArrayOf(finish(base, crit, onlyRoll)), crit)
             return result(IntArray(16) { roll -> finish(base, crit, 85 + roll) }, crit)
         }
 

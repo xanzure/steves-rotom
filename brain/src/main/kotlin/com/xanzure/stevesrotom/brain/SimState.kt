@@ -91,9 +91,9 @@ class SimMon private constructor(val sheet: Sheet) {
     val id get() = sheet.id
     val maxHp get() = sheet.maxHp
     val alive get() = hp > 0 && !fainted
-    fun has(volatile: String) = volatile in volatiles
+    fun has(volatile: String) = volatiles.isNotEmpty() && volatile in volatiles
     fun hasType(type: String) = type in types
-    fun boost(stat: String) = boosts[stat] ?: 0
+    fun boost(stat: String) = if (boosts.isEmpty()) 0 else boosts[stat] ?: 0
 
     /** This Pokémon as the damage formula wants it. */
     fun fighter(side: SimSide): Fighter {

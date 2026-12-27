@@ -95,28 +95,39 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
     private val depth = settings.getValue("depth").toInt()
     private val lines = settings.getValue("lines").toInt()
     private val guesses = settings.getValue("guesses").toInt()
-    private val mode = if (settings.getValue("cheat") > 0) "cheat" else "guess"
+    private val mode = listOf("guess", "cheat", "peek-species", "peek-moves", "peek-items", "peek-all", "peek-seen")[settings.getValue("cheat").toInt()]
+    private val explore = settings.getValue("explore")
+    private val surprises = settings.getValue("surprises") > 0
+    /** Opponents that have been out. */
+    private val met = HashSet<String>()
     private val sweep = settings.getValue("sweep")
     private val answer = settings.getValue("answer")
 
     override fun choose(turn: Turn): String {
+        turn.foe?.let { met += it.id }
         if (turn.legal.size < 2) return turn.legal.firstOrNull() ?: "default"
         val states = turn.guesses(guesses, mode)
         // Our own Pokémon keep their names in every guess, so this tells which side we are.
         val side = states[0].sides.indexOfFirst { s -> s.mons.any { it.id == turn.active.id } }
+        val ruledOut = if (surprises) emptySet() else states[0].sides[1 - side].mons.map { it.id }.filter { it !in met }.map { ">$it" }.toSet()
         val names = turn.moves.filter { it.usable }.associate { it.move.id to turn.moveChoice(it.move.id) } + turn.switches.map { (id, slot) -> ">$id" to "switch $slot" }
-        val search = if (sweep == 0.0 && answer == 0.0) Search(depth, random) else Search(depth, random) { WinPlan(it, sweep, answer)::winChance }
-        val tried = search.run(side, states, lines)
+        val search = if (sweep == 0.0 && answer == 0.0) Search(depth, random, explore) else Search(depth, random, explore) { WinPlan(it, sweep, answer)::winChance }
+        val tried = search.run(side, states, lines, ruledOut)
         return names.keys.maxByOrNull { tried[it]?.visits ?: -1 }?.let(names::get) ?: "default"
     }
 
     companion object {
         /**
          * depth: turns to look ahead. lines: how many to play out. guesses: different guesses at the
-         * opponent's team. cheat: sees the real team instead, only ever as an upper limit.
+         * opponent's team. cheat: 1 sees the real team instead, 2 only unseen
+         * species, 3 only moves, 4 only items and abilities, 5 all three, 6 all
+         * three but only for Pokémon already seen. Never a result to quote.
+         * surprises: 1 lets the search expect switches
+         * to Pokémon not seen yet, which are pure invention.
+         * explore: how much to try choices that look worse.
          * sweep, answer: points for [WinPlan]'s two parts, 0 to go without.
          */
-        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 0.0, "sweep" to 0.0, "answer" to 0.0)
+        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 0.0, "surprises" to 0.0, "explore" to 0.5, "sweep" to 0.0, "answer" to 0.0)
     }
 }
 

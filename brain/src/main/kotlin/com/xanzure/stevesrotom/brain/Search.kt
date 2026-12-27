@@ -18,6 +18,8 @@ import kotlin.math.sqrt
  */
 class Search(
     private val depth: Int, private val random: SplittableRandom,
+    /** Balance between trying the best-looking choice and trying others. Values are 0 to 1. */
+    private val explore: Double = 0.5,
     /** Makes the judge of final positions for one guess: how likely a side is to win, 0 to 1. */
     private val judgeFor: (SimState) -> (SimState, Int) -> Double = { { state, side -> Position.winChance(state, side) } }
 ) {
@@ -34,23 +36,28 @@ class Search(
     private lateinit var judge: (SimState, Int) -> Double
     private val dice = Dice { random.nextInt(it) }
 
-    /** Plays [iterations] lines from [guesses], versions of the same position, and returns what it learned about [side]'s choices. */
-    fun run(side: Int, guesses: List<SimState>, iterations: Int): Map<String, Stat> {
+    /**
+     * Plays [iterations] lines from [guesses], versions of the same position, and returns what it
+     * learned about [side]'s choices. The opponent never chooses to switch to a Pokémon in [ruledOut].
+     */
+    fun run(side: Int, guesses: List<SimState>, iterations: Int, ruledOut: Set<String> = emptySet()): Map<String, Stat> {
         val root = Node()
         val judges = guesses.map(judgeFor)
+        this.ruledOut = ruledOut
         repeat(iterations) { i ->
             judge = judges[i % guesses.size]
             explore(root, Simulator(guesses[i % guesses.size].copy(), dice), side, depth)
         }
         return root.stats[0]
     }
+    private var ruledOut: Set<String> = emptySet()
 
     /** Plays one line through the tree and returns how good it was for [side]. */
     private fun explore(node: Node, sim: Simulator, side: Int, turnsLeft: Int): Double {
         val state = sim.state
         if (state.winner != null || turnsLeft == 0) return judge(state, side)
         val ours = pick(node, 0, sim.choices(side))
-        val theirs = pick(node, 1, sim.choices(1 - side))
+        val theirs = pick(node, 1, sim.choices(1 - side).let { all -> if (ruledOut.isEmpty() || state.sides[1 - side].request != Request.MOVE) all else all.filter { it !in ruledOut } })
         val turn = state.turn
         if (side == 0) sim.play(ours, theirs) else sim.play(theirs, ours)
 
@@ -84,12 +91,7 @@ class Search(
         for (o in options) if (o !in stats && random.nextInt(++untried) == 0) fresh = o
         if (untried > 0) return fresh
         val spread = ln(node.visits.toDouble())
-        return options.maxBy { o -> stats.getValue(o).let { it.mean + EXPLORE * sqrt(spread / it.visits) } }
-    }
-
-    private companion object {
-        /** Balance between trying the best-looking choice and trying others. Values are 0 to 1. */
-        const val EXPLORE = 0.5
+        return options.maxBy { o -> stats.getValue(o).let { it.mean + explore * sqrt(spread / it.visits) } }
     }
 }
 
