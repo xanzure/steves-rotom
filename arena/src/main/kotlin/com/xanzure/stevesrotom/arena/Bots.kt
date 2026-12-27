@@ -8,6 +8,7 @@ import com.xanzure.stevesrotom.brain.MoveDex
 import com.xanzure.stevesrotom.brain.MoveInfo
 import com.xanzure.stevesrotom.brain.OwnMon
 import com.xanzure.stevesrotom.brain.Search
+import com.xanzure.stevesrotom.brain.WinPlan
 import java.util.SplittableRandom
 import kotlin.random.Random
 
@@ -26,20 +27,27 @@ val BOTS: Map<String, (MoveDex, Int) -> Bot> = mapOf(
     // Four times the lines of "search", to measure what more thinking is worth.
     "search-4x" to { _, _ -> SearchBot("guess", 4) },
     // Sees the opponent's real team. Only an upper limit, never a result to quote.
-    "search-cheat" to { _, _ -> SearchBot("cheat") },
-    // The same search on our own simulator, which gets through far more lines.
-    "fast" to { _, seed -> FastSearchBot(seed, "guess") },
-    "fast-cheat" to { _, seed -> FastSearchBot(seed, "cheat") }
+    "search-cheat" to { _, _ -> SearchBot("cheat") }
 )
 
 /** How much the search bots look ahead. Set by --iterations and --depth. */
 var searchIterations = 100
 var searchDepth = 3
 
-var fastIterations = 5_000
-var fastDepth = 3
-/** How many different guesses at the opponent's team one decision is spread over. */
-var fastGuesses = 16
+/**
+ * Finds a bot by name. "fast" takes settings after a colon, so that two versions can play
+ * each other: "fast:depth=4,lines=2000" against "fast:sweep=60".
+ */
+fun bot(spec: String): (MoveDex, Int) -> Bot {
+    val name = spec.substringBefore(':')
+    if (name == "fast") {
+        val settings = spec.substringAfter(':', "").split(',').filter { it.isNotEmpty() }.associate { it.substringBefore('=') to it.substringAfter('=').toDouble() }
+        val unknown = settings.keys - FastSearchBot.SETTINGS.keys
+        require(unknown.isEmpty()) { "No setting $unknown. Choose from ${FastSearchBot.SETTINGS}" }
+        return { _, seed -> FastSearchBot(seed, FastSearchBot.SETTINGS + settings) }
+    }
+    return BOTS[name] ?: error("No bot called '$name'. Choose from ${BOTS.keys + "fast"}")
+}
 
 /** Picks evenly from everything legal, switches included. */
 class RandomBot(seed: Int) : Bot {
@@ -81,21 +89,34 @@ class SearchBot(private val mode: String, private val effort: Int = 1) : Bot {
     override fun choose(turn: Turn) = "search ${searchIterations * effort} $searchDepth $mode"
 }
 
-/**
- * Searches with the brain's own [Search] and [Simulator]. worker.js only supplies the guesses.
- * @param mode as for [SearchBot]
- */
-class FastSearchBot(seed: Int, private val mode: String) : Bot {
+/** Searches with the brain's own [Search] and [Simulator]. worker.js only supplies the guesses. */
+class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
     private val random = SplittableRandom(seed.toLong())
+    private val depth = settings.getValue("depth").toInt()
+    private val lines = settings.getValue("lines").toInt()
+    private val guesses = settings.getValue("guesses").toInt()
+    private val mode = if (settings.getValue("cheat") > 0) "cheat" else "guess"
+    private val sweep = settings.getValue("sweep")
+    private val answer = settings.getValue("answer")
 
     override fun choose(turn: Turn): String {
         if (turn.legal.size < 2) return turn.legal.firstOrNull() ?: "default"
+        val states = turn.guesses(guesses, mode)
         // Our own Pokémon keep their names in every guess, so this tells which side we are.
-        val guesses = turn.guesses(fastGuesses, mode)
-        val side = guesses[0].sides.indexOfFirst { s -> s.mons.any { it.id == turn.active.id } }
+        val side = states[0].sides.indexOfFirst { s -> s.mons.any { it.id == turn.active.id } }
         val names = turn.moves.filter { it.usable }.associate { it.move.id to turn.moveChoice(it.move.id) } + turn.switches.map { (id, slot) -> ">$id" to "switch $slot" }
-        val tried = Search(fastDepth, random).run(side, guesses, fastIterations)
+        val search = if (sweep == 0.0 && answer == 0.0) Search(depth, random) else Search(depth, random) { WinPlan(it, sweep, answer)::winChance }
+        val tried = search.run(side, states, lines)
         return names.keys.maxByOrNull { tried[it]?.visits ?: -1 }?.let(names::get) ?: "default"
+    }
+
+    companion object {
+        /**
+         * depth: turns to look ahead. lines: how many to play out. guesses: different guesses at the
+         * opponent's team. cheat: sees the real team instead, only ever as an upper limit.
+         * sweep, answer: points for [WinPlan]'s two parts, 0 to go without.
+         */
+        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 0.0, "sweep" to 0.0, "answer" to 0.0)
     }
 }
 

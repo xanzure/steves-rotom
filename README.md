@@ -59,6 +59,12 @@ Damage, speed, end-of-turn effects, recoil, healing and status rules are written
 ./gradlew :arena:run --args="audit --games 250"
 ```
 
+```bash
+./gradlew :arena:run --args="turns"
+```
+
+`turns` plays whole turns in both `brain`'s simulator and the real engine with the same luck, and compares everything that is left.
+
 `check` compares single calculations where everything is known. `audit` plays battles and compares the advisor's estimates, made with only what a player can see, with the damage that followed.
 
 Move, ability and item data comes from the engine. Regenerate it after a Cobblemon update with `./gradlew :arena:exportMechanics`.
@@ -76,6 +82,7 @@ Jars are written to `fabric/build/libs` and `neoforge/build/libs`.
 ## Credits
 
 - The scoring weights come from [poke-engine](https://github.com/pmariglia/poke-engine) by pmariglia (MIT), the engine behind the Foul Play bot. See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+- Guessing several possible opponent teams and searching each is an idea from [Foul Play](https://github.com/pmariglia/foul-play) by pmariglia (GPL-3.0). None of its code is used.
 - Battle mechanics and data follow [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) (MIT), in the version bundled with Cobblemon.
 - The battle assistant was split out of [Cobblebuddy](https://github.com/xanzure/cobblebuddy). The Gradle setup derives from [PokéNav](https://github.com/gatekeep06/Cobblenav) by gatekeep06 (MPL-2.0).
 

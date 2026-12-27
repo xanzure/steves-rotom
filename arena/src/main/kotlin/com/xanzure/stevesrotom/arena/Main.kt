@@ -14,8 +14,8 @@ data class PairResult(
 
 /** Plays [pairs] pairs of games between two bots and returns one row per pair. */
 fun playMatch(a: String, b: String, pairs: Int, firstSeed: Int, workers: Int): List<PairResult> {
-    val botA = BOTS[a] ?: error("No bot called '$a'. Choose from ${BOTS.keys}")
-    val botB = BOTS[b] ?: error("No bot called '$b'. Choose from ${BOTS.keys}")
+    val botA = bot(a)
+    val botB = bot(b)
     val next = AtomicInteger(firstSeed)
     val rows = ConcurrentLinkedQueue<PairResult>()
     val failure = ConcurrentLinkedQueue<Throwable>()
@@ -54,9 +54,6 @@ fun main(args: Array<String>) {
     val workers = options["workers"]?.toInt() ?: (Runtime.getRuntime().availableProcessors() - 2).coerceAtLeast(1)
     options["iterations"]?.let { searchIterations = it.toInt() }
     options["depth"]?.let { searchDepth = it.toInt() }
-    options["fast-iterations"]?.let { fastIterations = it.toInt() }
-    options["fast-depth"]?.let { fastDepth = it.toInt() }
-    options["guesses"]?.let { fastGuesses = it.toInt() }
     val matches = if ("a" in options || "b" in options) {
         listOf((options["a"] ?: "advisor") to (options["b"] ?: "maxdamage"))
     } else {

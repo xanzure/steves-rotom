@@ -16,7 +16,11 @@ import kotlin.math.sqrt
  *
  * @param depth how many whole turns to look ahead
  */
-class Search(private val depth: Int, private val random: SplittableRandom, private val judge: (SimState, Int) -> Double = Position::winChance) {
+class Search(
+    private val depth: Int, private val random: SplittableRandom,
+    /** Makes the judge of final positions for one guess: how likely a side is to win, 0 to 1. */
+    private val judgeFor: (SimState) -> (SimState, Int) -> Double = { { state, side -> Position.winChance(state, side) } }
+) {
 
     /** How often a choice was tried, and the sum of how well that went. */
     class Stat { var visits = 0; var total = 0.0; val mean get() = total / visits }
@@ -27,12 +31,17 @@ class Search(private val depth: Int, private val random: SplittableRandom, priva
         val children = HashMap<String, Node>()
     }
 
+    private lateinit var judge: (SimState, Int) -> Double
     private val dice = Dice { random.nextInt(it) }
 
     /** Plays [iterations] lines from [guesses], versions of the same position, and returns what it learned about [side]'s choices. */
     fun run(side: Int, guesses: List<SimState>, iterations: Int): Map<String, Stat> {
         val root = Node()
-        repeat(iterations) { explore(root, Simulator(guesses[it % guesses.size].copy(), dice), side, depth) }
+        val judges = guesses.map(judgeFor)
+        repeat(iterations) { i ->
+            judge = judges[i % guesses.size]
+            explore(root, Simulator(guesses[i % guesses.size].copy(), dice), side, depth)
+        }
         return root.stats[0]
     }
 
@@ -89,9 +98,9 @@ object Position {
     /** A side ahead by this many points is judged about 73% likely to win. A healthy Pokémon is 130. */
     private const val SCALE = 130.0
 
-    /** How likely [side] is to win from here, 0 to 1. */
-    fun winChance(state: SimState, side: Int): Double = when (state.winner) {
-        null -> 1 / (1 + exp((points(state.sides[1 - side]) - points(state.sides[side])) / SCALE))
+    /** How likely [side] is to win from here, 0 to 1. [extra] is points in its favour from elsewhere. */
+    fun winChance(state: SimState, side: Int, extra: Double = 0.0): Double = when (state.winner) {
+        null -> 1 / (1 + exp((points(state.sides[1 - side]) - points(state.sides[side]) - extra) / SCALE))
         side -> 1.0
         SimState.TIE -> 0.5
         else -> 0.0
