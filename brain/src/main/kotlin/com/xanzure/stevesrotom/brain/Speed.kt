@@ -46,11 +46,16 @@ object Speed {
     fun paradoxStat(f: Fighter, ability: String, field: Field): String? {
         if (ability != "protosynthesis" && ability != "quarkdrive") return null
         if (ability !in f.volatiles) return null
+        // It is settled when the ability starts, and the simulator remembers which it was.
+        for (stat in BOOSTABLE) if (BEST.getValue(stat) in f.volatiles) return stat
         // Ties go to the earlier stat, as in the engine.
-        return listOf(StatId.ATK, StatId.DEF, StatId.SPA, StatId.SPD, StatId.SPE)
+        return BOOSTABLE
             .maxBy { Chain.staged(f.stats.getValue(it), f.stage(if ("wonderroom" in field.rooms) SWAPPED[it] ?: it else it)) }
     }
 
+    private val BOOSTABLE = listOf(StatId.ATK, StatId.DEF, StatId.SPA, StatId.SPD, StatId.SPE)
+    /** Volatiles that say which stat a Paradox ability raised. */
+    internal val BEST = BOOSTABLE.associateWith { "best$it" }
     private val SWAPPED = mapOf(StatId.DEF to StatId.SPD, StatId.SPD to StatId.DEF)
     private val HEAVY = setOf(
         "ironball", "machobrace", "poweranklet", "powerband", "powerbelt", "powerbracer", "powerlens", "powerweight"

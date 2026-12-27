@@ -31,7 +31,7 @@ function secondaries(move) {
 
 for (const m of Dex.moves.all().filter(m => m.exists && !m.isZ && !m.isMax && m.isNonstandard !== 'CAP').sort(byId)) {
 	record('move', m.id, {
-		type: toID(m.type) || 'none', cat: toID(m.category), bp: m.basePower, acc: m.accuracy === true ? -1 : m.accuracy, pri: m.priority,
+		type: toID(m.type) || 'none', cat: toID(m.category), bp: m.basePower, acc: m.accuracy === true ? -1 : m.accuracy, pri: m.priority, pp: m.noPPBoosts ? m.pp : Math.floor(m.pp * 8 / 5),
 		target: m.target, flags: Object.keys(m.flags).join(','),
 		hits: Array.isArray(m.multihit) ? m.multihit.join('-') : m.multihit, eachHitRolls: !!m.multiaccuracy,
 		crit: (m.critRatio || 1) - 1, alwaysCrit: m.willCrit === true, neverCrit: m.willCrit === false,

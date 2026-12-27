@@ -39,5 +39,12 @@ object Mechanics {
     fun ability(id: String?): Entry = records.getValue("ability")[id] ?: NONE
     fun item(id: String?): Entry = records.getValue("item")[id] ?: NONE
     fun canStillEvolve(species: String): Boolean = species in records.getValue("unevolved")
+
+    private val infos = java.util.concurrent.ConcurrentHashMap<String, MoveInfo>()
+    /** A move as the brain describes it, from the data alone. */
+    fun info(id: String): MoveInfo = infos.getOrPut(id) {
+        val e = move(id)
+        MoveInfo(id, id, e["type"] ?: "normal", e["cat"] == "physical", (e["bp"] ?: "0").toDouble(), (e["acc"] ?: "-1").toDouble(), e.int("pri"))
+    }
     val moveIds: Set<String> get() = records.getValue("move").keys
 }

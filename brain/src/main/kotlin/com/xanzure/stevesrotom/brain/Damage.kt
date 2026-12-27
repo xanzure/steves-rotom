@@ -52,6 +52,26 @@ object Damage {
         field: Field = Field(), turn: TurnFacts = TurnFacts(), crit: Boolean = false
     ): Result = Calculation(move, user, target, field, turn, crit).run()
 
+    /** How likely a critical hit is, as one in this many. 1 is certain. */
+    fun critOdds(move: MoveInfo, user: Fighter, target: Fighter, field: Field): Int =
+        when (Calculation(move, user, target, field, TurnFacts(), false).critStage()) { 0 -> 24; 1 -> 8; 2 -> 2; else -> 1 }
+
+    /** Whether an item can be knocked off or swapped away from this species. */
+    fun removable(f: Fighter): Boolean {
+        val item = Mechanics.item(f.item)
+        if (item.has("fixed")) return false
+        val s = f.species
+        return !(
+            item.set("fixedFor").any { s.startsWith(it) || it.startsWith(s) } ||
+                (item.has("plate") && s.startsWith("arceus")) || (item.has("drive") && s.startsWith("genesect")) ||
+                (item.has("memory") && s.startsWith("silvally")) || (f.item.startsWith("griseous") && s.startsWith("giratina")) ||
+                (f.item == "adamantcrystal" && s.startsWith("dialga")) || (f.item == "lustrousglobe" && s.startsWith("palkia")) ||
+                (f.item == "rustedsword" && s.startsWith("zacian")) || (f.item == "rustedshield" && s.startsWith("zamazenta")) ||
+                (f.item == "blueorb" && s.startsWith("kyogre")) || (f.item == "redorb" && s.startsWith("groudon")) ||
+                (f.item.endsWith("mask") && s.startsWith("ogerpon")) || (f.item == "boosterenergy" && isParadox(f))
+            )
+    }
+
     /** Priority after abilities and terrain. */
     fun priority(move: MoveInfo, user: Fighter, field: Field): Int {
         val ability = Matchup(user, user, field, false).userAbility
@@ -328,7 +348,7 @@ object Damage {
         }
 
         /** 3 or more always lands a critical hit. */
-        private fun critStage(): Int {
+        fun critStage(): Int {
             if (m.userAbility == "merciless" && target.status in setOf(BattleMath.POISON, BattleMath.TOXIC)) return 5
             var stage = data.int("crit")
             if (m.userAbility == "superluck") stage++
@@ -492,20 +512,7 @@ object Damage {
             }
         }
 
-        private fun removable(f: Fighter): Boolean {
-            val item = Mechanics.item(f.item)
-            if (item.has("fixed")) return false
-            val s = f.species
-            return !(
-                item.set("fixedFor").any { s.startsWith(it) || it.startsWith(s) } ||
-                    (item.has("plate") && s.startsWith("arceus")) || (item.has("drive") && s.startsWith("genesect")) ||
-                    (item.has("memory") && s.startsWith("silvally")) || (f.item.startsWith("griseous") && s.startsWith("giratina")) ||
-                    (f.item == "adamantcrystal" && s.startsWith("dialga")) || (f.item == "lustrousglobe" && s.startsWith("palkia")) ||
-                    (f.item == "rustedsword" && s.startsWith("zacian")) || (f.item == "rustedshield" && s.startsWith("zamazenta")) ||
-                    (f.item == "blueorb" && s.startsWith("kyogre")) || (f.item == "redorb" && s.startsWith("groudon")) ||
-                    (f.item.endsWith("mask") && s.startsWith("ogerpon")) || (f.item == "boosterenergy" && isParadox(f))
-                )
-        }
+        private fun removable(f: Fighter) = Damage.removable(f)
 
         private fun signatureItem(item: String): Boolean {
             val s = user.species
