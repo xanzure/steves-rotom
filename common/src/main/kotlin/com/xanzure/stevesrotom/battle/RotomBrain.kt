@@ -109,7 +109,7 @@ object RotomBrain {
             try {
                 val started = System.nanoTime()
                 val states = live.positions(d.active, d.moves, d.bench, d.foe, d.foeTeamSize, d.forced, GUESSES)
-                val best = live.think(states, LINES, started + LIMIT_NANOS).firstOrNull { it.name in names }
+                val best = live.think(states, names.keys, LINES, started + LIMIT_NANOS)
                 StevesRotom.LOGGER.debug("Chose {} in {} ms", best?.name, (System.nanoTime() - started) / 1_000_000)
                 if (asked === request) thought = best?.let { Thought(it.name, names.getValue(it.name), it.winChance) }
             } finally {

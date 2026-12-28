@@ -23,8 +23,13 @@ class LiveBattle(private val dice: SplittableRandom) {
     /** PP on our move buttons when last seen, and the uses counted by then. */
     private val buttons = HashMap<String, Pair<Map<String, Int>, Map<String, Int>>>()
 
+    /** Our last move, and how many we have used since the last attack. Switching changes neither. */
+    private var lastUsed: MoveInfo? = null
+    private var idle = 0
+
     /** Hand over everything that happens, in order. */
     fun observe(event: BattleEvent) {
+        if (event is BattleEvent.Used && event.ours) { lastUsed = event.move; idle = if (event.move.status) idle + 1 else 0 }
         clues.observe(event)
         if (event is BattleEvent.Hp && !event.ours) met.computeIfPresent(event.target) { _, foe -> foe.copy(hpPercent = event.left) }
     }
@@ -58,10 +63,22 @@ class LiveBattle(private val dice: SplittableRandom) {
     /** A move id or ">" and a Pokémon's id, how often the search came back to it, and how likely we are to win with it. */
     class Option(val name: String, val visits: Int, val winChance: Double)
 
-    /** Thinks ahead from [states] and returns every choice it tried, best first. */
-    fun think(states: List<SimState>, lines: Int, deadline: Long = Long.MAX_VALUE): List<Option> =
-        Search(3, dice).run(0, states, lines, inventions(states[0]), deadline)
-            .map { (name, stat) -> Option(name, stat.visits, stat.mean) }.sortedByDescending { it.visits }
+    /** Thinks ahead from [states] and returns the best choice out of [allowed]. */
+    fun think(states: List<SimState>, allowed: Set<String>, lines: Int, deadline: Long = Long.MAX_VALUE): Option? {
+        val options = Search(3, dice).run(0, states, lines, inventions(states[0]), deadline)
+            .filterKeys { it in allowed }.map { (name, stat) -> Option(name, stat.visits, stat.mean) }.sortedByDescending { it.visits }
+        return options.firstOrNull { !stuck(it.name) } ?: options.firstOrNull()
+    }
+
+    /**
+     * Whether a move would keep us going round in circles. When every choice looks about as good, the
+     * search can put off a knockout for ever. So: no protecting twice in a row, and after three
+     * moves without an attack, only attacks and switches.
+     */
+    internal fun stuck(name: String): Boolean {
+        if (name.startsWith(">") || !Mechanics.info(name).status) return false
+        return idle >= 3 || lastUsed?.data?.has("stalls") == true && Mechanics.move(name).has("stalls")
+    }
 
     /** Opponents nobody has seen are inventions, so the search shouldn't plan around them coming in. */
     private fun inventions(state: SimState): Set<String> = state.sides[1].mons.map { it.id }.filter { it !in met }.map { ">$it" }.toSet()

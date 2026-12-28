@@ -126,7 +126,7 @@ class LiveBot(seed: Int, private val lines: Int, private val guesses: Int, priva
         inspect(turn, states[0])
         if (turn.legal.size < 2) return turn.legal.firstOrNull() ?: "default"
         val names = turn.moves.filter { it.usable }.associate { it.move.id to turn.moveChoice(it.move.id) } + turn.switches.map { (id, slot) -> ">$id" to "switch $slot" }
-        return battle.think(states, lines).firstOrNull { it.name in names }?.let { names[it.name] } ?: "default"
+        return battle.think(states, names.keys, lines)?.let { names[it.name] } ?: "default"
     }
 }
 

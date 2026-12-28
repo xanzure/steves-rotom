@@ -156,6 +156,21 @@ class BrainTest {
         assertEquals(0, t.notes("foe").protects)
     }
 
+    /** It once used Protect nine turns running instead of taking a knockout. */
+    @Test
+    fun `never goes round in circles`() {
+        val battle = LiveBattle(java.util.SplittableRandom(1))
+        fun stuck(name: String) = battle.stuck(name)
+        fun use(name: String) = battle.observe(BattleEvent.Used("us", true, Mechanics.info(name)))
+        assertTrue(!stuck("protect"))
+        use("protect")
+        assertTrue(stuck("protect") && stuck("kingsshield") && !stuck("leechseed"))
+        use("leechseed"); use("swordsdance")
+        assertTrue(stuck("protect") && stuck("leechseed") && !stuck("earthquake") && !stuck(">scizor"))
+        use("earthquake")
+        assertTrue(!stuck("protect") && !stuck("leechseed"))
+    }
+
     @Test
     fun `tells a hit from the damage that follows it`() {
         val t = BattleTracker()
