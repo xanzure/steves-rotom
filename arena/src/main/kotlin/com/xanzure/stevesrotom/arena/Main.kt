@@ -66,6 +66,11 @@ fun main(args: Array<String>) {
         wrong.take(5).forEach(::println)
         return println("$cases situations, ${wrong.size} guesses that differ")
     }
+    if (args.firstOrNull() == "positions") {
+        val options = args.drop(1).chunked(2).associate { (key, value) -> key.removePrefix("--") to value }
+        realTeams = options["teams"]
+        return PositionCheck.run(options["games"]?.toInt() ?: 100, options["seed"]?.toInt() ?: 1)
+    }
     if (args.firstOrNull() == "audit") return audit(args.drop(1))
     val options = args.toList().chunked(2).associate { (key, value) -> key.removePrefix("--") to value }
     val games = options["games"]?.toInt() ?: 1000

@@ -4,12 +4,15 @@ import com.xanzure.stevesrotom.brain.BattleAdvisor
 import com.xanzure.stevesrotom.brain.BattleInference
 import com.xanzure.stevesrotom.brain.BattleMemory
 import com.xanzure.stevesrotom.brain.Estimates
+import com.xanzure.stevesrotom.brain.LiveBattle
+import com.xanzure.stevesrotom.brain.Mechanics
 import com.xanzure.stevesrotom.brain.MoveDex
 import com.xanzure.stevesrotom.brain.Clues
 import com.xanzure.stevesrotom.brain.MoveInfo
 import com.xanzure.stevesrotom.brain.OwnMon
 import com.xanzure.stevesrotom.brain.Position
 import com.xanzure.stevesrotom.brain.Search
+import com.xanzure.stevesrotom.brain.SimState
 import com.xanzure.stevesrotom.brain.WinPlan
 import java.util.SplittableRandom
 import kotlin.random.Random
@@ -50,7 +53,11 @@ fun bot(spec: String): (MoveDex, Int) -> Bot {
         require(unknown.isEmpty()) { "No setting $unknown. Choose from ${FastSearchBot.SETTINGS}" }
         return { _, seed -> FastSearchBot(seed, FastSearchBot.SETTINGS + settings) }
     }
-    return BOTS[name] ?: error("No bot called '$name'. Choose from ${BOTS.keys + "fast"}")
+    if (name == "live") {
+        val settings = spec.substringAfter(':', "").split(',').filter { it.isNotEmpty() }.associate { it.substringBefore('=') to it.substringAfter('=').toInt() }
+        return { _, seed -> LiveBot(seed, settings["lines"] ?: 5000, settings["guesses"] ?: 16) }
+    }
+    return BOTS[name] ?: error("No bot called '$name'. Choose from ${BOTS.keys + "fast" + "live"}")
 }
 
 /** Picks evenly from everything legal, switches included. */
@@ -91,6 +98,37 @@ class MaxDamageBot : Bot {
  */
 class SearchBot(private val mode: String, private val effort: Int = 1) : Bot {
     override fun choose(turn: Turn) = "search ${searchIterations * effort} $searchDepth $mode"
+}
+
+/**
+ * Plays exactly as the mod does: it learns what happens from Cobblemon's messages, and builds the
+ * position to search from itself. "fast" gets both from the engine, so the two should be equally strong.
+ */
+class LiveBot(seed: Int, private val lines: Int, private val guesses: Int, private val inspect: (Turn, SimState) -> Unit = { _, _ -> }) : Bot {
+    private val random = SplittableRandom(seed.toLong())
+    private val battle = LiveBattle(random::nextDouble)
+
+    override fun choose(turn: Turn): String {
+        for (m in turn.messages()) {
+            if (m.foe != null) battle.sight(m.foe)
+            else if (m.hp != null) battle.observe(battle.tracker.hp(m.hp, m.ours, m.left))
+            else battle.tracker.read(m.key, m.args) { id -> Mechanics.info(id).takeIf { id in Mechanics.moveIds } }.forEach(battle::observe)
+        }
+        val (ours, theirs) = battle.tracker.ours to battle.tracker.theirs
+        // As BattleSession does in the mod: what only messages tell has to come from them.
+        val active = turn.active.copy(volatiles = ours.volatiles.toSet(), toxicTurns = ours.toxicTurns, firstTurnOut = !ours.hasActed)
+        val foe = turn.foe?.let { f ->
+            val possible = Mechanics.species(f.species)["abilities"]?.split(',') ?: f.abilities
+            f.copy(abilities = battle.tracker.ability(f.id)?.let(::listOf) ?: possible, item = battle.tracker.item(f.id),
+                volatiles = theirs.volatiles.toSet(), toxicTurns = theirs.toxicTurns, firstTurnOut = !theirs.hasActed, types = theirs.types ?: f.originalTypes)
+        }
+        val states = battle.positions(active, turn.moves, turn.bench, foe, turn.foeTeamSize, turn.forced, guesses)
+        inspect(turn, states[0])
+        if (turn.legal.size < 2) return turn.legal.firstOrNull() ?: "default"
+        val tried = Search(3, random).run(0, states, lines, battle.inventions(states[0]))
+        val names = turn.moves.filter { it.usable }.associate { it.move.id to turn.moveChoice(it.move.id) } + turn.switches.map { (id, slot) -> ">$id" to "switch $slot" }
+        return names.keys.maxByOrNull { tried[it]?.visits ?: -1 }?.let(names::get) ?: "default"
+    }
 }
 
 /** Searches with the brain's own [Search] and [Simulator]. worker.js only supplies the guesses. */

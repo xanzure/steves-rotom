@@ -2,6 +2,7 @@ package com.xanzure.stevesrotom.arena
 
 import com.google.gson.JsonObject
 import com.xanzure.stevesrotom.brain.BattleEvent
+import com.xanzure.stevesrotom.brain.BattleTracker
 import com.xanzure.stevesrotom.brain.BattleView
 import com.xanzure.stevesrotom.brain.Candidate
 import com.xanzure.stevesrotom.brain.Field
@@ -36,6 +37,11 @@ class Turn(
     /** How likely an opponent is not to train its Pokémon, before anything is known. */
     var plain = 0.0
 
+    /** What Cobblemon's client would have been sent since the last time this was called. Set by [Showdown]. */
+    var messages: () -> List<Message> = { emptyList() }
+    /** A battle message, a change in HP if [hp] names a Pokémon, or an opponent as it came in. */
+    class Message(val key: String, val args: List<BattleTracker.Arg>, val hp: String? = null, val ours: Boolean = false, val left: Double = 0.0, val foe: FoeMon? = null)
+
     /** Every real set known for the species of an opponent's Pokémon. Set by [Showdown]. */
     var sets: (id: String) -> RealSets = { RealSets("", emptyList()) }
     class RealSets(val species: String, val sets: List<Candidate>)
@@ -64,15 +70,7 @@ class Turn(
             val moves = json.getAsJsonArray("moves").map { it.asJsonObject }
                 .map { MoveSlot(move(it["id"].asString), it["pp"].asInt, it["disabled"].asBoolean) }
             val bench = json.getAsJsonArray("bench").map { own(it.asJsonObject) }
-            val foe = json["foe"].takeIf { it.isJsonObject }?.asJsonObject?.let { o ->
-                FoeMon(
-                    o["id"].asString, o["name"].asString, o.strings("types"), o["level"].asInt,
-                    o.ints("baseStats"), o["hpPercent"].asDouble, o.text("status"), o.ints("boosts"),
-                    o["species"].asString, o.strings("abilities"), o.text("item"), o.strings("volatiles").toSet(),
-                    o["weightKg"].asDouble, o["gender"].asString, o.text("tera"), o.strings("originalTypes"),
-                    o["toxicTurns"].asInt, o["firstTurnOut"].asBoolean
-                )
-            }
+            val foe = json["foe"].takeIf { it.isJsonObject }?.asJsonObject?.let(::foe)
             val field = json.getAsJsonObject("field").let { Field(it["weather"].asString, it["terrain"].asString, it.strings("rooms").toSet()) }
             return Turn(
                 events = json.getAsJsonArray("events").map { it.asJsonObject }
@@ -100,6 +98,14 @@ class Turn(
                 }
             )
         }
+
+        fun foe(o: JsonObject) = FoeMon(
+            o["id"].asString, o["name"].asString, o.strings("types"), o["level"].asInt,
+            o.ints("baseStats"), o["hpPercent"].asDouble, o.text("status"), o.ints("boosts"),
+            o["species"].asString, o.strings("abilities"), o.text("item"), o.strings("volatiles").toSet(),
+            o["weightKg"].asDouble, o["gender"].asString, o.text("tera"), o.strings("originalTypes"),
+            o["toxicTurns"].asInt, o["firstTurnOut"].asBoolean
+        )
 
         private fun JsonObject.strings(key: String) = getAsJsonArray(key).map { it.asString }
         private fun JsonObject.ints(key: String) = getAsJsonObject(key).entrySet().associate { it.key to it.value.asInt }

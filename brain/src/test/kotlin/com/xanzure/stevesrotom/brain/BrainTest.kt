@@ -138,11 +138,30 @@ class BrainTest {
     }
 
     @Test
+    fun `remembers what was used, and what a called move does not prove`() {
+        val t = BattleTracker()
+        fun use(move: String) = t.read("battle.used_move", listOf(them, BattleTracker.Arg(move))) { Mechanics.info(it) }
+        t.say("battle.turn", BattleTracker.Arg("1"))
+        use("sleeptalk"); use("earthquake")
+        assertEquals(mapOf("sleeptalk" to 1), t.notes("foe").used.toMap())
+        t.say("battle.damage.item", them, BattleTracker.Arg("rowapberry"))
+        assertEquals(null, t.item("foe"))
+        // Two turns of Outrage cost one PP, and Protect counts only when it worked.
+        t.say("battle.turn", BattleTracker.Arg("2")); use("outrage")
+        t.say("battle.turn", BattleTracker.Arg("3")); use("outrage")
+        assertEquals(1, t.notes("foe").used["outrage"])
+        t.say("battle.turn", BattleTracker.Arg("4")); use("protect"); t.say("battle.singleturn.protect", them)
+        assertEquals(1, t.notes("foe").protects)
+        t.say("battle.turn", BattleTracker.Arg("5")); use("protect"); t.say("battle.fail")
+        assertEquals(0, t.notes("foe").protects)
+    }
+
+    @Test
     fun `tells a hit from the damage that follows it`() {
         val t = BattleTracker()
         assertEquals(listOf<BattleEvent>(BattleEvent.Used("foe", false, fall)), t.say("battle.used_move_on", them, BattleTracker.Arg("waterfall"), us))
         assertEquals(BattleEvent.Hp("us", true, 100.0, byMove = true), t.hp("us", true, 100.0))
-        t.say("status.poisonbadly.hurt", us)
+        t.say("status.poison.hurt", us)
         assertEquals(BattleEvent.Hp("us", true, 90.0, byMove = false), t.hp("us", true, 90.0))
         assertEquals(1, t.ours.toxicTurns)
         t.say("battle.switch.self", BattleTracker.Arg("snorlax"))

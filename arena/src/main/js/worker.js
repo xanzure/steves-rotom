@@ -15,6 +15,8 @@
  * It may also first send {"guess": 16, "mode": "guess"} to get that many versions of the
  * battle, {"states": [...]}, in which everything hidden from this player is made up.
  *
+ * It can ask {"messages": true} for what Cobblemon would have told this player since it last asked.
+ *
  * With mode "real-clues" the arena can first ask {"sets": "b3"} for the real sets of an opponent's
  * species, and send how well each fits as "odds": {"b3": [1, 0.05]} along with the guess.
  *
@@ -39,6 +41,9 @@ const FORMAT = {
 	mod: 'cobblemon', gameType: 'singles', gen: 9, effectType: 'Format',
 	ruleset: ['Obtainable', '+Past', '+Unobtainable'],
 };
+
+/** Turns the engine's messages into Cobblemon's, for bots that read those. */
+const messages = require('./cobblemon-messages');
 
 /** search.js, loaded on the first search so that everything else works without it. */
 let searcher = null;
@@ -116,6 +121,8 @@ class Game {
 			p1: {name: 'p1', team: teams[0]}, p2: {name: 'p2', team: teams[1]},
 		});
 		this.logRead = {p1: 0, p2: 0};
+		this.messagesRead = {p1: 0, p2: 0};
+		this.translators = {p1: messages(Dex), p2: messages(Dex)};
 		this.rejected = 0;
 		this.asked = null;
 		this.seed = seed;
@@ -219,6 +226,41 @@ class Game {
 			}
 		}
 		return events;
+	}
+
+	/** What Cobblemon's client would have been sent since the last time, in order: messages, changes in HP, and opponents coming in. */
+	messages() {
+		const viewer = this.asked.id;
+		const lines = this.battle.log.slice(this.messagesRead[viewer]);
+		this.messagesRead[viewer] = this.battle.log.length;
+		const out = [];
+		for (let i = 0; i < lines.length; i++) {
+			let line = lines[i];
+			if (line.startsWith('|split|')) {
+				line = lines[i + (line === '|split|' + viewer ? 1 : 2)];
+				i += 2;
+			}
+			out.push(...this.translators[viewer].translate(line, viewer));
+			const [, kind, who = '', what = ''] = line.split('|');
+			const mon = /^(p[12])[a-z]: (.+)/.exec(who);
+			if (!mon) continue;
+			const ours = mon[1] === viewer;
+			// Its HP and status as printed at that moment: asking the engine now would tell what happened out of sight.
+			if (!ours && (kind === 'switch' || kind === 'drag')) {
+				const foe = this.battle[mon[1]].pokemon.find(p => p.uuid === mon[2]);
+				const [health, status] = line.split('|')[4].split(' ');
+				const [left, of] = health.split('/').map(Number);
+				this.sighted = {...foeView(foe, {}), boosts: {}, hpPercent: of ? left / of * 100 : 0, status: status && status !== 'fnt' ? status : null};
+				out.push({foe: this.sighted});
+			} else if (!ours && (kind === '-status' || kind === '-curestatus') && this.sighted && this.sighted.id === mon[2]) {
+				this.sighted = {...this.sighted, status: kind === '-status' ? what : null};
+				out.push({foe: this.sighted});
+			}
+			if (!['-damage', '-heal', '-sethp'].includes(kind)) continue;
+			const [hp, max] = what.split(' ')[0].split('/').map(Number);
+			out.push({hp: mon[2], ours, left: ours ? hp : max ? hp / max * 100 : 0});
+		}
+		return out;
 	}
 
 	/** Reads abilities, items, moves and who has been out from messages, the way an attentive player would. */
@@ -378,6 +420,10 @@ send({
 let game = null;
 readline.createInterface({input: process.stdin}).on('line', line => {
 	const message = JSON.parse(line);
+	if (message.messages) {
+		send(game.messages());
+		return;
+	}
 	if (message.sets) {
 		send(game.sets(message.sets, message.from));
 		return;

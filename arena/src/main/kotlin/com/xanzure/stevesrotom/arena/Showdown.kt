@@ -3,6 +3,7 @@ package com.xanzure.stevesrotom.arena
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.xanzure.stevesrotom.brain.BattleTracker
 import com.xanzure.stevesrotom.brain.MoveDex
 import com.xanzure.stevesrotom.brain.MoveInfo
 import java.io.File
@@ -48,6 +49,16 @@ class Showdown : AutoCloseable {
             turn.guesses = { count, mode, odds ->
                 send(mapOf("guess" to count, "mode" to mode, "odds" to odds, "from" to turn.source, "plain" to turn.plain))
                 read().getAsJsonArray("states").map { EngineState.load(it.asJsonObject) }
+            }
+            turn.messages = {
+                send(mapOf("messages" to true))
+                JsonParser.parseString(input.readLine()).asJsonArray.map { it.asJsonObject }.map { m ->
+                    fun text(o: JsonObject, key: String) = o[key]?.takeUnless { it.isJsonNull }?.asString
+                    fun flag(o: JsonObject, key: String) = o[key]?.takeUnless { it.isJsonNull }?.asBoolean
+                    if (m.has("foe")) Turn.Message("", emptyList(), foe = Turn.foe(m.getAsJsonObject("foe")))
+                    else if (m.has("hp")) Turn.Message("", emptyList(), m["hp"].asString, m["ours"].asBoolean, m["left"].asDouble)
+                    else Turn.Message(m["key"].asString, m.getAsJsonArray("args").map { it.asJsonObject }.map { BattleTracker.Arg(text(it, "id")!!, text(it, "mon"), flag(it, "ours")) })
+                }
             }
             turn.sets = { id ->
                 send(mapOf("sets" to id, "from" to turn.source))
