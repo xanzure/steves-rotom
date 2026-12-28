@@ -51,6 +51,12 @@ class ArenaTest {
 
     /** Illusion and speed ties are skipped. */
     @Test
+    fun `the brain guesses exactly what guess js does`() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(java.io.File(System.getProperty("worker")).resolve("../../../../teams/stats.json").normalize().exists(), "needs stats.js to have run")
+        assertEquals(emptyList<String>(), GuessCheck.run(cases = 300, seed = 5))
+    }
+
+    @Test
     fun `whole turns play out as in the engine`() {
         val report = TurnCheck.run(firstSeed = 90_001, battles = 60, workers = 4)
         assertTrue(report.broken.isEmpty(), report.broken.firstOrNull())

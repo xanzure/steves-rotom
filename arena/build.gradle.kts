@@ -74,3 +74,12 @@ val exportMechanics by tasks.registering(Exec::class) {
         rootDir.resolve("brain/src/main/resources/stevesrotom/mechanics.tsv")
     )
 }
+
+/** Packs what stats.js made into the file the brain guesses from. */
+val exportTeams by tasks.registering(Exec::class) {
+    dependsOn(unpackShowdown)
+    commandLine(
+        "node", file("src/main/js/export-teams.js"), showdownDir.get().asFile, file("teams/stats.json"),
+        rootDir.resolve("brain/src/main/resources/stevesrotom/teams.gz")
+    )
+}

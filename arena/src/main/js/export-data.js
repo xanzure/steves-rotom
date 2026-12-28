@@ -76,9 +76,9 @@ for (const i of Dex.items.all().filter(i => i.exists && i.isNonstandard !== 'CAP
 }
 for (const s of Dex.species.all().filter(s => s.exists && s.nfe && s.isNonstandard !== 'CAP').sort(byId)) record('unevolved', s.id, {});
 
-/** Base stats, for Pokémon that change form in the middle of a battle. */
+/** For Pokémon that change form in the middle of a battle, and for guessing ones not seen yet. */
 for (const s of Dex.species.all().filter(s => s.exists && s.isNonstandard !== 'CAP').sort(byId)) {
-	record('species', s.id, {types: s.types.map(toID).join(','), stats: stats(s.baseStats)});
+	record('species', s.id, {types: s.types.map(toID).join(','), stats: stats(s.baseStats), kg: s.weighthg / 10, gender: s.gender, abilities: [...new Set(Object.values(s.abilities).map(toID))].join(',')});
 }
 
 fs.writeFileSync(process.argv[3], lines.join('\n') + '\n');

@@ -59,6 +59,13 @@ fun playMatch(a: String, b: String, pairs: Int, firstSeed: Int, workers: Int): L
 fun main(args: Array<String>) {
     if (args.firstOrNull() == "check") return mechanicsCheck(args.drop(1).toTypedArray())
     if (args.firstOrNull() == "turns") return turnCheck(args.drop(1))
+    if (args.firstOrNull() == "guesses") {
+        val options = args.drop(1).chunked(2).associate { (key, value) -> key.removePrefix("--") to value.toInt() }
+        val cases = options["cases"] ?: 2000
+        val wrong = GuessCheck.run(cases, options["seed"] ?: 1)
+        wrong.take(5).forEach(::println)
+        return println("$cases situations, ${wrong.size} guesses that differ")
+    }
     if (args.firstOrNull() == "audit") return audit(args.drop(1))
     val options = args.toList().chunked(2).associate { (key, value) -> key.removePrefix("--") to value }
     val games = options["games"]?.toInt() ?: 1000
