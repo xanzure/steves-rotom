@@ -4,7 +4,7 @@ Rotom floats beside your [Cobblemon](https://cobblemon.com/) battles, tells you 
 
 He looks several turns ahead on a battle simulator written for this mod, and works out what the opponent is probably hiding. Everything runs on your own computer, so nothing needs to be installed on the server.
 
-For Cobblemon 1.8.4 on Minecraft 1.21.1, on Fabric and NeoForge. **Still in development, with no release yet.** To try it, [build it yourself](#building).
+For Cobblemon 1.8.4 on Minecraft 1.21.1, on Fabric and NeoForge. **WIP.** To try it, [build it yourself](#building).
 
 <p align="center">
   <img src="docs/advisor.png" alt="Rotom suggesting a switch to Scizor" width="49%">
@@ -18,8 +18,6 @@ For Cobblemon 1.8.4 on Minecraft 1.21.1, on Fabric and NeoForge. **Still in deve
 - **Knows when to stop:** it leaves shiny and uncaught wild Pokémon to you. It won't battle other players unless you turn that on, because some servers ban it. Check your server's rules first.
 - **Stays out of the way:** drag him anywhere, resize him or hide him. His place is saved for each world and server.
 - **Shows the numbers**, if you want them: damage ranges, type effectiveness and what the opponent has revealed.
-
-He only knows one-on-one battles, and only what you could see yourself.
 
 ## Controls
 
@@ -51,7 +49,7 @@ Every change is measured by playing thousands of battles on the Showdown engine 
 | Always picks its strongest attack | Random | 400 | **87.0%** (83.8 to 90.2) |
 | This mod's earlier one-turn advisor | Random | 400 | **82.3%** (78.6 to 85.9) |
 
-The community teams were set aside and never used for tuning. An earlier version also won 46 of 50 games against Claude Haiku, told to play like a regular person. He hasn't been measured against people or other well-known bots.
+The community teams were set aside and never used for tuning. An earlier version also won 46 of 50 games against Claude Haiku, told to play like a regular person.
 
 ## How it is built
 
