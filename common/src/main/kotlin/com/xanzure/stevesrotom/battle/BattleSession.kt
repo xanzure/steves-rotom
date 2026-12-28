@@ -25,6 +25,7 @@ import com.xanzure.stevesrotom.brain.OwnMon
 import com.xanzure.stevesrotom.brain.StatId
 import net.minecraft.core.registries.BuiltInRegistries
 import java.util.UUID
+import java.util.WeakHashMap
 
 /**
  * Connects the brain to the live client: turns Cobblemon's battle state into a
@@ -50,12 +51,41 @@ object BattleSession {
             battleId = current
             memory = BattleMemory()
             tracker = BattleTracker()
+            announcedHp.clear()
+            RotomBrain.newBattle()
             dex = MoveDex(Moves.all().map(::moveInfo))
             advisor = BattleAdvisor(dex, memory)
             lastView = null
             lastAdvice = null
         }
         return memory
+    }
+
+    /** HP as last announced, 0 to 100 or in points. The health bar itself lags behind, because it is animated. */
+    val announcedHp = WeakHashMap<ClientBattlePokemon, Double>()
+
+    /** What there is to decide, or null when this isn't a battle of one against one. Forced switches have no moves. */
+    fun decisionFor(request: SingleActionRequest): Decision? {
+        val battle = CobblemonClient.battle ?: return null
+        if (battle.sides.any { it.activeClientBattlePokemon.count() != 1 }) return null
+        val actor = request.activePokemon.actor
+        val active = request.activePokemon.battlePokemon ?: return null
+        val pokemon = actor.pokemon.firstOrNull { it.uuid == active.uuid } ?: return null
+        val foe = battle.sides.first { side -> side.actors.none { it.uuid == actor.uuid } }.activeClientBattlePokemon.firstNotNullOfOrNull { it.battlePokemon }
+        val moves = if (request.forceSwitch) emptyList() else request.moveSet?.moves.orEmpty().map { MoveSlot(ownMove(moveInfo(Moves.getByNameOrDummy(it.id)), pokemon), it.pp, it.disabled) }
+        val bench = actor.pokemon.filter { it.uuid != active.uuid }.map { ownMon(it, null, request) }.filter { it.hp > 0 }
+        // Nobody says how many Pokémon an opponent has. A trainer is assumed to have as many as we do.
+        val foeTeam = if (battle.isPvW) 1 else actor.pokemon.size
+        return Decision(ownMon(pokemon, active, request), moves, bench, foe?.let(::foeMon), foeTeam, request.forceSwitch, request.moveSet?.trapped == true)
+    }
+
+    class Decision(val active: OwnMon, val moves: List<MoveSlot>, val bench: List<OwnMon>, val foe: FoeMon?, val foeTeamSize: Int, val forced: Boolean, val trapped: Boolean)
+
+    /** The opponent's Pokémon on the field, or null. */
+    fun foe(): FoeMon? {
+        val battle = CobblemonClient.battle ?: return null
+        val side = battle.sides.firstOrNull { side -> side.actors.none(BattleScout::isOurs) } ?: return null
+        return side.activeClientBattlePokemon.firstNotNullOfOrNull { it.battlePokemon }?.let(::foeMon)
     }
 
     fun moveNamed(id: String): MoveInfo? = dex[id]
@@ -133,6 +163,8 @@ object BattleSession {
             types = tera?.let(::listOf) ?: types,
             level = pokemon.level,
             hp = when {
+                // "134/310 par", straight from the engine
+                live != null -> live.condition.substringBefore(' ').substringBefore('/').toDoubleOrNull() ?: 0.0
                 active == null -> pokemon.currentHealth.toDouble()
                 active.isHpFlat -> active.hpValue.toDouble()
                 else -> active.hpValue.toDouble() * pokemon.maxHealth
@@ -185,7 +217,7 @@ object BattleSession {
             level = mon.level,
             baseStats = STATS.entries.associate { (id, stat) -> id to (form.baseStats[stat] ?: 0) },
             // Opponents are sent as a 0-1 fraction; only our own side carries real HP.
-            hpPercent = when {
+            hpPercent = announcedHp[mon] ?: when {
                 !mon.isHpFlat -> mon.hpValue * 100.0
                 mon.maxHp <= 0f -> 0.0
                 else -> mon.hpValue / mon.maxHp * 100.0

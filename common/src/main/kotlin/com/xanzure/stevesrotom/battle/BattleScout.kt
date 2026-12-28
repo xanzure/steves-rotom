@@ -21,9 +21,10 @@ object BattleScout {
         val contents = message.contents as? TranslatableContents ?: return
         if (!contents.key.startsWith("cobblemon.")) return
         val memory = BattleSession.memory()
-        BattleSession.tracker.read(contents.key.removePrefix("cobblemon."), contents.args.map(::argument)) { id ->
-            BattleSession.moveNamed(id)
-        }.forEach(memory::observe)
+        val key = contents.key.removePrefix("cobblemon.")
+        val args = contents.args.map(::argument)
+        BattleSession.tracker.read(key, args, BattleSession::moveNamed).forEach(memory::observe)
+        RotomBrain.message(key, args)
     }
 
     /** Called when a health bar is told to move: HP points for our own side, a 0-1 fraction for theirs. */
@@ -32,7 +33,9 @@ object BattleScout {
         val mon = slot.battlePokemon ?: return
         val memory = BattleSession.memory()
         val left = if (mon.isHpFlat) health.toDouble() else health * 100.0
+        BattleSession.announcedHp[mon] = left
         memory.observe(BattleSession.tracker.hp(mon.uuid.toString(), isOurs(mon.actor), left))
+        RotomBrain.hp(mon.uuid.toString(), isOurs(mon.actor), left)
     }
 
     private fun argument(value: Any?): BattleTracker.Arg {

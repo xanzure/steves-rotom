@@ -1,19 +1,39 @@
 package com.xanzure.stevesrotom.client
 
 import com.mojang.blaze3d.platform.InputConstants
-import com.xanzure.stevesrotom.battle.BattleAssistRenderer
+import com.xanzure.stevesrotom.battle.RotomBrain
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 
-/** Every action is unbound by default; Cobblemon packs have few free keys. */
+/** Unbound by default, because Cobblemon packs have few free keys. Hiding Rotom needs one to bring him back. */
 object RotomKeyMappings {
     private const val CATEGORY = "key.categories.stevesrotom"
 
     private val TOGGLE_BATTLE_ASSIST = unbound("key.stevesrotom.toggle_battle_assist")
     private val EXPORT_TEAM = unbound("key.stevesrotom.export_team")
 
-    val all = listOf(TOGGLE_BATTLE_ASSIST, EXPORT_TEAM)
+    private val TOGGLE_AUTOBATTLER = unbound("key.stevesrotom.toggle_autobattler")
+
+    val HIDE = KeyMapping("key.stevesrotom.hide", InputConstants.Type.KEYSYM, InputConstants.KEY_H, CATEGORY)
+
+    val all = listOf(HIDE, TOGGLE_AUTOBATTLER, TOGGLE_BATTLE_ASSIST, EXPORT_TEAM)
+
+    private val down = HashSet<KeyMapping>()
+
+    /** Key presses don't reach key mappings while a screen is open, and the battle menu is one. */
+    fun pollInBattle() {
+        if (pressed(HIDE)) RotomGui.toggleHidden()
+        if (pressed(TOGGLE_AUTOBATTLER)) RotomGui.toggleAutobattler()
+        if (pressed(TOGGLE_BATTLE_ASSIST)) RotomGui.toggleNumbers()
+    }
+
+    private fun pressed(mapping: KeyMapping): Boolean {
+        val key = InputConstants.getKey(mapping.saveString())
+        val isDown = key.type == InputConstants.Type.KEYSYM && key != InputConstants.UNKNOWN &&
+            InputConstants.isKeyDown(Minecraft.getInstance().window.window, key.value)
+        return if (isDown) down.add(mapping) else { down.remove(mapping); false }
+    }
 
     private fun unbound(name: String) =
         KeyMapping(name, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.value, CATEGORY)
@@ -22,12 +42,18 @@ object RotomKeyMappings {
         if (client.player == null) return
         while (TOGGLE_BATTLE_ASSIST.consumeClick()) toggleBattleAssist(client)
         while (EXPORT_TEAM.consumeClick()) exportTeam(client)
+        while (TOGGLE_AUTOBATTLER.consumeClick()) {
+            RotomGui.toggleAutobattler()
+            client.player?.displayClientMessage(Component.literal("Autobattler ${if (RotomBrain.autobattle) "on" else "off"}"), true)
+        }
+        RotomBrain.tick()
+        RotomGui.tick()
     }
 
     private fun toggleBattleAssist(client: Minecraft) {
-        BattleAssistRenderer.enabled = !BattleAssistRenderer.enabled
-        val state = if (BattleAssistRenderer.enabled) "on" else "off"
-        client.player?.displayClientMessage(Component.literal("Battle assist $state"), true)
+        RotomGui.toggleNumbers()
+        val state = if (RotomSettings.current.numbers) "on" else "off"
+        client.player?.displayClientMessage(Component.literal("Battle numbers $state"), true)
     }
 
     private fun exportTeam(client: Minecraft) {

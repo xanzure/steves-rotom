@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleMoveSelection
 import com.xanzure.stevesrotom.brain.BattleAdvisor
 import com.xanzure.stevesrotom.brain.BattleMath
 import com.xanzure.stevesrotom.brain.TypeChart
+import com.xanzure.stevesrotom.client.RotomSettings
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 
@@ -16,8 +17,6 @@ import net.minecraft.client.gui.GuiGraphics
  * effectiveness badge and the recommendation marker go on the tiles themselves.
  */
 object BattleAssistRenderer {
-
-    var enabled = true
 
     private const val PANEL_WIDTH = 168
     private const val LINE = 10
@@ -33,11 +32,13 @@ object BattleAssistRenderer {
     private const val COL_PICK = 0xFF66BB6A.toInt()
 
     fun render(context: GuiGraphics, selection: BattleMoveSelection, mouseX: Int, mouseY: Int) {
-        if (!enabled) return
+        val settings = RotomSettings.current
+        if (!settings.numbers && !settings.advisor) return
         val advice = runCatching { BattleSession.analyse(selection.request) }.getOrNull() ?: return
         val font = Minecraft.getInstance().font
 
         drawTileMarkers(context, selection, advice)
+        if (!settings.numbers) return
 
         // Panel sits to the right of the two-column move grid, clamped so it stays
         // on screen at small window sizes and large GUI scales.
@@ -134,14 +135,17 @@ object BattleAssistRenderer {
             out += Line("$name  $right$eff$prio$kill", colour)
         }
 
-        // Switching is a real option, so it gets shown as one.
-        advice.recommendedSwitch?.let { s ->
+        // Switching is a real option, so it gets shown as one. The search weighs switches itself.
+        advice.recommendedSwitch?.takeIf { RotomBrain.thought == null && !RotomBrain.thinking }?.let { s ->
             out += Line("", COL_DIM)
             out += Line("Switch: ${s.name} (takes ${s.incomingPercent.toInt()}%)", COL_PICK)
         }
 
         out += Line("", COL_DIM)
-        advice.bestMoveId?.let {
+        val thought = RotomBrain.thought
+        if (RotomBrain.thinking) out += Line("> thinking...", COL_DIM)
+        else if (thought != null) out += Line("> ${thought.label} (${(thought.winChance * 100).toInt()}% to win)", COL_PICK)
+        else advice.bestMoveId?.let {
             val label = advice.assessments.firstOrNull { a -> a.move.id == it }
                 ?.move?.name ?: it
             out += Line("> $label", COL_PICK)
@@ -158,6 +162,7 @@ object BattleAssistRenderer {
         advice: BattleAdvisor.Advice
     ) {
         val font = Minecraft.getInstance().font
+        val pick = if (RotomBrain.thinking) null else RotomBrain.thought?.name ?: advice.bestMoveId
         selection.moveTiles.forEach { tile ->
             val assessment = advice.assessments.firstOrNull { it.move.id == tile.move.id } ?: return@forEach
             val x = tile.x.toInt()
@@ -170,7 +175,7 @@ object BattleAssistRenderer {
                 context.drawString(font, label, lx, y + 3, TypeChart.colour(assessment.effectiveness), true)
             }
 
-            if (advice.bestMoveId != null && tile.move.id == advice.bestMoveId) {
+            if (tile.move.id == pick) {
                 context.fill(x, y, x + w, y + 1, COL_PICK)
                 context.fill(x, y + h - 1, x + w, y + h, COL_PICK)
                 context.fill(x, y, x + 1, y + h, COL_PICK)

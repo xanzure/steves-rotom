@@ -22,6 +22,8 @@ class Search(
     private val explore: Double = 0.25,
     /** The same for the opponent. Lower means expecting it to find its best choice more reliably. */
     private val foeExplore: Double = 0.12,
+    /** How much of a line's value comes from how each turn along it looks, so that good things are worth more sooner. */
+    private val soon: Double = 0.0,
     /** Makes the judge of final positions for one guess: how likely a side is to win, 0 to 1. */
     private val judgeFor: (SimState) -> (SimState, Int) -> Double = { { state, side -> Position.winChance(state, side) } }
 ) {
@@ -41,12 +43,14 @@ class Search(
     /**
      * Plays [iterations] lines from [guesses], versions of the same position, and returns what it
      * learned about [side]'s choices. The opponent never chooses to switch to a Pokémon in [ruledOut].
+     * It stops early at [deadline], a System.nanoTime().
      */
-    fun run(side: Int, guesses: List<SimState>, iterations: Int, ruledOut: Set<String> = emptySet()): Map<String, Stat> {
+    fun run(side: Int, guesses: List<SimState>, iterations: Int, ruledOut: Set<String> = emptySet(), deadline: Long = Long.MAX_VALUE): Map<String, Stat> {
         val root = Node()
         val judges = guesses.map(judgeFor)
         this.ruledOut = ruledOut
-        repeat(iterations) { i ->
+        for (i in 0 until iterations) {
+            if (System.nanoTime() > deadline) break
             judge = judges[i % guesses.size]
             explore(root, Simulator(guesses[i % guesses.size].copy(), dice), side, depth)
         }
@@ -67,7 +71,10 @@ class Search(
         val left = if (state.turn > turn) turnsLeft - 1 else turnsLeft
         val key = "$ours|$theirs"
         val child = node.children[key]
-        val value = if (child != null) explore(child, sim, side, left) else {
+        val value = if (child != null) {
+            val now = if (soon > 0) judge(state, side) else 0.0
+            (1 - soon) * explore(child, sim, side, left) + soon * now
+        } else {
             node.children[key] = Node()
             judge(state, side)
         }

@@ -106,7 +106,7 @@ class SearchBot(private val mode: String, private val effort: Int = 1) : Bot {
  */
 class LiveBot(seed: Int, private val lines: Int, private val guesses: Int, private val inspect: (Turn, SimState) -> Unit = { _, _ -> }) : Bot {
     private val random = SplittableRandom(seed.toLong())
-    private val battle = LiveBattle(random::nextDouble)
+    private val battle = LiveBattle(random)
 
     override fun choose(turn: Turn): String {
         for (m in turn.messages()) {
@@ -125,9 +125,8 @@ class LiveBot(seed: Int, private val lines: Int, private val guesses: Int, priva
         val states = battle.positions(active, turn.moves, turn.bench, foe, turn.foeTeamSize, turn.forced, guesses)
         inspect(turn, states[0])
         if (turn.legal.size < 2) return turn.legal.firstOrNull() ?: "default"
-        val tried = Search(3, random).run(0, states, lines, battle.inventions(states[0]))
         val names = turn.moves.filter { it.usable }.associate { it.move.id to turn.moveChoice(it.move.id) } + turn.switches.map { (id, slot) -> ">$id" to "switch $slot" }
-        return names.keys.maxByOrNull { tried[it]?.visits ?: -1 }?.let(names::get) ?: "default"
+        return battle.think(states, lines).firstOrNull { it.name in names }?.let { names[it.name] } ?: "default"
     }
 }
 
@@ -140,6 +139,7 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
     private val mode = listOf("guess", "cheat", "peek-species", "peek-moves", "peek-items", "peek-all", "peek-seen", "real", "real-style", "real-peek-build", "real-peek-set", "real-clues")[settings.getValue("cheat").toInt()]
     private val explore = settings.getValue("explore")
     private val foeExplore = settings.getValue("foeexplore")
+    private val soon = settings.getValue("soon")
     private val scale = settings.getValue("scale")
     private val surprises = settings.getValue("surprises") > 0
     /** Opponents that have been out. */
@@ -169,7 +169,7 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
         val side = states[0].sides.indexOfFirst { s -> s.mons.any { it.id == turn.active.id } }
         val ruledOut = if (surprises) emptySet() else states[0].sides[1 - side].mons.map { it.id }.filter { it !in met }.map { ">$it" }.toSet()
         val names = turn.moves.filter { it.usable }.associate { it.move.id to turn.moveChoice(it.move.id) } + turn.switches.map { (id, slot) -> ">$id" to "switch $slot" }
-        val search = if (sweep == 0.0 && answer == 0.0) Search(depth, random, explore, foeExplore) { { state, who -> Position.winChance(state, who, scale = scale) } } else Search(depth, random, explore, foeExplore) { WinPlan(it, sweep, answer)::winChance }
+        val search = if (sweep == 0.0 && answer == 0.0) Search(depth, random, explore, foeExplore, soon) { { state, who -> Position.winChance(state, who, scale = scale) } } else Search(depth, random, explore, foeExplore, soon) { WinPlan(it, sweep, answer)::winChance }
         val tried = search.run(side, states, lines, ruledOut)
         return names.keys.maxByOrNull { tried[it]?.visits ?: -1 }?.let(names::get) ?: "default"
     }
@@ -192,7 +192,7 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
          * scale: points ahead that count as 73% likely to win.
          * sweep, answer: points for [WinPlan]'s two parts, 0 to go without.
          */
-        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 11.0, "surprises" to 0.0, "explore" to 0.25, "foeexplore" to 0.12, "scale" to Position.SCALE, "sweep" to 0.0, "answer" to 0.0, "from" to 1.0, "plain" to 0.5)
+        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 11.0, "surprises" to 0.0, "explore" to 0.25, "foeexplore" to 0.12, "scale" to Position.SCALE, "sweep" to 0.0, "answer" to 0.0, "from" to 1.0, "plain" to 0.5, "soon" to 0.0)
     }
 }
 

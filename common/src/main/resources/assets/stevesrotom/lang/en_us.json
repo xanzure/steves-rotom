@@ -1,5 +1,7 @@
 {
   "key.categories.stevesrotom": "Steve's Rotom",
-  "key.stevesrotom.toggle_battle_assist": "Toggle Battle Assist",
-  "key.stevesrotom.export_team": "Export Party & PC to file"
+  "key.stevesrotom.toggle_battle_assist": "Show/Hide the Numbers",
+  "key.stevesrotom.hide": "Show/Hide Rotom",
+  "key.stevesrotom.export_team": "Export Party & PC to file",
+  "key.stevesrotom.toggle_autobattler": "Toggle Autobattler"
 }

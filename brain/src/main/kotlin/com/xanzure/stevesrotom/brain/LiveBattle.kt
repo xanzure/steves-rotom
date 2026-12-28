@@ -1,5 +1,7 @@
 package com.xanzure.stevesrotom.brain
 
+import java.util.SplittableRandom
+
 /**
  * One battle as a player sees it, turned into positions the [Search] can play on from.
  *
@@ -7,7 +9,8 @@ package com.xanzure.stevesrotom.brain
  * opponent comes from the [Guesser], so the search can't cheat by accident.
  * Create a new one for every battle.
  */
-class LiveBattle(private val random: () -> Double) {
+class LiveBattle(private val dice: SplittableRandom) {
+    private val random: () -> Double = dice::nextDouble
     val tracker = BattleTracker()
     private val clues = Clues()
     private val guesser = Guesser(random)
@@ -52,8 +55,16 @@ class LiveBattle(private val random: () -> Double) {
         return List(count) { position(active, moves, bench, foe, foeTeamSize, forced, known) }
     }
 
+    /** A move id or ">" and a Pokémon's id, how often the search came back to it, and how likely we are to win with it. */
+    class Option(val name: String, val visits: Int, val winChance: Double)
+
+    /** Thinks ahead from [states] and returns every choice it tried, best first. */
+    fun think(states: List<SimState>, lines: Int, deadline: Long = Long.MAX_VALUE): List<Option> =
+        Search(3, dice).run(0, states, lines, inventions(states[0]), deadline)
+            .map { (name, stat) -> Option(name, stat.visits, stat.mean) }.sortedByDescending { it.visits }
+
     /** Opponents nobody has seen are inventions, so the search shouldn't plan around them coming in. */
-    fun inventions(state: SimState): Set<String> = state.sides[1].mons.map { it.id }.filter { it !in met }.map { ">$it" }.toSet()
+    private fun inventions(state: SimState): Set<String> = state.sides[1].mons.map { it.id }.filter { it !in met }.map { ">$it" }.toSet()
 
     private fun known(foe: FoeMon): Known {
         val species = origin.getValue(foe.id).species
@@ -69,7 +80,7 @@ class LiveBattle(private val random: () -> Double) {
     private fun position(active: OwnMon, moves: List<MoveSlot>, bench: List<OwnMon>, foe: FoeMon?, foeTeamSize: Int, forced: Boolean, known: Map<String, Known>): SimState {
         val ours = SimSide((listOf(own(active, moves)) + bench.map { own(it, null) }).toTypedArray())
         items += (bench + active).map { it.item }
-        val opponent = guesser.Opponent(known.values.toList(), UNTRAINED)
+        val opponent = guesser.Opponent(known.values.toList(), if (met.values.none { it.trained }) 1.0 else UNTRAINED)
         val out = foe?.id ?: foeOut
         val seen = met.values.sortedBy { it.id != out }.map { opponentMon(it, opponent, known.getValue(it.id), it.id == out, ours.active) }
         val level = foe?.level ?: active.level
