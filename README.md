@@ -1,106 +1,68 @@
 <p align="center"><img src="docs/banner.png" alt="Steve's Rotom" width="100%"></p>
 
-Rotom floats beside your [Cobblemon](https://cobblemon.com/) battles, tells you what he would do, and can play them for you.
+A game-playing AI for [Cobblemon](https://cobblemon.com/), a Pokémon mod for Minecraft. It runs Monte Carlo tree search over a battle simulator written from scratch in Kotlin, infers what the opponent is hiding, and lives in the game as a small animated Rotom who gives advice or plays for you.
 
-He looks several turns ahead on a battle simulator written for this mod, and works out what the opponent is probably hiding. Everything runs on your own computer, so nothing needs to be installed on the server.
+**Kotlin · Java · JavaScript · Minecraft 1.21.1 · Fabric and NeoForge · WIP**
 
-For Cobblemon 1.8.4 on Minecraft 1.21.1, on Fabric and NeoForge. **WIP.** Download coming soon.
+<p align="center"><img src="docs/demo.gif" alt="Rotom giving advice, battling by himself, then zapping away and coming back" width="100%"></p>
 
-<p align="center">
-  <img src="docs/advisor.png" alt="Rotom suggesting a switch to Scizor" width="49%">
-  <img src="docs/settings.png" alt="Rotom's settings menu" width="49%">
-</p>
+## Highlights
 
-## Installing
+- **Beats a greedy bot in 89.8% of games** and the project's own one-turn advisor in 87.3%, on teams set aside for the final test.
+- **A simulator about 200 times faster than the original engine**, at roughly 62,000 turns a second. 99.96% of 18,014 random-team turns ended exactly as they did in the real engine.
+- **Plays fair.** It uses only what a player could see. A test changes the hidden information and checks that its decision stays the same.
+- **Every strategy change is measured** over hundreds or thousands of paired games with confidence intervals. Most ideas didn't help, and were dropped.
 
-Put the Steve's Rotom jar in your `mods` folder, next to Cobblemon. That's it: everything he needs is inside.
+## The problem
 
-On Fabric you also need [Fabric API](https://modrinth.com/mod/fabric-api), which Cobblemon already uses.
+A Pokémon battle is a hard game to search. Both players choose at the same time, most of the opponent's team is hidden, and damage, accuracy and side effects are random. With about nine choices each, three turns ahead is already some 530,000 lines before counting luck.
 
-## What Rotom does
+The first version of this project scored moves one turn ahead with hand-written rules. Measured properly, it won **47.9%** against a bot that just picks its strongest attack. Everything below came from fixing that.
 
-- **Advisor:** suggests a move or a switch, says why, and tells you how the battle looks.
-- **Autobattler:** announces its choice, then plays it. It keeps going while the battle menu is hidden.
-- **Knows when to stop:** it leaves shiny and uncaught wild Pokémon to you. It won't battle other players unless you turn that on, because some servers ban it. Check your server's rules first.
-- **Stays out of the way:** drag him anywhere, resize him or hide him. His place is saved for each world and server.
-- **Shows the numbers**, if you want them: damage ranges, type effectiveness and what the opponent has revealed.
+## How it works
 
-## Controls
+```mermaid
+flowchart LR
+    A[Battle messages<br/>and visible state] --> B[Tracker]
+    B --> C[Guesser<br/>16 possible opponents]
+    C --> D[Tree search<br/>up to 5,000 lines]
+    E[Simulator] <--> D
+    D --> F[Advice or move]
+```
 
-Click Rotom to open or close his menu. Change the keys under Options → Controls → Steve's Rotom.
+1. **Track.** The mod rebuilds the battle from the messages the game shows a player, including things it is never told directly, like how long the rain has left.
+2. **Guess.** Unseen Pokémon, moves, items and stats are filled in from public usage statistics, 16 different ways. Damage taken, turn order and items that should have shown themselves by now make some guesses likelier than others.
+3. **Search.** Monte Carlo tree search looks three turns deep across all the guesses. Each side's choices are scored separately, because neither player sees the other's move first.
+4. **Act.** The search runs on a background thread, usually for about half a second, so the game doesn't freeze.
 
-| Action | Default key |
+| Module | What it is |
 | --- | --- |
-| Show/Hide Rotom | H |
-| Toggle Autobattler | not set |
-| Show/Hide the Numbers | not set |
-| Export Party & PC to file | not set. Open your PC once first, so every box is loaded |
+| `brain` | Damage, simulator, guessing and search. Plain Kotlin, with no Minecraft code |
+| `common`, `fabric`, `neoforge` | The mod: feeds the brain from the live battle, draws Rotom and plays the moves |
+| `arena` | Plays bots against each other, and checks the brain against the real engine |
 
-Settings, battle logs and exports are saved in the `stevesrotom` folder of your game.
+Keeping `brain` free of Minecraft means the same code plays in the game and in thousands of test battles.
 
-## How he thinks
-
-1. **Guess what's hidden.** He fills in the opponent's unseen Pokémon, moves, items and stats from public usage statistics, 16 different ways. Damage, turn order and items that should have shown themselves make some guesses likelier than others.
-2. **Look ahead.** Monte Carlo tree search plays out up to 5,000 lines, three turns deep, across all of those guesses. Both players choose at once, so each side's choices are scored separately.
-3. **Choose.** He picks the move the search kept coming back to. In testing this usually took about half a second, on a background thread so the game doesn't freeze.
-
-## How good is he?
-
-Every change is measured by playing thousands of battles on the Showdown engine that ships inside Cobblemon. Each pair of teams is played twice with the sides swapped, and a change to his strategy stays only if it wins more.
+## Results
 
 | Opponent | Teams | Games | Win rate (95% interval) |
 | --- | --- | --- | --- |
 | Always picks its strongest attack | Community-built | 400 | **89.8%** (86.9 to 92.6) |
-| This mod's earlier one-turn advisor | Community-built | 400 | **87.3%** (84.1 to 90.4) |
+| Earlier one-turn advisor | Community-built | 400 | **87.3%** (84.1 to 90.4) |
 | Always picks its strongest attack | Random | 400 | **87.0%** (83.8 to 90.2) |
-| This mod's earlier one-turn advisor | Random | 400 | **82.3%** (78.6 to 85.9) |
+| Earlier one-turn advisor | Random | 400 | **82.3%** (78.6 to 85.9) |
 
-The community teams were set aside and never used for tuning. An earlier version also won 46 of 50 games against Claude Haiku, told to play like a regular person.
+Each pair of teams is played twice with the sides swapped, so neither bot gains from better teams. The community teams were never used for tuning. These are all bots from this project: it hasn't been measured against people or other well-known bots.
 
-# For developers
+### What the measurements taught me
 
-You don't need anything below here to play.
+- **Better guesses beat more thinking.** Four times the search gave no clear gain, but guessing from usage statistics won 65.1% (62.3 to 67.9) against the version without them.
+- **The same change made it worse elsewhere.** On random teams it dropped to 45.4%, because it assumed every opponent was carefully trained. It now works out which kind it is facing, and wins 52.1% (50.1 to 54.1) there.
+- **Test the cheap version first.** Detecting the opponent's play style sounded promising, so I first told the bot the true answer. It didn't win any more, so the detector was never built.
 
-## How it is built
+## Checking it against the real engine
 
-| Module | What it is |
-| --- | --- |
-| `brain` | The decision making: damage, simulator, guessing and search, in plain Kotlin with no Minecraft code |
-| `common`, `fabric`, `neoforge` | The mod: feeds the brain from the live battle, draws Rotom and plays the moves |
-| `arena` | Plays bots against each other, and checks the brain against the real engine |
-
-## Running the arena
-
-It needs [Node.js](https://nodejs.org/). Seeds make the battles repeatable.
-
-```bash
-./gradlew :arena:run --args="--a maxdamage --b random --games 200"
-```
-
-That first run unpacks the engine. `fast` also needs the usage statistics, downloaded once:
-
-```bash
-node arena/src/main/js/stats.js arena/build/showdown arena/teams/stats.json
-```
-
-Then play any two bots against each other:
-
-```bash
-./gradlew :arena:run --args="--a fast --b maxdamage --games 400 --seed 1000"
-```
-
-| Bot | What it does |
-| --- | --- |
-| `fast` | The search described above |
-| `live` | The same search, reading the battle only through the messages the mod sees |
-| `advisor` | The earlier advisor, which looks one turn ahead |
-| `maxdamage`, `random` | Simple opponents to measure against |
-| `search` | The first version of the search, on copies of the real engine. Much slower |
-| `haiku` | Claude Haiku playing like a person. Needs the `claude` command line tool and uses your Claude plan |
-
-## Checking the maths
-
-Damage, speed, end-of-turn effects, recoil, healing and status rules are written in Kotlin and tested against the engine itself: random situations are set up in both, and every damage roll has to match.
+Cobblemon runs battles on Pokémon Showdown's engine. Random situations are set up in both that engine and `brain`, and the results are compared.
 
 | Command | What it checks |
 | --- | --- |
@@ -111,7 +73,7 @@ Damage, speed, end-of-turn effects, recoil, healing and status rules are written
 
 Move, ability and item data comes from the engine. Regenerate it after a Cobblemon update with `./gradlew :arena:exportMechanics`.
 
-## Building from source
+## Try it
 
 Requires Java 21.
 
@@ -119,10 +81,21 @@ Requires Java 21.
 ./gradlew build
 ```
 
-Jars are written to `fabric/build/libs` and `neoforge/build/libs`.
+The jars are written to `fabric/build/libs` and `neoforge/build/libs`. Put the right one in your `mods` folder next to Cobblemon 1.8.4 or newer. Everything he needs is inside.
+
+To run battles between bots you also need [Node.js](https://nodejs.org/). The first run unpacks the engine, and the second command downloads the usage statistics:
+
+```bash
+./gradlew :arena:run --args="--a maxdamage --b random --games 200"
+node arena/src/main/js/stats.js arena/build/showdown arena/teams/stats.json
+./gradlew :arena:run --args="--a fast --b maxdamage --games 400 --seed 1000"
+```
+
+`fast` is the search, `live` is the same search reading the battle only through the mod's messages, and `advisor`, `maxdamage` and `random` are the opponents above. Seeds make the battles repeatable.
 
 ## Credits
 
+- Rotom, his animations, the menu and the banners are pixel art by [xanzure](https://github.com/xanzure).
 - The scoring weights come from [poke-engine](https://github.com/pmariglia/poke-engine) by pmariglia (MIT), the engine behind the Foul Play bot. See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
 - Guessing several possible opponent teams and searching each is an idea from [Foul Play](https://github.com/pmariglia/foul-play) by pmariglia (GPL-3.0). None of its code is used.
 - Usage statistics come from [pkmn/smogon](https://github.com/pkmn/smogon) and are in the public domain.

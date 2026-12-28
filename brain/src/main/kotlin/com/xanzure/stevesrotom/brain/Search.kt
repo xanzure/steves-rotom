@@ -22,8 +22,6 @@ class Search(
     private val explore: Double = 0.25,
     /** The same for the opponent. Lower means expecting it to find its best choice more reliably. */
     private val foeExplore: Double = 0.12,
-    /** How much of a line's value comes from how each turn along it looks, so that good things are worth more sooner. */
-    private val soon: Double = 0.0,
     /** Makes the judge of final positions for one guess: how likely a side is to win, 0 to 1. */
     private val judgeFor: (SimState) -> (SimState, Int) -> Double = { { state, side -> Position.winChance(state, side) } }
 ) {
@@ -72,8 +70,7 @@ class Search(
         val key = "$ours|$theirs"
         val child = node.children[key]
         val value = if (child != null) {
-            val now = if (soon > 0) judge(state, side) else 0.0
-            (1 - soon) * explore(child, sim, side, left) + soon * now
+            explore(child, sim, side, left)
         } else {
             node.children[key] = Node()
             judge(state, side)

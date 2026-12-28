@@ -12,6 +12,9 @@ object RotomWords {
     fun play(name: String, label: String) =
         Line(if (name.startsWith(">")) "Switching to ${label.removePrefix("Switch to ")}!" else "Going for $label!", Mood.HAPPY)
 
+    /** Who to send out when there is no move to choose, after a faint or a move like U-turn. */
+    fun sendOut(label: String) = Line("I'd send out ${label.removePrefix("Switch to ")} next.")
+
     /** The advisor's suggestion: what to do, why, and how the battle looks. [toCatch] is for one the player may want to keep. */
     fun advise(name: String, label: String, winChance: Double, advice: BattleAdvisor.Advice, toCatch: Boolean = false): Line {
         val foe = advice.opponentName ?: "They"

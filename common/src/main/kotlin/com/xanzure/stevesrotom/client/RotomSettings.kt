@@ -25,7 +25,7 @@ class RotomSettings {
     /** Where he was last put, for worlds that have no place of their own yet. */
     var lastPlace = Place()
 
-    class Place(val x: Double = 0.19, val y: Double = 0.39)
+    class Place(val x: Double = 0.81, val y: Double = 0.39)
 
     val place get() = places[world()] ?: lastPlace
     fun put(place: Place) { places[world()] = place; lastPlace = place; save() }

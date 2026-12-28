@@ -164,6 +164,7 @@ object RotomGui {
         seenThought = thought
         advice = when {
             auto && stop == null -> RotomWords.play(thought.name, thought.label)
+            settings.advisor && request.moveSet == null -> RotomWords.sendOut(thought.label)
             settings.advisor -> runCatching { BattleSession.analyse(request) }.getOrNull()?.let { RotomWords.advise(thought.name, thought.label, thought.winChance, it, stop == RotomBrain.Stop.SHINY || stop == RotomBrain.Stop.NEW) }
             else -> null
         }
