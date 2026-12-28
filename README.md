@@ -4,12 +4,18 @@ Rotom floats beside your [Cobblemon](https://cobblemon.com/) battles, tells you 
 
 He looks several turns ahead on a battle simulator written for this mod, and works out what the opponent is probably hiding. Everything runs on your own computer, so nothing needs to be installed on the server.
 
-For Cobblemon 1.8.4 on Minecraft 1.21.1, on Fabric and NeoForge. **WIP.** To try it, [build it yourself](#building).
+For Cobblemon 1.8.4 on Minecraft 1.21.1, on Fabric and NeoForge. **WIP.** Download coming soon.
 
 <p align="center">
   <img src="docs/advisor.png" alt="Rotom suggesting a switch to Scizor" width="49%">
   <img src="docs/settings.png" alt="Rotom's settings menu" width="49%">
 </p>
+
+## Installing
+
+Put the Steve's Rotom jar in your `mods` folder, next to Cobblemon. That's it: everything he needs is inside.
+
+On Fabric you also need [Fabric API](https://modrinth.com/mod/fabric-api), which Cobblemon already uses.
 
 ## What Rotom does
 
@@ -50,6 +56,10 @@ Every change is measured by playing thousands of battles on the Showdown engine 
 | This mod's earlier one-turn advisor | Random | 400 | **82.3%** (78.6 to 85.9) |
 
 The community teams were set aside and never used for tuning. An earlier version also won 46 of 50 games against Claude Haiku, told to play like a regular person.
+
+# For developers
+
+You don't need anything below here to play.
 
 ## How it is built
 
@@ -101,7 +111,7 @@ Damage, speed, end-of-turn effects, recoil, healing and status rules are written
 
 Move, ability and item data comes from the engine. Regenerate it after a Cobblemon update with `./gradlew :arena:exportMechanics`.
 
-## Building
+## Building from source
 
 Requires Java 21.
 
