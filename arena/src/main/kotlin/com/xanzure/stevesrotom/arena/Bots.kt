@@ -110,12 +110,14 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
     private val answer = settings.getValue("answer")
 
     private val clues = Clues()
+    private val plain = settings.getValue("plain")
     private val source = listOf("samples", "stats", "both")[settings.getValue("from").toInt()]
     private val sets = HashMap<String, Turn.RealSets>()
 
     override fun choose(turn: Turn): String {
         turn.foe?.let { met += it.id }
         turn.source = source
+        turn.plain = plain
         if (mode == "real-clues") {
             turn.events.forEach(clues::observe)
             clues.onDecision(turn.view)
@@ -140,10 +142,11 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
          * opponent's team. cheat: 1 sees the real team instead, 2 only unseen
          * species, 3 only moves, 4 only items and abilities, 5 all three, 6 all
          * three but only for Pokémon already seen. Never a result to quote.
-         * 7 is no cheat: it guesses from community teams (see teams.js). 8 does too, but is told the opponent's true style.
+         * 7 is no cheat: it guesses from real teams (see from). 0 uses hand-written guesses. 8 does too, but is told the opponent's true style.
          * 9 and 10 add the true item, ability and training of Pokémon already seen, 10 also their moves.
          * 11 is 7 plus clues from damage, speed and items that never show, and no cheat.
          * from: what 7 to 11 learn from: 0 sample teams, 1 usage statistics, 2 both.
+         * plain: how likely an opponent is not to train its Pokémon. With 11, clues then settle it.
          * surprises: 1 lets the search expect switches
          * to Pokémon not seen yet, which are pure invention.
          * explore: how much to try choices that look worse.
@@ -151,7 +154,7 @@ class FastSearchBot(seed: Int, settings: Map<String, Double>) : Bot {
          * scale: points ahead that count as 73% likely to win.
          * sweep, answer: points for [WinPlan]'s two parts, 0 to go without.
          */
-        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 0.0, "surprises" to 0.0, "explore" to 0.25, "foeexplore" to 0.12, "scale" to Position.SCALE, "sweep" to 0.0, "answer" to 0.0, "from" to 0.0)
+        val SETTINGS = mapOf("depth" to 3.0, "lines" to 5000.0, "guesses" to 16.0, "cheat" to 11.0, "surprises" to 0.0, "explore" to 0.25, "foeexplore" to 0.12, "scale" to Position.SCALE, "sweep" to 0.0, "answer" to 0.0, "from" to 1.0, "plain" to 0.5)
     }
 }
 

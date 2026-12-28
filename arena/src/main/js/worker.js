@@ -18,6 +18,8 @@
  * With mode "real-clues" the arena can first ask {"sets": "b3"} for the real sets of an opponent's
  * species, and send how well each fits as "odds": {"b3": [1, 0.05]} along with the guess.
  *
+ * "plain" is how likely an opponent is not to train its Pokemon, before anything is known.
+ *
  * A view holds only what a player in that seat could know. Our own side comes
  * from the request Showdown sends that player; the opponent is limited to what is
  * on screen. Its item and ability are passed on once a message has named them.
@@ -340,11 +342,11 @@ class Game {
 		}))};
 	}
 
-	guess(count, mode, odds, source) {
+	guess(count, mode, odds, source, plain) {
 		searcher = searcher || require('./search')(root);
 		// Bots learn from the pool only, never from the teams they are tested on. Only the 'real-style' mode, a measuring tool, is told the opponent's true style.
 		const style = mode === 'real-style' ? this.styles[this.asked.id === 'p1' ? 1 : 0] : null;
-		return searcher.guesses(this.battle, this.asked.id, this.known, {count, mode, seed: this.searchSeed(), pool: mode.startsWith('real') ? pool(source) : null, style, odds});
+		return searcher.guesses(this.battle, this.asked.id, this.known, {count, mode, seed: this.searchSeed(), pool: mode.startsWith('real') ? pool(source) : null, style, odds, plain});
 	}
 
 	/** Turns "search <iterations> <depth> <mode>" into the choice the search picks. */
@@ -381,7 +383,7 @@ readline.createInterface({input: process.stdin}).on('line', line => {
 		return;
 	}
 	if (message.guess) {
-		send({states: game.guess(message.guess, message.mode, message.odds, message.from)});
+		send({states: game.guess(message.guess, message.mode, message.odds, message.from, message.plain)});
 		return;
 	}
 	if (message.start) game = new Game(message.start);

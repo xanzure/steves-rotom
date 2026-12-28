@@ -33,6 +33,8 @@ class Turn(
 
     /** What guesses are learned from: samples, stats or both. See make-team.js. */
     var source = "samples"
+    /** How likely an opponent is not to train its Pokémon, before anything is known. */
+    var plain = 0.0
 
     /** Every real set known for the species of an opponent's Pokémon. Set by [Showdown]. */
     var sets: (id: String) -> RealSets = { RealSets("", emptyList()) }

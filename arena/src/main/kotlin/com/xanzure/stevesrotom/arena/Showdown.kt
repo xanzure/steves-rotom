@@ -46,7 +46,7 @@ class Showdown : AutoCloseable {
             val side = if (message["decide"].asString == "p1") 0 else 1
             val turn = Turn.parse(message.getAsJsonObject("view"), dex)
             turn.guesses = { count, mode, odds ->
-                send(mapOf("guess" to count, "mode" to mode, "odds" to odds, "from" to turn.source))
+                send(mapOf("guess" to count, "mode" to mode, "odds" to odds, "from" to turn.source, "plain" to turn.plain))
                 read().getAsJsonArray("states").map { EngineState.load(it.asJsonObject) }
             }
             turn.sets = { id ->

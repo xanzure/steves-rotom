@@ -66,6 +66,18 @@ test('clues change the guesses, and still nothing hidden gets in', () => {
 	assert.ok(count(items(THEIRS, {}, [0.001, 0.001, 1]), 'lifeorb') > 35, 'only the Life Orb set fits the damage');
 });
 
+test('one Pokemon that looks untrained makes the whole team look untrained', () => {
+	const set = (species, extra = {}) => ({...mon('', species, ['protect']), evs: {hp: 252, atk: 252, def: 0, spa: 0, spd: 4, spe: 0}, ivs: {hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31}, ...extra});
+	const pool = [{style: '', sets: [set('gyarados'), set('blissey')]}];
+	// One real set, so the odds are for that and then for its untrained version.
+	const defence = odds => guesses(battle(THEIRS), 'p1', KNOWN, {count: 30, mode: 'real-clues', seed: 5, pool, plain: 0.5, odds: {b0: {species: 'gyarados', odds}}})
+		.map(state => state.sides[1].mons.find(m => m.id === 'b1').baseStats.def);
+	const [trained, untrained] = [defence([1, 0.001]), defence([0.001, 1])];
+	assert.strictEqual(new Set(trained).size, 1);
+	assert.strictEqual(new Set(untrained).size, 1);
+	assert.ok(untrained[0] !== trained[0]);
+});
+
 test('a choice the opponent has already made does not leak', () => {
 	const [b, c] = [battle(THEIRS), battle(THEIRS)];
 	b.sides[1].choose('move 1');

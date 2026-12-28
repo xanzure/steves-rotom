@@ -98,7 +98,7 @@ module.exports = root => {
 		const speciesOf = mon => (mon.transformed && !mon.illusion ? mon.baseSpecies : (mon.illusion || mon).species).id;
 		// With real teams to learn from, imagine one that fits everything seen so far.
 		const imagined = teams && guesser.imagine(teams.pool, teams.style, foe.pokemon.filter(shown).map(mon =>
-			({species: speciesOf(mon), ...known[(mon.illusion || mon).uuid]})), random);
+			({species: speciesOf(mon), ...known[(mon.illusion || mon).uuid]})), random, teams.plain);
 		foe.pokemon.forEach((mon, i) => {
 			const disguise = mon.illusion;
 			const uuid = (disguise || mon).uuid;
@@ -280,10 +280,10 @@ module.exports = root => {
 	}
 
 	/** Several versions of the battle as `sideId` might imagine it, for the Kotlin search. */
-	function guesses(battle, sideId, known, {count, mode, seed, pool, style, odds = {}}) {
+	function guesses(battle, sideId, known, {count, mode, seed, pool, style, plain, odds = {}}) {
 		if (mode === 'real-clues') known = withClues(known, pool, odds);
 		const {random, snapshot} = prepare(battle, seed);
-		return Array.from({length: count}, () => dump(copy(snapshot, sideId, known, mode, random, pool && {pool, style}).battle));
+		return Array.from({length: count}, () => dump(copy(snapshot, sideId, known, mode, random, pool && {pool, style, plain}).battle));
 	}
 
 	return {search, guesses, copy, evaluate, setsFor};

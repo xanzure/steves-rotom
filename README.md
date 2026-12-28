@@ -40,6 +40,12 @@ The arena plays full 6v6 singles battles on the Showdown engine that ships insid
 
 Pass `--a` and `--b` to pick the bots: `random`, `maxdamage`, `advisor`, or `advisor-stay` (the advisor without its switching advice), `search`, `fast` (the search on our own simulator, the strongest), or `haiku` (Claude Haiku playing like a person, which needs the `claude` command line tool and uses your Claude plan).
 
+`fast` guesses the opponent's team from Smogon's public usage statistics. It narrows them down from the damage dealt, who moves first and items that would have shown themselves, and works out whether the opponent trains its Pokémon at all. Download them once, after the first run has unpacked the engine:
+
+```bash
+node arena/src/main/js/stats.js arena/build/showdown arena/teams/stats.json
+```
+
 `search` looks several turns ahead with Monte Carlo tree search on copies of the battle. It guesses what it can't see of the opponent's team, and runs only in the arena. Set `--iterations` and `--depth` to choose how much it looks ahead. `search-cheat` sees the real team and exists only as an upper limit.
 
 Current one-turn advisor, 2,000 games per match from seed 500001, with 95% confidence intervals:
@@ -83,6 +89,7 @@ Jars are written to `fabric/build/libs` and `neoforge/build/libs`.
 
 - The scoring weights come from [poke-engine](https://github.com/pmariglia/poke-engine) by pmariglia (MIT), the engine behind the Foul Play bot. See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
 - Guessing several possible opponent teams and searching each is an idea from [Foul Play](https://github.com/pmariglia/foul-play) by pmariglia (GPL-3.0). None of its code is used.
+- Usage statistics come from [pkmn/smogon](https://github.com/pkmn/smogon) and are in the public domain.
 - Battle mechanics and data follow [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) (MIT), in the version bundled with Cobblemon.
 - The battle assistant was split out of [Cobblebuddy](https://github.com/xanzure/cobblebuddy). The Gradle setup derives from [PokéNav](https://github.com/gatekeep06/Cobblenav) by gatekeep06 (MPL-2.0).
 

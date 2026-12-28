@@ -43,7 +43,11 @@ module.exports = root => {
 	const sources = {};
 	/** Teams a bot may learn from: the sample teams' pool, ones made from usage statistics (see stats.js), or both. */
 	function pool(source = 'samples') {
-		const stats = () => JSON.parse(fs.readFileSync(path.join(path.dirname(FILE), 'stats.json'), 'utf8'));
+		const stats = () => {
+			const file = path.join(path.dirname(FILE), 'stats.json');
+			if (!fs.existsSync(file)) throw new Error('No usage statistics yet. Run: node arena/src/main/js/stats.js arena/build/showdown arena/teams/stats.json');
+			return JSON.parse(fs.readFileSync(file, 'utf8'));
+		};
 		return sources[source] = sources[source] || {samples: () => community('pool'), stats, both: () => [...community('pool'), ...stats()]}[source]();
 	}
 

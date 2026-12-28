@@ -28,7 +28,7 @@ const pick = (list, random) => list[Math.floor(random() * list.length)];
 const strength = move => move.basePower * (move.accuracy === true ? 100 : move.accuracy);
 
 /** More sets than this for one species only cost time. */
-const MOST_SETS = 150;
+const MOST_SETS = 100;
 
 module.exports = Dex => {
 	const cache = new Map();
@@ -118,7 +118,7 @@ module.exports = Dex => {
 	 * Picks a real team the opponent might be using. Every Pokemon in common makes a team likelier.
 	 * With `style` only teams of that style count, which no player could be sure of.
 	 */
-	function imagine(pool, style, seen, random) {
+	function imagine(pool, style, seen, random, plain = 0) {
 		const teams = style ? pool.filter(t => t.style === style) : pool;
 		const weights = new Map();
 		for (const mon of seen) {
@@ -126,7 +126,22 @@ module.exports = Dex => {
 		}
 		const team = draw(teams, t => weights.get(t) || 1, random);
 		const met = new Set(seen.map(mon => mon.species));
-		return {pool, team, spare: team.sets.filter(s => !met.has(s.species))};
+		const raw = random() < chanceUntrained(pool, seen, plain);
+		return {pool, team, raw, spare: team.sets.filter(s => !met.has(s.species)).map(s => raw ? untrained(s) : s)};
+	}
+
+	/**
+	 * How likely it is that this opponent doesn't train its Pokemon, starting from `prior`. Whoever leaves
+	 * one untrained probably leaves them all, so what is learned from one counts for the whole team.
+	 */
+	function chanceUntrained(pool, seen, prior) {
+		let odds = prior / (1 - prior);
+		for (const mon of seen) {
+			const sets = mon.clues && mon.clues.odds ? setsFor(pool, mon.species) : [];
+			const total = raw => sets.filter(s => !!s.untrained === raw).reduce((sum, s) => sum + fit(s, mon), 0);
+			if (sets.length) odds *= total(true) / total(false);
+		}
+		return odds === Infinity ? 1 : odds / (1 + odds);
 	}
 
 	const index = new WeakMap();
@@ -135,18 +150,28 @@ module.exports = Dex => {
 		if (!index.has(pool)) {
 			const pairs = pool.flatMap(t => t.sets.map(set => [t, set]));
 			const teams = Map.groupBy(pairs, ([, set]) => set.species);
-			index.set(pool, {teams, sets: new Map([...teams].map(([id, list]) => [id, list.map(([, set]) => set).slice(0, MOST_SETS)]))});
+			index.set(pool, {teams, sets: new Map([...teams].map(([id, list]) => {
+				const sets = list.map(([, set]) => set).slice(0, MOST_SETS);
+				return [id, [...sets, ...sets.map(untrained)]];
+			}))});
 		}
 		return index.get(pool);
 	}
-	/** Every real set for a species, up to a limit. */
+	/** The same set on a Pokemon that nobody trained for the job: effort spread evenly and a neutral nature. */
+	const even = new Map();
+	function untrained(set) {
+		if (!even.has(set)) even.set(set, {...set, nature: 'Serious', evs: stats(84), untrained: true});
+		return even.get(set);
+	}
+
+	/** Every real set for a species, up to a limit, and then the untrained version of each. */
 	const setsFor = (pool, id) => lookUp(pool).sets.get(id) || [];
 
 	/** A real set for this species that fits what is known, preferably from the imagined team. */
-	function recall({pool, team}, id, known, random) {
+	function recall({pool, team, raw}, id, known, random) {
 		const own = team.sets.find(s => s.species === id);
-		const sets = setsFor(pool, id);
-		return sets.length ? draw(sets, s => (s === own ? sets.length : 1) * fit(s, known), random) : null;
+		const sets = setsFor(pool, id).filter(s => !!s.untrained === raw);
+		return sets.length ? draw(sets, s => (s === own || own && s === untrained(own) ? sets.length : 1) * fit(s, known), random) : null;
 	}
 
 	function guessSet({species: id, level, gender, moves: revealed, ability, item, clues}, random, imagined, unseen) {
