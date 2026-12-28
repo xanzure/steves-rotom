@@ -57,7 +57,7 @@ object RotomGui {
     private var seenThought: RotomBrain.Thought? = null
     private var seenBattle: Any? = null
     private var explained: RotomBrain.Stop? = null
-    /** Where the mouse holds him while he is dragged, and where he is until that is confirmed. */
+    /** How far from the box's top middle the mouse took hold of him, and where he is until that is confirmed. */
     private var held: Pair<Double, Double>? = null
     private var moving = RotomSettings.Place()
 
@@ -189,7 +189,6 @@ object RotomGui {
         // The box's top middle is what stays put. Rotom stands behind it, 42 of his 56 rows showing.
         val boxW = if (rows.isEmpty()) 0 else (rows.maxOf(::rowWidth) + 30) * menu
         val boxH = if (rows.isEmpty()) 0 else (rows.size * ROW + 14) * menu
-        dragTo(mouse, window.width, window.height)
         val place = if (page == Page.MOVING) moving else settings.place
         val side = max(32 * body, boxW / 2)
         val cx = (place.x * window.width).toInt().coerceIn(side, max(side, window.width - side))
@@ -332,8 +331,11 @@ object RotomGui {
 
     private fun dots(context: GuiGraphics, w: Int, h: Int) {
         context.fill(0, 0, w, h, 0x30FFFFFF)
-        for (x in 0 until w - 1 step 4) { context.fill(x, 0, x + 2, 1, DOT); context.fill(x, h - 1, x + 2, h, DOT) }
-        for (y in 0 until h - 1 step 4) { context.fill(0, y, 1, y + 2, DOT); context.fill(w - 1, y, w, y + 2, DOT) }
+        // White dashes on dark teal show up on any background. They creep along, to say "drag me".
+        val step = (now() / 150 % 6).toInt()
+        fun dash(at: Int) = if ((at + 6 - step) % 6 < 3) DOT else INK
+        for (x in 0 until w) { context.fill(x, 0, x + 1, 1, dash(x)); context.fill(x, h - 1, x + 1, h, dash(w - x)) }
+        for (y in 1 until h - 1) { context.fill(w - 1, y, w, y + 1, dash(y)); context.fill(0, y, 1, y + 1, dash(h - y)) }
     }
 
     /** Draws with one unit to an art pixel of the menu, from a corner given in screen pixels. */
@@ -390,21 +392,29 @@ object RotomGui {
     /** Whether the mouse is on the left half of a row's choice. */
     private fun isBack(mouse: Pair<Int, Int>) = (mouse.first - box.x) / menu < box.w / menu - 11 - CHOICE / 2
 
-    private fun dragTo(mouse: Pair<Int, Int>, w: Int, h: Int) {
-        val hold = held ?: return
-        if (page != Page.MOVING || !Minecraft.getInstance().mouseHandler.isLeftPressed) { held = null; return }
-        val side = 32.0 * body / w
-        moving = RotomSettings.Place((mouse.first.toDouble() / w - hold.first).coerceIn(side, 1 - side), (mouse.second.toDouble() / h - hold.second).coerceIn(42.0 * body / h, 1 - box.h.toDouble() / h))
+    /** The mouse moved with a button down, in the game's own units. True if it was moving Rotom. */
+    fun drag(x: Double, y: Double): Boolean {
+        val hold = held ?: return false
+        if (page != Page.MOVING) return false
+        val window = Minecraft.getInstance().window
+        val (w, h) = window.width.toDouble() to window.height.toDouble()
+        val side = max(32 * body, box.w / 2)
+        moving = RotomSettings.Place(
+            (x * window.guiScale - hold.first).coerceAtMost(w - side).coerceAtLeast(side.toDouble()) / w,
+            (y * window.guiScale - hold.second).coerceAtMost(h - box.h).coerceAtLeast(42.0 * body) / h
+        )
+        return true
     }
 
     /** A click in the battle screen, in screen pixels. True if it was meant for Rotom. */
     fun click(at: Pair<Int, Int>, button: Int): Boolean {
+        held = null
         if (button != 0 || settings.hidden) return false
         if (page == Page.MOVING) {
             when (at) {
                 in confirm -> { settings.put(moving); page = Page.MAIN; say("I like it here!") }
                 in cancel -> { page = Page.MAIN; say("Back where I was!", Mood.NORMAL) }
-                in box, in figure -> Minecraft.getInstance().window.let { held = at.first.toDouble() / it.width - moving.x to at.second.toDouble() / it.height - moving.y }
+                in box, in figure -> held = at.first - (box.x + box.w / 2.0) to at.second - box.y.toDouble()
                 else -> return false
             }
             return true

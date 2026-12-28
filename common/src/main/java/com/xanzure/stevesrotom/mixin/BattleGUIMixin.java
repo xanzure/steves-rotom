@@ -25,4 +25,9 @@ public abstract class BattleGUIMixin {
     private void stevesrotom$click(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
         if (RotomGui.INSTANCE.click(mouseX, mouseY, button)) cir.setReturnValue(true);
     }
+
+    @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
+    private void stevesrotom$drag(double mouseX, double mouseY, int button, double deltaX, double deltaY, CallbackInfoReturnable<Boolean> cir) {
+        if (RotomGui.INSTANCE.drag(mouseX, mouseY)) cir.setReturnValue(true);
+    }
 }
