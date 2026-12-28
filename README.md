@@ -62,6 +62,8 @@ Each pair of teams is played twice with the sides swapped, so neither bot gains 
 - **The same change made it worse elsewhere.** On random teams it dropped to 45.4%, because it assumed every opponent was carefully trained. It now works out which kind it is facing, and wins 52.1% (50.1 to 54.1) there.
 - **Test the cheap version first.** Detecting the opponent's play style sounded promising, so I first told the bot the true answer. It didn't win any more, so the detector was never built.
 
+**[Technical notes](docs/TECHNICAL.md)** has the design decisions, trade-offs, every major test, and the ideas that were tried and dropped.
+
 ## Checking it against the real engine
 
 Cobblemon runs battles on Pokémon Showdown's engine. Random situations are set up in both that engine and `brain`, and the results are compared.
