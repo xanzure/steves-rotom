@@ -2,7 +2,9 @@
 
 A game-playing AI for [Cobblemon](https://cobblemon.com/), a Pokémon mod for Minecraft. It runs Monte Carlo tree search over a battle simulator written from scratch in Kotlin, infers what the opponent is hiding, and lives in the game as a small animated Rotom who gives advice or plays for you.
 
-**Kotlin · Java · JavaScript · Minecraft 1.21.1 · Fabric and NeoForge · WIP**
+**Kotlin · Java · JavaScript · Minecraft 1.21.1 · Fabric and NeoForge**
+
+**[Download on CurseForge](https://www.curseforge.com/minecraft/mc-mods/steves-rotom)**
 
 <p align="center"><img src="docs/demo.gif" alt="Rotom giving advice, battling by himself, then zapping away and coming back" width="100%"></p>
 
@@ -11,7 +13,7 @@ A game-playing AI for [Cobblemon](https://cobblemon.com/), a Pokémon mod for Mi
 - **Beats a greedy bot in 89.8% of games** and the project's own one-turn advisor in 87.3%, on teams set aside for the final test.
 - **A simulator about 200 times faster than the original engine**, at roughly 62,000 turns a second. 99.96% of 18,014 random-team turns ended exactly as they did in the real engine.
 - **Plays fair.** It uses only what a player could see. A test changes the hidden information and checks that its decision stays the same.
-- **Every strategy change is measured** over hundreds or thousands of paired games with confidence intervals. Most ideas didn't help, and were dropped.
+- **Strategy changes are measured** over hundreds or thousands of paired games with confidence intervals. Most ideas didn't help, and were dropped.
 
 ## The problem
 
@@ -81,7 +83,7 @@ Requires Java 21.
 ./gradlew build
 ```
 
-The jars are written to `fabric/build/libs` and `neoforge/build/libs`. Put the right one in your `mods` folder next to Cobblemon 1.8.4 or newer. Everything he needs is inside.
+To just play, get him from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/steves-rotom). When you build him yourself, the jars are written to `fabric/build/libs` and `neoforge/build/libs`. Put the right one in your `mods` folder next to Cobblemon 1.8.4 or newer. Everything he needs is inside.
 
 To run battles between bots you also need [Node.js](https://nodejs.org/). The first run unpacks the engine, and the second command downloads the usage statistics:
 
